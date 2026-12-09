@@ -3,6 +3,7 @@ NAME
 
 SYNOPSIS
     delete_route -nets <nets>
+    delete_route -global -nets <nets>
 
 DESCRIPTION
     Removes the routing of the nets given, and nothing else: the nets, the
@@ -32,6 +33,13 @@ OPTIONS
         handles, as a Tcl list: [get_db stubs], [get_db nets *L7*], {temp_L1_inv1_Y stub3}
         all work. A name matching both a net and a stub selects both.
         Every word must match one. Required.
+    -net <nets>
+        The same as -nets (one of the two).
+    -global
+        Remove the global routes (route_global) of the nets instead, and
+        nothing else: their routing, if any, stays. A word that matches no
+        net with a global route is passed over; when none has one, a
+        warning says nothing was removed.
     -help
         Print the definition, usage, options and an example of the command.
 

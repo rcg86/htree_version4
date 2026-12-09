@@ -125,7 +125,12 @@ def _route(session, argv):
         _report_stale(db, grid, name, plan, {n for s, n in routed if s == name}, out)
     done = [f"stub:{spine['name']}/{stub['name']}" for spine, stub, _ in stubs
             if (spine["name"], stub["name"]) in routed]
-    info(f"route_final_stub: {len(done)} of {len(stubs)} stubs routed", out)
+    for spine, stub, _ in stubs:     # a routed stub is fixed: nothing else changes it
+        if (spine["name"], stub["name"]) in routed:
+            db.set_net_fixed(keys[id(stub)], True)
+    info(f"route_final_stub: {len(done)} of {len(stubs)} stubs routed"
+         + (f", and fixed (route_status fixed: no command changes them; set_db <stub> "
+            f".route_status routed frees one to route it again)" if done else ""), out)
     return tuple(done)
 
 

@@ -103,3 +103,45 @@ def test_write_def_writes_them_under_their_power_net(grid, tmp_path):
         nets[name] = part[:part.index(";")]
     assert "+ RECT IA ( 1000 180 ) ( 99000 540 )" in nets["VDD"]     # the first VDD track
     assert "+ RECT IA ( 1000 3060 ) ( 99000 3420 )" in nets["VSS"]
+
+
+def test_keep_out_margins_per_instance(grid):
+    # two cells in the wide part, nothing else near, each over a VDD track (y 11.88 and
+    # 23.4): pg_keepout_margin gives k1 {2 0 2 0} and k2 {5 0 1 0}; the IA power tracks
+    # over each stop that far before its left and after its right edge; the others pass
+    s = grid
+    ref = s.db.inst_rows()[0]["ref_cell"]
+    s.eval(f"create_inst -name k1 -ref_cell {ref} -location {{20 11}}")
+    s.eval(f"create_inst -name k2 -ref_cell {ref} -location {{40 22.5}}")
+    s.eval("pg_keepout_margin -keepout_instance k1 -keep_out_distance {2 0 2 0}")
+    assert "pg_keepout_margin: 1 instance(s): no insert_pg_grid wire within 2 0 2 0 um" \
+        in out_of(s)
+    s.eval("pg_keepout_margin -keepout_instance inst:k2 -keep_out_distance {5 0 1 0}")
+    assert s.eval("get_db inst:k1 .pg_keepout") == "2 0 2 0"
+    assert s.eval("get_db inst:k2 .pg_keepout") == "5 0 1 0"
+    out_of(s)
+    s.eval("insert_pg_grid -layer IA")
+    assert "kept out of 2 instance(s)" in out_of(s)
+    for name, left, right in (("k1", 2, 2), ("k2", 5, 1)):
+        x1, y1, x2, y2 = (float(c) for c in s.eval(f"get_db inst:{name} .bbox").split())
+        over = [r for r in rects(s) if r[1] < y2 and r[3] > y1]          # tracks over it
+        assert over, name
+        for r in over:                   # none inside the box, ends right at its edges
+            assert r[2] <= x1 - left + 1e-6 or r[0] >= x2 + right - 1e-6, (name, r)
+        ends = {round(r[2], 6) for r in over} | {round(r[0], 6) for r in over}
+        assert round(x1 - left, 6) in ends and round(x2 + right, 6) in ends, name
+    # a track just above k1 (0 there): through, 1 um from both die edges
+    y2 = float(s.eval("get_db inst:k1 .bbox").split()[3])
+    assert any(y2 <= r[1] < y2 + 3 and r[0] == 1 and r[2] == 99 for r in rects(s))
+    # kept in the database; -remove drops it: the track over k2 runs through again
+    s.eval("pg_keepout_margin -keepout_instance k2 -remove")
+    assert s.eval("get_db inst:k2 .pg_keepout") == ""
+    s.eval("insert_pg_grid -layer IA")
+    x1, y1, x2, y2 = (float(c) for c in s.eval("get_db inst:k2 .bbox").split())
+    assert any(r[1] < y2 and r[3] > y1 and r[0] == 1 and r[2] == 99 for r in rects(s))
+    for options in ("-keep_out_distance {2 0 2 0}", "-keepout_instance k1",
+                    "-keepout_instance k1 -keep_out_distance {2 0 2}",
+                    "-keepout_instance k1 -keep_out_distance {2 -1 2 0}",
+                    "-keepout_instance k1 -keep_out_distance {2 0 2 0} -remove"):
+        assert "HT4-001" in err(s, f"pg_keepout_margin {options}"), options
+    assert "nosuch" in err(s, "pg_keepout_margin -keepout_instance nosuch -remove")

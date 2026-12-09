@@ -814,3 +814,62 @@ def test_tools_delete_deletes_a_fixed_wire(window):
     assert s.db.net_wire_row(net, seq) is None
     w.act_undo_edit.trigger()
     assert s.db.net_wire_row(net, seq)["status"] == "fixed"
+
+
+# -- Move tool: drag an instance ------------------------------------------------------
+
+def loc(s, name):
+    return tuple(float(v) for v in s.eval(f"get_db inst:{name} .location").split())
+
+
+def test_tools_move_drags_a_selected_instance_with_its_pin_routes(window):
+    s, w = window
+    w.on_select(["inst:u1"], "replace")
+    w.act_tool_move.setChecked(True)
+    strap, pin = rect(s, "strap:u1/1"), rect(s, "pin_wire:u1/A")
+    x0, y0 = loc(s, "u1")
+    # from a strap over the cell: the selected instance is taken, not the strap
+    a = rect(s, "strap:u1/3")
+    cx, cy = (a[0] + a[2]) / 2, (a[1] + a[3]) / 2
+    _drag(w, _at(w, cx, cy), _at(w, cx + 1.3, cy + 0.4))
+    text = s.out.getvalue()
+    assert "move_obj -direction right -distance" in text and "-legal -pin_routes {inst:u1}" in text
+    assert "move_obj -direction up -distance" in text
+    x, y = loc(s, "u1")
+    dx, dy = x - x0, y - y0
+    assert dx > 0 and abs(dx - 1.3) < 1.0                       # about as dragged, on a site
+    for h, r in (("strap:u1/1", strap), ("pin_wire:u1/A", pin)):   # its pin routes with it
+        n = rect(s, h)
+        assert (n[0] - r[0], n[1] - r[1]) == pytest.approx((dx, dy), abs=1e-6), h
+    assert w.act_undo_edit.isEnabled()
+    w.act_undo_edit.trigger()                                  # Undo Edit: back exactly
+    assert loc(s, "u1") == pytest.approx((x0, y0))
+    assert rect(s, "strap:u1/1") == pytest.approx(strap)
+    assert not w.act_undo_edit.isEnabled()
+
+
+def test_tools_move_drags_an_unselected_instance_and_a_click_selects(window):
+    s, w = window
+    s.eval("create_inst -ref_cell INV_RP -location {3.12 0} -name u2")   # no pin routes
+    w.refresh()
+    w.act_tool_move.setChecked(True)
+    x0, y0 = loc(s, "u2")
+    c = (x0 + 1.56, y0 + 0.9)
+    _drag(w, _at(w, *c), _at(w, *c))                           # a click: selects it
+    assert s.eval("get_db selected") == "inst:u2" and loc(s, "u2") == (x0, y0)
+    w.on_select([], "replace")
+    _drag(w, _at(w, *c), _at(w, c[0], c[1] - 1.8))
+    assert loc(s, "u2")[1] < y0 and loc(s, "u2")[0] == pytest.approx(x0)
+
+
+def test_move_obj_pin_routes(placed):
+    s = placed
+    s.eval("route_pin -inst u1")
+    strap = rect(s, "strap:u1/1")
+    out_of(s)
+    s.eval("move_obj -direction right -distance 2 -pin_routes inst:u1")
+    assert "with their pin routes" in out_of(s)
+    assert rect(s, "strap:u1/1") == pytest.approx((strap[0] + 2, strap[1], strap[2] + 2,
+                                                   strap[3]))
+    s.eval("move_obj -direction left -distance 2 inst:u1")      # without: they stay
+    assert "HT4-" in out_of(s) and rect(s, "strap:u1/1")[0] == pytest.approx(strap[0] + 2)

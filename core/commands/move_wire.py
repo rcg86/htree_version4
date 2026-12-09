@@ -17,6 +17,15 @@ auto vias (stretch_wire) are removed.
 kind in that direction (the GUI's Move tool: Shift+arrow): a signal wire onto
 the next signal ('-') track of assign_track_for_route, a power wire onto the
 next track of its net.
+
+Global route segments (global_route:<net>/<seq>, route_global) move only
+across their length and only onto signal tracks: -next_track onto the next
+one, -delta onto the one nearest where it takes the centre line (along the
+segment it is ignored). The line stays connected: the segments of the net
+that met the moved one at a corner or along its span stretch or shrink to
+meet it on its new track, and where it reached a pin, strap or stub a short
+segment is added from there to the new track (core/global_route.py move).
+They cannot be moved with route wires in one command.
 """
 
 import bisect
@@ -50,6 +59,9 @@ def run(session, argv):
                          "Usage: move_wire -wires <wires> -delta {dx dy}  |  "
                          "move_wire -wires <wires> -next_track up|down|left|right")
     db = session.db
+    words = session.split_list(opts["-wires"])
+    if any(w.startswith("global_route:") for w in words):
+        return _move_global(session, words, opts)
     if "-next_track" in opts:
         direction = opts["-next_track"]
         if direction not in DIRECTIONS:
@@ -88,6 +100,71 @@ def run(session, argv):
     check_tracks(db, [h for h, _, _ in rows], session.out, NAME)
     rebuild_shields(db, before, session.out)
     return tuple(h for h, _, _ in rows)
+
+
+def _move_global(session, words, opts):
+    """move_wire on global route segments: each across its length onto a
+    signal track, the line kept connected."""
+    from core import global_route
+    db, out = session.db, session.out
+    keys = [global_route.parse(w) for w in words]
+    bad = [w for w, k in zip(words, keys) if k is None or db.global_route_row(*k) is None]
+    if bad:
+        raise HtreeError(NOT_A_WIRE, f"{NAME}: not global route segments: {' '.join(bad)} "
+                         f"(global_route: handles are moved alone, not with route wires; "
+                         f"get_db global_routes)")
+    if "-next_track" in opts:
+        direction = opts["-next_track"]
+        if direction not in DIRECTIONS:
+            raise HtreeError(USAGE, f"move_wire: -next_track must be up, down, left or right, "
+                             f"got '{direction}'")
+        deltas = None
+    else:
+        deltas = _deltas(session, opts["-delta"], len(keys))
+    moved, stay, lines = [], [], []
+    before = {net: [global_route.handle(net, r["seq"]) for r in db.global_route_rows(net)]
+              for net, _ in keys}
+    for k, (net, seq) in enumerate(keys):
+        row = db.global_route_row(net, seq)
+        h = global_route.handle(net, seq)
+        if row is None:              # gone: merged away by a move before it
+            stay.append((h, "no longer there"))
+            continue
+        if row["kind"] == "pin":     # from a pin to the route: it stays with its pin
+            stay.append((h, "a pin piece is not moved: delete it, or move the segment"))
+            continue
+        if deltas is None:
+            d, why = global_route.next_track(db, row, direction)
+        else:
+            d = global_route.snap(db, row, *deltas[k])
+            why = f"no signal track of {row['layer']}"
+        if d is None or abs(d) < TOL:
+            stay.append((h, why or "already on that track"))
+            continue
+        changed, added, removed = global_route.move(db, net, seq, d)
+        new = db.update_global_segments(net, changed, [(lay,) + tuple(b) for lay, b in added],
+                                         removed)
+        moved.append(h)
+        flat = global_route.flat_layer(db, row["layer"])
+        lines.append(f"{h} {'y' if flat else 'x'} {_num(row['y1'] if flat else row['x1'])} -> "
+                     f"{_num(round((row['y1'] if flat else row['x1']) + d, 6))}"
+                     + (f"; {len(changed) - 1} joined segment(s) stretched" if len(changed) > 1
+                        else "")
+                     + (f"; jog(s) {' '.join(global_route.handle(net, n) for n in new)}"
+                        if new else "")
+                     + (f"; removed {' '.join(global_route.handle(net, n) for n in removed)}"
+                        if removed else ""))
+    after = {net: [global_route.handle(net, r["seq"]) for r in db.global_route_rows(net)]
+             for net in before}
+    db.redrawn += [h for net in before for h in before[net] + after[net]]
+    info(f"move_wire: moved {len(moved)} global route segment(s)"
+         + (f" to the next signal track {direction}" if deltas is None else ""), out)
+    for line in lines:
+        info(f"  {line}", out)
+    if stay:
+        warn(NO_TRACK, "move_wire: not moved: " + "; ".join(f"{h} ({why})" for h, why in stay),
+             out)
+    return tuple(moved)
 
 
 def _not_fixed(db, moves, out):
@@ -435,9 +512,13 @@ def shields_of(db, row):
         flat, sc, slo, shi = _line(r)
         if r["kind"] != kind or flat != horizontal or min(hi, shi) - max(lo, slo) <= TOL:
             continue
-        beside = [(abs(c - sc), w["id"]) for w, (f, c, a, b) in wires
+        # the nearest wire owns it; of wires on one track (equally near), the
+        # one running along more of it: a short piece overlapping a long
+        # wire's end on the same track does not take the long wire's shields
+        beside = [(round(abs(c - sc), 6), -round(min(b, shi) - max(a, slo), 6), w["id"])
+                  for w, (f, c, a, b) in wires
                   if f == horizontal and min(b, shi) - max(a, slo) > TOL]
-        if min(beside)[1] == row["id"]:
+        if min(beside)[2] == row["id"]:
             found.append(r)
     return found
 

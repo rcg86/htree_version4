@@ -34,6 +34,7 @@ ROOT_TYPES = {"tech": "tech", "head": "tech", "layers": "layer", "layer": "layer
               "track_assignments": "track_assignment", "track_assignment": "track_assignment",
               "insts": "inst", "inst": "inst",
               "route_rules": "route_rule", "route_rule": "route_rule",
+              "route_guides": "route_guide", "route_guide": "route_guide",
               "nets": None, "net": None, "stubs": "stub", "stub": "stub",
               "spines": "spine", "spine": "spine", "straps": "strap", "strap": "strap",
               "pin_wires": "pin_wire", "pin_wire": "pin_wire",
@@ -140,6 +141,8 @@ class Completer:
             values = _VALUES.get(args[1][1:], [])
             if args[1][1:] == "route_rule":
                 values = ["default"] + self.session.db.route_rule_names()
+            if args[1][1:] == "route_guide":
+                values = self.session.db.route_guide_names()
             return [v + " " for v in values if v.startswith(text)]
         return []
 
@@ -174,6 +177,8 @@ class Completer:
             names = db.inst_names()
         elif kind == "route_rule":
             names = ["default"] + db.route_rule_names()
+        elif kind == "route_guide":
+            names = db.route_guide_names()
         elif kind == "spine":
             names = db.spine_names()
         elif kind == "design" and db.has_design():

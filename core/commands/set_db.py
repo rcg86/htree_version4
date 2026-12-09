@@ -126,6 +126,24 @@ def _set_pin_spec(db, handle, kept):
     db.set_pin_spec(objects.name_of(handle), spec, name)
 
 
+def _route_guide_value(db, value):
+    """[guide names] of .route_guide: names or route_guide: handles, a Tcl
+    list; empty (none) takes the net off every guide."""
+    import tkinter
+    words = tkinter.Tcl().splitlist(value) if value.strip() else ()
+    names = [w.removeprefix("route_guide:") for w in words]
+    bad = [n for n in names if db.route_guide_def(n) is None]
+    if bad:
+        raise HtreeError(BAD_VALUE, f"set_db: no route guide '{bad[0]}' (route guides: "
+                         f"{' '.join(db.route_guide_names()) or 'none'}); create it with "
+                         f"create_route_guide")
+    return names
+
+
+def _set_net_route_guide(db, handle, names):
+    db.set_net_route_guides(objects.name_of(handle), names)
+
+
 # (object type, attr) -> (value check returning the stored value, setter)
 SETTABLE = {("spine_net", "route_rule"): (_route_rule_value, _set_net_route_rule),
             ("net", "route_rule"): (_route_rule_value, _set_net_route_rule),
@@ -136,7 +154,9 @@ SETTABLE = {("spine_net", "route_rule"): (_route_rule_value, _set_net_route_rule
             ("net_wire", "route_status"): (_route_status_value, _set_route_status),
             ("inst", "place_status"): (_place_status_value, _set_inst_status),
             ("inst", "status"): (_place_status_value, _set_inst_status),
-            ("inst", "pin_spec"): (_pin_spec_value, _set_pin_spec)}
+            ("inst", "pin_spec"): (_pin_spec_value, _set_pin_spec),
+            ("spine_net", "route_guide"): (_route_guide_value, _set_net_route_guide),
+            ("net", "route_guide"): (_route_guide_value, _set_net_route_guide)}
 
 
 # (object type, attr) -> a check of each object before any is set
@@ -183,6 +203,13 @@ def run(session, argv):
     for handle in handles:
         key = (objects.obj_type(handle), attr)
         SETTABLE[key][1](db, handle, checked[key])
+    if attr == "route_guide":
+        from core.commands.create_route_guide import check_now
+        nets = [objects.name_of(h) for h in handles]
+        guides = checked[(objects.obj_type(handles[0]), attr)]
+        info(f"set_db: {len(nets)} net(s) " + (f"on route guide(s) {' '.join(guides)}" if guides
+                                               else "on no route guide"), session.out)
+        check_now(db, nets, session.out, NAME)
     if attr == "pin_spec":
         names = [objects.name_of(h) for h in handles]
         info(f"set_db: {len(names)} instance(s) on pin spec {value}; route_pin -inst "

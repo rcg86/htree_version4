@@ -7,28 +7,29 @@ SYNOPSIS
     show_only -show_all
 
 DESCRIPTION
-    A display filter for debugging. show_only -object draws the nets,
-    instances and spines given and hides every other instance and the
-    routing of every other net, so one route or one cell can be looked at
-    without the rest of the design over it. show_only -show_all ends the
-    filter: every instance and all net routing are drawn again.
+    A display filter for debugging. show_only -object draws the routing
+    of the nets, instances and spines given and hides the routing of
+    every other net, so one route can be looked at without the rest of
+    the design over it. Every instance stays drawn, its outline and its
+    pins, whatever is given: only routing (wires, shields, crossing
+    boxes, straps, pin wires, power connections, vias) is filtered.
+    show_only -show_all ends the filter: all net routing is drawn again.
 
     Only the display changes. The database is not changed, and every
     command works on hidden objects as before (get_db, route_net,
     check_drc, write_def). A hidden shape cannot be picked in the window.
 
     What is shown of each object:
-      - instance: its outline, its pins, its route_pin straps and pin
-        wires, the power connections optimize_pg_connection made for it,
+      - instance: its route_pin straps and pin wires, the power connections optimize_pg_connection made for it,
         and the vias of those.
       - net: its wires with their extensions, shields and crossing boxes,
         its vias, its centre line (a net of a spine), every other route
         shape on the net (straps and pin wires; for a power net such as
         VSS its straps and the shields on it), and the pins on the net
-        with their pin wires and the straps those reach. The instances
-        of those pins are not shown: give them too to see them.
+        with their pin wires and the straps those reach.
       - stub: its bar, its route_final_stub wires and the vias on them.
-      - spine: its instances, its nets and its stubs, each as above.
+      - spine: the routing of its instances, its nets and its stubs,
+        each as above.
 
     The filter works over the View panel of the window: a shown object
     is still drawn only while its box of Objects (Cells, Pins, Spine,

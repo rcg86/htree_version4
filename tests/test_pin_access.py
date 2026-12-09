@@ -61,6 +61,26 @@ def test_legalize_turns_the_cell_to_face_its_input(chain):
     assert "turned" not in out_of(s)
 
 
+def test_a_cell_on_a_routed_net_is_not_turned(chain):
+    # c1 -> c2 routed while c2 is FS: turning c2 would put its A strap where its Y was,
+    # off the route that reaches A. Legalized again, c2 stays FS (and c3, on no routed
+    # net, is turned as before)
+    s = chain
+    s.eval("route_pin -inst {c1 c2}")
+    s.eval("route_net -net c1_Y -rule r")
+    out_of(s)
+    a_strap = [r["seq"] for r in s.db.strap_rows("c2") if r["net"] == "c1_Y"]
+    s.eval("legalize_placement -inst {c1 c2 c3}")
+    text = out_of(s)
+    assert "1 instance(s) on routed nets not turned for pin access (their nets' routes " \
+           "reach the pins as they are): c2 FS (would be N)" in text
+    assert "c3 FS -> N" in text and "c2 FS -> N" not in text
+    assert [s.db.inst_row(n)["orient"] for n in ("c2", "c3")] == ["FS", "N"]
+    # its straps not made again: A on the same strap of the stack (moved onto a site
+    # with the cell, at most)
+    assert [r["seq"] for r in s.db.strap_rows("c2") if r["net"] == "c1_Y"] == a_strap
+
+
 def test_keep_orientation(chain):
     s = chain
     s.eval("legalize_placement -inst {c1 c2 c3} -keep_orientation")

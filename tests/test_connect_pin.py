@@ -183,6 +183,44 @@ def test_port_driver(design):
     assert "HT4-255" in out_of(s)
 
 
+def test_from_a_net(design):
+    """-from takes a net too: the loads go onto it, driven by its driver."""
+    s = design
+    # a spine net by handle (as get_db nets gives it), and by its name
+    assert s.eval("connect_pin -from [get_db nets sp_L1_inv1_Y] -to d1/A") == "pin:d1/A"
+    assert "connect_pin: net sp_L1_inv1_Y: sp_L1_inv1/Y -> d1/A" in out_of(s)
+    s.eval("connect_pin -from sp_L2_inv1_Y -to d2/A")
+    assert "net sp_L2_inv1_Y: sp_L2_inv1/Y -> d2/A" in out_of(s)
+    assert net(s, "d1/A") == "sp_L1_inv1_Y" and net(s, "d2/A") == "sp_L2_inv1_Y"
+    # a leaf's net: the pin joins it
+    s.eval("connect_pin -from spine_net:sp/sp_L3_inv1_Y -to buf1/A")
+    assert "net sp_L3_inv1_Y: sp_L3_inv1/Y -> buf1/A" in out_of(s)
+    assert net(s, "buf1/A") == "sp_L3_inv1_Y"
+    # the net of a port: its driver is the port
+    s.eval("connect_pin -from net:clk -to d1/B")
+    assert "net clk: port clk -> d1/B" in out_of(s)
+    assert net(s, "d1/B") == "clk"
+    # a net of connect_pin: its driver is the output pin
+    s.eval("connect_pin -from buf1/Y -to d2/B")
+    out_of(s)
+    s.eval("connect_pin -from net:buf1_Y -to sp_L3_inv2/B")
+    assert "net buf1_Y: buf1/Y -> sp_L3_inv2/B" in out_of(s)
+    # a port of that name still comes before a net
+    s.eval("connect_pin -from clk -to sp_L3_inv1/B")
+    assert "port clk -> sp_L3_inv1/B" in out_of(s)
+
+
+def test_from_a_net_errors(design):
+    s = design
+    # the root net of the spine: nothing drives it yet
+    text = err(s, "connect_pin -from sp_primary_input -to d1/A")
+    assert "HT4-251" in text and "net sp_primary_input has no driver" in text
+    assert "HT4-022" in err(s, "connect_pin -from net:nosuch -to d1/A")
+    text = err(s, "connect_pin -from nosuch -to d1/A")
+    assert "HT4-022" in text and "no pin, port or net 'nosuch'" in text
+    assert net(s, "d1/A") == ""
+
+
 def test_net_name_taken(design):
     s = design
     s.eval("create_inst -name x -ref_cell INV_RP -location {30 30}")
@@ -388,7 +426,7 @@ def test_read_db_of_schema_21(design, tmp_path):
     assert net(other, "d1/A") == "buf1_Y"
     other.eval(f"write_db -file {tmp_path}/new.db")
     con = sqlite3.connect(tmp_path / "new.db")
-    assert con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "27"
+    assert con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "28"
     assert con.execute("SELECT inst, pin, net, driver FROM connection").fetchall() == \
         [("d1", "A", "buf1_Y", "buf1/Y")]
     con.close()

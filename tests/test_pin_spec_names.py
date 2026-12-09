@@ -352,6 +352,31 @@ def test_side_spots_keep_a_side_pins_landing_free(tech_session, write_lef):
         assert w[1] - 1e-6 <= r[1] and r[3] <= w[3] + 1e-6           # on its track in it
 
 
+def test_power_pin_wires_get_no_side_spot_or_way(tech_session, write_lef):
+    # a power pin wire with no strap lands on its power track (insert_pg_grid), not on
+    # a signal track: no landing spot and no way out kept for it, so a net of another
+    # cell may run along a signal track over it (it blocked the track before)
+    from test_move_spine import build
+    from core.commands import route_net
+    from core.commands.route_pin import _side_ways
+    from core.pin_access import _signal_tracks
+    s = build(tech_session, write_lef, rows=False)
+    s.eval(f"read_pin_spec -file {write_lef(HORIZONTAL, 'h.yaml')}")
+    s.eval("create_route_rule -name r -layer {IA IB} -width 0.36 -spacing 0.36")
+    s.eval("route_pin -inst sp_L2_inv1 -spec_name horizontal_routing")
+    out_of(s)
+    grid = route_net.Grid(s.db, route_net._rule_layers(s.db, "r"))
+    power = [[float(c) for c in s.db.pin_wire_row("sp_L2_inv1", p)["rect"].split()]
+             for p in ("VDD", "VSS")]
+    on = lambda r: any(abs(r[0] - w[0]) < 1e-6 and abs(r[2] - w[2]) < 1e-6 for w in power)
+    spots = route_net.side_spots(s.db, grid)
+    assert len(spots) == 2 and not any(on(r) for _, _, r in spots)    # A and Y only
+    assert len(route_net.side_ways(s.db, grid)) == 2
+    tracks = next(iter(_signal_tracks(s.db, "y").values()))
+    columns = next(iter(_signal_tracks(s.db, "x").values()))
+    assert len(_side_ways(s.db, "other", tracks, columns, "IA")) == 2
+
+
 def test_a_leaf_side_pin_goes_on_to_its_stubs_track_before_the_stub_is_routed(
         tech_session, write_lef):
     # no straps: a leaf's Y, its stub not routed yet: the pin wire goes on to the

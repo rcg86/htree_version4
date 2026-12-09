@@ -4,7 +4,7 @@ NAME
 
 SYNOPSIS
     check_drc [-check_shorts_only | -check_spacing_only | -check_open_only]
-              [-layer_range <bottom>:<top>] [-file <file> [-overwrite]]
+              [-signal] [-net <nets>] [-layer_range <bottom>:<top>] [-file <file> [-overwrite]]
               [-direction_jog <um>]
 
 DESCRIPTION
@@ -126,6 +126,23 @@ OPTIONS
     -check_open_only
         Only the opens.
         One of the three at most. Default: all checks.
+    -signal
+        Only the violations of signal nets: a short, spacing or width
+        violation is reported when at least one of its shapes is on a
+        signal net (signal against signal, or signal against a shield,
+        power strap or power grid wire), and opens of signal nets only.
+        Violations between power shapes only (power against power, a
+        power shape's width) and power net opens are left out, and the
+        "Opens, power nets" row is not in the summary. Goes with the
+        -check_*_only options and -layer_range.
+    -net <nets>
+        Only the violations of these nets: net names, glob patterns, or
+        spine_net:, net:, stub: and net_wire: handles (a stub or wire
+        stands for its net). A short, spacing or width violation is
+        reported when a shape of one of them is in it; an open when it is
+        an open of one of them. The whole design is still looked at.
+        The GUI right-click menu on a wire runs
+        check_drc -check_open_only -net <its net>.
     -layer_range <bottom>:<top>
         The layers to check, as in H2:IA; one layer name checks that
         layer. Default: every layer.
@@ -164,6 +181,8 @@ EXAMPLES
       ...
     **WARN: (HT4-250): check_drc: 6 violation(s)
     htree> check_drc -check_open_only -layer_range H2:IA
+    htree> check_drc -signal -check_shorts_only
+    htree> check_drc -check_open_only -net spine_net:sp/sp_L2_inv1_Y
     htree> check_drc -check_spacing_only -layer_range IA:IB -file drc.rpt -overwrite
     htree> if {[check_drc -check_shorts_only] > 0} { puts "shorts" }
 
@@ -171,6 +190,7 @@ ERRORS
     HT4-001  more than one -check_..._only option, -overwrite without
              -file, or an unknown option
     HT4-025  no tech data: run read_tech first
+    HT4-170  -net names no net
     HT4-247  -layer_range is not <bottom>:<top>, or names a layer the
              tech does not have
     HT4-248  the file exists; use -overwrite

@@ -17,7 +17,6 @@ read_pin_spec -file pin_routing_spec.yaml
 
 
 
-
 ### create mgt clock main spine
 #
 create_spine -name mgt_clk_spine_ver_main -spec_name custom_spine_4000 -location {5697 10066.7}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {-x} -mirror
@@ -32,7 +31,7 @@ move_spine_to_boundary -spine mgt_clk_spine_top -clearance {0 0 0 18} -moves {he
 move_spine_to_boundary -spine mgt_clk_spine_top -clearance {0 0 0 18} -moves {head top up 783.36}
 
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 legalize_placement -inst [get_db insts mgt_clk_spine*]
 
 route_pin -inst [get_db [get_db insts mgt_clk_spine*] .name] -spec_name vertical_routing
@@ -54,58 +53,62 @@ move_obj [get_db spine soc_clk_top ] -direction +y -distance 35 -legal
 
 
 ### spine 1 horizontal (y = 10095)
-create_spine -name mgt_clk_hor1 -spec_name custom_spine_h5p2 -location {2700 10079}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {+y} -mirror
-create_spine -name soc_clk_hor1 -spec_name custom_spine_h5p2 -location {2730 10057}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {-y} -mirror
+#create_spine -name mgt_clk_hor1 -spec_name custom_spine_h5p2 -location {2700 10079}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {+y} -mirror
+#create_spine -name soc_clk_hor1 -spec_name custom_spine_h5p2 -location {2730 10057}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {-y} -mirror
+#
+#
+#
+#set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+#legalize_placement -inst [get_db insts *clk_hor*]
+#
+#
+#route_pin -inst [get_db [get_db insts *clk_hor*] .name] -spec_name horizontal_routing
+#route_net -net [get_db [get_db nets *clk_hor*] .name] -rule rule1 -shield
+#
+#route_track -compact -net [get_db [get_db nets *clk_hor*] .name ] -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+#route_final_stub -stub [get_db [get_db stub *clk_hor*] .name] -rule rule1 -shield
+#
+#insert_vias -bottom_layer D12 -top_layer H2
+#assign_via_for_route
+source mgt_clk_hor1_spec.dump
 
-
-
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
-legalize_placement -inst [get_db insts *clk_hor*]
-
-
-route_pin -inst [get_db [get_db insts *clk_hor*] .name] -spec_name horizontal_routing
-route_net -net [get_db [get_db nets *clk_hor*] .name] -rule rule1 -shield
-
-route_track -compact -net [get_db [get_db nets *clk_hor*] .name ] -rule rule1 -shield -shield_nets {VDD_SOC VSS}
-route_final_stub -stub [get_db [get_db stub *clk_hor*] .name] -rule rule1 -shield
-
-insert_vias -bottom_layer D12 -top_layer H2
-assign_via_for_route
+return 
+source soc_clk_hor1.dump
 
 
 ### spine 2 horizontal (y = 8782)
 
 copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor2 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor2 ] -direction -y -distance 1319 -legal
+move_obj [get_db spine mgt_clk_hor2 ] -direction -y -distance 1313 -legal
 
 copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor2 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor2 ] -direction -y -distance 1307 -legal
+move_obj [get_db spine soc_clk_hor2 ] -direction -y -distance 1313 -legal
 
 ### spine 3 horizontal (y = 6238)
 
 
 copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor3 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor3 ] -direction -y -distance 3863 -legal
+move_obj [get_db spine mgt_clk_hor3 ] -direction -y -distance 3857 -legal
 
 copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor3 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor3 ] -direction -y -distance 3851 -legal
+move_obj [get_db spine soc_clk_hor3 ] -direction -y -distance 3862 -legal
 
 ### spine 4 horizontal (y = 3461)
 
 copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor4 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor4 ] -direction -y -distance 6640 -legal
+move_obj [get_db spine mgt_clk_hor4 ] -direction -y -distance 6634 -legal
 
 copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor4 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor4 ] -direction -y -distance 6628 -legal
+move_obj [get_db spine soc_clk_hor4 ] -direction -y -distance 6634 -legal
 
 ### spine 5 horizontal (y = 916)
 
 
 copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor5 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor5 ] -direction -y -distance 9185 -legal
+move_obj [get_db spine mgt_clk_hor5 ] -direction -y -distance 9179 -legal
 
 copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor5 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor5 ] -direction -y -distance 9173 -legal
+move_obj [get_db spine soc_clk_hor5 ] -direction -y -distance 9179 -legal
 
 
 
@@ -115,55 +118,57 @@ move_obj [get_db spine soc_clk_hor5 ] -direction -y -distance 9173 -legal
 # cells onto the legal sites of their LEF SITE (DEF rows), before the pin routes
 #move_spine_to_boundary -spine mgt_clk_clk_spine -clearance {0 0 0 10} -moves {head bottom down 57.6}
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 legalize_placement -inst [get_db insts]
 
 connect_pin -from [get_db ports mgt_clk_ione_ctm2_clk_out_31_2_clock] -to [get_db [get_db spine mgt_clk_spine_ver_main] .spine_input] -disconnect
 route_net -net [get_db net:mgt_clk_ione_ctm2_clk_out_31_2_clock] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
-add_buffer_on_net -net mgt_clk_ione_ctm2_clk_out_31_2_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -first_distance 100 -distance 1000 -spec_name vertical_routing
+add_buffer_on_net -net mgt_clk_ione_ctm2_clk_out_31_2_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -first_distance 100 -distance 1200 -spec_name vertical_routing
 
 connect_pin -from [get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock] -to [get_db [get_db spine soc_clk_spine_ver_main] .spine_input] -disconnect
 route_net -net [get_db net:soc_clk_ione_ctm4_clk_out_31_4_clock ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
-add_buffer_on_net -net soc_clk_ione_ctm4_clk_out_31_4_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -first_distance 100 -distance 1000 -spec_name vertical_routing
+add_buffer_on_net -net soc_clk_ione_ctm4_clk_out_31_4_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -first_distance 100 -distance 1200 -spec_name vertical_routing
 
+write_db dbs/spine_connection_to_port.enc -overwrite
+
+return
 #connect_spine -from [get_db spine mgt_clk_spine_ver_main] -to [get_db spine mgt_clk_spine_bot] -distance 2600  -buffer_distance 50 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_bot
 #connect_spine -from [get_db [get_db stubs] -if {.net.name == mgt_clk_spine_ver_main_mirror_L4_inv1_Y}] -to [get_db spine mgt_clk_spine_bot] -distance 2600  -buffer_distance 50 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_bot
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db [get_db stubs] -if {.net.name == mgt_clk_spine_ver_main_mirror_L4_inv1_Y}] -to [get_db spine mgt_clk_spine_bot] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_bot]
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 
 legalize_placement -inst [get_db insts]
 
 route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routing
-route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2650
+route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2610
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
 add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
 
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db spine mgt_clk_spine_ver_main] -to [get_db spine mgt_clk_spine_top] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_top]
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 
 legalize_placement -inst [get_db insts]
 
 route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routing
-route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2650
+route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2610
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
 add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
-
 
 
 ############################ soc clk spine connections
 
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db [get_db stubs] -if {.net.name == soc_clk_spine_ver_main_mirror_L4_inv1_Y}] -to [get_db spine soc_clk_bot] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_bot]
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 
 legalize_placement -inst [get_db insts]
 
 route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routing
-route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2650
+route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2610
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
 add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
@@ -171,24 +176,32 @@ add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_
 
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db spine soc_clk_spine_ver_main] -to [get_db spine soc_clk_top] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_top]
 
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 
 legalize_placement -inst [get_db insts]
 
 route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routing
-route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2650
+route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2610
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}  -force
 
 add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
+
+
+
+
+write_db dbs/spine_completed_no_connect.db -overwrite
 ############################ mgt clk connect hori01
 
 
 proc connect_spine_full {from to name} {
+	puts "set from $from"
+	puts "set to $to"
+	puts "set name $name"
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db spine $from] -to [get_db spine $to] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name $name]
-set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 3 -space_y 5
+set_place_constraint -ref_name INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -space_x 7 -space_y 5
 legalize_placement -inst [get_db insts]
 route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name horizontal_routing
-route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2650
+route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2600 -max_routing_distance 2610
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name horizontal_routing
 }
@@ -206,9 +219,12 @@ connect_spine_full soc_clk_spine_ver_main soc_clk_hor3 soc_clk_hor3_fwd_clk
 connect_spine_full soc_clk_spine_ver_main soc_clk_hor4 soc_clk_hor4_fwd_clk
 connect_spine_full soc_clk_spine_ver_main soc_clk_hor5 soc_clk_hor5_fwd_clk
 
+write_db dbs/spine_completed.db -overwrite
+
+return 
 connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_eyp0_clk_out_30_clock ref_clk_ctm3_iose_local_clk_29 ref_clk_ctm3_scp_local_clk_28 ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_tlp_clk_out_31_clock ref_clk_ctm3_ione_local_clk_30 ref_clk_ctm3_gpp_local_clk_31} -ref_cell INV12M3Mx2Fx7Dx_D48_N_S7P94TSL_C60L04
 
-create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_ref_clk -topology shortest -distance 700
+#create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_ref_clk -distance 700
 
 
 
@@ -223,7 +239,8 @@ route_net  -net [get_db [get_db [lindex $op_buf 0]] .inst.pins.net.name] -rule r
 }
 
 
-clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
+clk_output_cont
+mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
 clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_upb_local_clk_14 vertical IA
 clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_txp1_local_clk_16 vertical IA
 clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_txp0_local_clk_17 horizontal IB

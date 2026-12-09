@@ -73,7 +73,9 @@ DESCRIPTION
         lib_cells, lib_cell (both same as library_physical.lib_cells),
         spine_spec, spine_specs (all spine specs), pin_route_spec,
         pin_route_specs (the named pin routing specs of read_pin_spec;
-        get_db pin_route_spec alone prints each one's values), design, designs, ports,
+        get_db pin_route_spec alone prints each one's values), route_guides,
+        route_guide (the route guides of create_route_guide: .area,
+        .exclude, .all_nets, .nets; a net's .route_guide), design, designs, ports,
         port (all ports of the design), track_patterns, track_pattern,
         track_assignments, insts, route_rules (route_rule:default first),
         spines, nets or net (the same list: the nets of every built spine,
@@ -170,7 +172,9 @@ OBJECT ATTRIBUTES
         create_spine planned them), detour, route, route_length (um of its
         signal wires and its stub's, each wire's length added up),
         route_rule (handle), route_status (fixed | routed | unrouted;
-        set_db), net_wires (handles), vias (handles), spine (handle)
+        set_db), net_wires (handles), pin_wires and straps (handles: the
+        route_pin pin wires and straps on it, of every instance), vias
+        (handles), spine (handle)
     net (net:<net>, a net that is no spine's: the net of a port, such as
     the root net of a spine, or a net connect_pin made)
         obj_type, name, driver (the handle of the output pin or input
@@ -182,7 +186,8 @@ OBJECT ATTRIBUTES
         driver or a load), route_length (um of its signal wires, each
         wire's length added up: not shields or crossing boxes; 0 when not
         routed), route_rule (handle), route_status, net_wires (handles),
-        vias (handles): its routing, as for a spine_net (route_net)
+        pin_wires and straps (handles), vias (handles): its routing, as
+        for a spine_net (route_net, route_pin)
         'get_db nets' (and 'get_db net') lists them after the spine nets
         and stubs, those with an instance pin on them.
     Distances are microns. type and direction are lowercase.

@@ -23,7 +23,8 @@ DESCRIPTION
 
     An instance. Renamed with it: its spine membership (as a cell and as
     the driver of the next level), the spine nets and stub it drives or
-    loads, its route_pin straps and pin wires, the connect_pin
+    loads, its route_pin straps, pin wires and pin routing spec
+    (.pin_spec), the connect_pin
     connections on its pins, its optimize_pg_connection wires and the
     auto vias on its straps and pin wires. The nets it drives keep their
     names: rename them too if they should follow (rename_obj -from

@@ -38,6 +38,16 @@ DESCRIPTION
     replaces them. check_drc and write_def count and write them under
     their power net (DEF SPECIALNETS).
 
+    Keep-out. Instances pg_keepout_margin gave margins get no grid wire
+    over them: each one's box, grown by its margins past its left, top,
+    right and bottom edges, is left free on the layer (each instance its
+    own margins). A track crossing the box
+    stops at its edge exactly (no spacing added: the distances are the
+    clearance), so {2 0 2 0} stops a horizontal wire 2 um before the cell's
+    left edge and 2 um after its right edge, and a vertical wire right at
+    its top and bottom edges. A wire that only touches the box is kept.
+    The report gives the instances and the distances.
+
     No via is made. Run insert_vias (or assign_via_for_route) after it to
     join the grid to the power wires that cross it; until then check_drc
     reports the wires as power opens. A grid on two layers (IA and IB)
@@ -66,6 +76,8 @@ EXAMPLES
       2011.24 um left out where shapes of other nets are on IA (the spine cells' straps and routes): no short
       no via is made: assign_via_for_route or insert_vias to join it to the crossing power wires
     htree> insert_vias -bottom_layer IA -top_layer IB
+    htree> pg_keepout_margin -keepout_instance [get_db insts *clk_*] -keep_out_distance {2 0 2 0}
+    htree> insert_pg_grid -layer IB
 
 ERRORS
     HT4-001  -layer missing, a layer not in tech, a -pull_back_distance
@@ -76,6 +88,6 @@ ERRORS
              short inside the boundary
 
 SEE ALSO
-    assign_track_for_route, create_route_rule, insert_vias,
+    assign_track_for_route, pg_keepout_margin, create_route_rule, insert_vias,
     assign_via_for_route, route_net, optimize_pg_connection, check_drc,
     write_def

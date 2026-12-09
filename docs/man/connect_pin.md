@@ -3,7 +3,7 @@ NAME
     an output pin or an input port (the netlist)
 
 SYNOPSIS
-    connect_pin -from <pin | port> -to <pins | ports> [-disconnect]
+    connect_pin -from <pin | port | net> -to <pins | ports> [-disconnect]
                 [-ref_cell <lib_cell> [-distance <um>] [-name <prefix>]]
 
 DESCRIPTION
@@ -17,6 +17,15 @@ DESCRIPTION
       an input port of the design    port:<design>/<port> or <port>
                                      (an input port drives the nets
                                      inside the design)
+      a net                          spine_net:<spine>/<net>, net:<net>
+                                     or the net's name (as get_db nets
+                                     gives it): the net's driver, its
+                                     output pin or input port, is taken.
+                                     A name that is a pin or port is
+                                     taken as that. A net with no driver
+                                     (the root net of a spine before a
+                                     port is connected to it) or with
+                                     more than one is an error (HT4-251).
     The loads (-to) are input pins of instances and output ports of the
     design, one or a Tcl list. Any other direction is an error (HT4-251):
     an input pin or an output port as -from, a pin that is not an input
@@ -81,9 +90,9 @@ DESCRIPTION
     spine build planned for a spine net are not worked out again.
 
 OPTIONS
-    -from <pin | port>
+    -from <pin | port | net>
         The driver: one output pin of an instance or one input port of
-        the design. Required.
+        the design, or a net, which stands for its driver. Required.
     -to <pins | ports>
         The input pins and output ports to connect, as a Tcl list.
         Required.
@@ -106,6 +115,8 @@ RETURN VALUE
     each -to port (inst:<name>).
 
 EXAMPLES
+    htree> connect_pin -from [get_db nets sp_L4_inv1_Y] -to hor1_fwd/A
+    connect_pin: net sp_L4_inv1_Y: sp_L4_inv1/Y -> hor1_fwd/A
     htree> connect_pin -from port:top/clk -to buf1/A
     connect_pin: net clk: port clk -> buf1/A
       a net of no spine: route_net -net net:clk -rule <rule> routes it
@@ -133,9 +144,10 @@ ERRORS
     HT4-001  -from or -to missing, -from with more than one pin, an
              output port in -to without -ref_cell, a -distance that is
              not above 0, a bad -name, or an unknown option
-    HT4-022  no such pin or port, or an object that is neither
+    HT4-022  no such pin, port or net, or an object that is none of them
     HT4-251  wrong direction: -from is not an output pin or an input
-             port, or a -to pin is not an input pin of an instance
+             port, a -from net has no driver or more than one, or a -to
+             pin is not an input pin of an instance
     HT4-252  the new net <inst>_<pin> would have the name of another net
     HT4-253  a -to pin is on another net; use -disconnect
     HT4-254  WARN: a net with routing got or lost a pin; its routing is

@@ -130,6 +130,7 @@ def test_compact_removes_stubs_routed_on_another_track(spine):
     spine.db.set_net_wires("other", [("wire", "IB", "79.38 125 79.74 130")])
     spine.eval("route_final_stub -rule r")
     assert "IB x 76.68 (4 stub(s)" in out_of(spine)
+    spine.eval("set_db [get_db stubs] .route_status routed")                 # fixed, they are kept (test_fixed_stubs_are_kept)
     spine.db.set_net_wires("other", [])
     spine.eval(f"route_track -net {ALL} -rule r -compact")
     text = out_of(spine)
@@ -197,3 +198,27 @@ def test_errors_and_help_say_route_track(spine):
     assert "route_net: -net and -rule are required" in err(spine, "route_net -rule r")
     assert "-compact" in err(spine, "route_net -net sp_L1_inv1_Y -rule r -compact")
     assert not wires(spine)
+
+
+def test_fixed_stubs_are_kept(spine):
+    """route_final_stub fixes the stubs it routes: no other command changes
+    them (route_track -compact keeps them where they are, delete_route and
+    route_final_stub leave them) until set_db .route_status routed."""
+    spine.db.set_net_wires("other", [("wire", "IB", "79.38 125 79.74 130")])
+    spine.eval("route_final_stub -rule r")
+    text = out_of(spine)
+    assert "4 of 4 stubs routed, and fixed" in text
+    stubs = spine.split_list(spine.eval("get_db stubs"))
+    assert {spine.eval(f"get_db {h} .route_status") for h in stubs} == {"fixed"}
+    keep = {h: spine.eval(f"get_db {h} .net_wires") for h in stubs}
+    spine.db.set_net_wires("other", [])
+    spine.eval(f"route_track -net {ALL} -rule r -compact")
+    assert "HT4-279" not in out_of(spine)                       # not taken out
+    spine.eval("route_final_stub -rule r")
+    assert "HT4-286" in out_of(spine)                            # left as they are
+    spine.eval("delete_route -nets [get_db stubs]")
+    assert "HT4-286" in out_of(spine)
+    assert {h: spine.eval(f"get_db {h} .net_wires") for h in stubs} == keep
+    spine.eval("set_db [get_db stubs] .route_status routed")      # freed: routed again
+    assert len(spine.split_list(spine.eval("route_final_stub -rule r"))) == 4
+

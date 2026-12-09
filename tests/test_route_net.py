@@ -583,6 +583,7 @@ def test_stubs_are_their_own_class_and_nets(spine):
     assert list(done) == ["stub:sp/stub1", "stub:sp/stub2"]
     wires = spine.split_list(spine.eval("get_db stub:sp/stub1 .net_wires"))
     assert wires and {spine.eval(f"get_db {w} .kind") for w in wires} <= {"stub", "stub_cross"}
+    spine.eval("set_db [get_db stubs] .route_status routed")
     assert spine.eval("route_final_stub -rule r -stub [get_db stubs]") == \
         "stub:sp/stub1 stub:sp/stub2"                             # handles work too
 
@@ -606,6 +607,7 @@ def test_delete_route(spine, tmp_path):
     spine.eval("route_pin -inst *sp_*")
     spine.eval("route_net -net [get_db nets .name] -rule r -shield")
     spine.eval("route_final_stub -rule r")
+    spine.eval("set_db [get_db stubs] .route_status routed")
     out_of(spine)
     kinds = lambda net: {r["kind"] for r in spine.db.net_wire_rows(net)
                          + spine.db.stub_wire_rows(net)}

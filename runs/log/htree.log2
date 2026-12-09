@@ -1,81 +1,1065 @@
 # htree_builder 
-# started 2026-11-24 00:18:21 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+# started 2026-12-08 12:26:04 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
 Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log2
 Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd2
-htree> #read_tech -file ../tech.new.lef
-htree> read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
-**WARN: (HT4-013): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 23)
-**WARN: (HT4-013): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 24)
-**WARN: (HT4-013): 1 CLEARANCEMEASURE statement(s) not modeled, kept verbatim (first at line 25)
-**WARN: (HT4-013): 1 USEMINSPACING statement(s) not modeled, kept verbatim (first at line 26)
-**WARN: (HT4-013): 1 FIXEDMASK statement(s) not modeled, kept verbatim (first at line 34)
-**WARN: (HT4-013): 4 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 36)
-**WARN: (HT4-013): 40 VIARULE statement(s) not modeled, kept verbatim (first at line 4553)
-Reading tech LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef'
-  LEF version : 5.8
-  DB units    : 4000
-  Layer range : D12 .. IB (-min_layer D12, -max_layer IB); 54 of the 75 layers of the file left out
-  Layers      : 21 (D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
-  Vias        : 190 (190 DEFAULT); 216 left out, a layer of theirs is not in the range
-htree> read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
-**WARN: (HT4-063): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 2)
-**WARN: (HT4-063): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 3)
-**WARN: (HT4-063): 1 SITE statement(s) not modeled, kept verbatim (first at line 5)
-**WARN: (HT4-063): 1 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 11)
-Reading cell LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef'
-  LEF version : 5.8
-  Cells       : 6 added
-  Pins        : 36, ports 294, shapes 294
-  Pin layers  : S11(192) D12(42) M1(12) NW(24) PSUB(24)
-  In tech     : D12
-**WARN: (HT4-064): 252 pin shape(s) on layers not in tech: S11 M1 NW PSUB. They are kept but ignored in calculations
-htree> read_spine_spec -file ./custom_spine.yaml
-Reading spine spec '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/custom_spine.yaml'
-  custom_spine_4000       : line 3, levels L1(3) L2(1) L3(2) L4(4), 10 cells
-  custom_spine_h5p2       : line 51, levels L1(1) L2(1) L3(2), 4 cells
-  custom_spine_v5p2       : line 91, levels L1(1) L2(1) L3(2), 4 cells
-htree> read_def -file cf999.def
-Reading DEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/cf999.def'
-  Design      : cf999 (DEF 5.8, 4000 units/micron)
-  Boundary    : polygon, 26 points, bbox 0 0 5704.56 14144.08
-  Pins        : 110728, shapes 110725
-  Rows        : 167043 (ln04lpp_sc_s7p94t_c60 ln04lpp_sc_s7p94t_c60_2x ln04lpp_sc_s7p94t_c60_pg)
-  Tracks      : 56 patterns on 19 layers (IB IA G2 G1 H2 H1 D12 D11 D10 D9 D8 D7 D6 LB F5 F4 M3 M2 M1)
-  Tracks tech : IB IA G2 G1 H2 H1 D12, tech layers without tracks: DH N1 HG T1 GI II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM
-  Vias        : 2 (DH_POWER_VIA_0 N1_POWER_VIA_0)
-  Skipped     : PROPERTYDEFINITIONS GCELLGRID(6) PINPROPERTIES BLOCKAGES
-  Pin layers  : D6(2084) D8(16404) D12(17251) D9(8404) D11(11762) G1(2880) H1(2712) D7(2284) G2(8108) D10(21584) H2(17252)
-  In tech     : D12 G1 H1 G2 H2
-**WARN: (HT4-093): 62522 pin shape(s) on layers not in tech: D6 D8 D9 D11 D7 D10. They are kept but ignored in calculations
-htree> # Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
-htree> # power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
-htree> assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
-Track assignment for IA (horizontal, DEF TRACKS Y): 19645 tracks, y 0.36 .. 14144.04
-  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
-  VDD_SOC     : 2456 tracks, first at y 0.36
-  VSS         : 2456 tracks, first at y 3.24
-  signal      : 4911 tracks, first at y 1.8
-  blank (NA)  : 9822 tracks, first at y 1.08
-htree> assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
-Track assignment for IB (vertical, DEF TRACKS X): 7923 tracks, x 0.36 .. 5704.2
-  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
-  VDD_SOC     : 991 tracks, first at x 0.36
-  VSS         : 990 tracks, first at x 3.24
-  signal      : 1981 tracks, first at x 1.8
-  blank (NA)  : 3961 tracks, first at x 1.08
-htree> create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
-Route rule rule1, IA: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
-Route rule rule1, IB: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
-  route rule rule1 layers: IA IB
-route_rule:rule1
-htree> read_pin_spec -file pin_routing_spec.yaml 
-read_pin_spec: 2 pin routing spec(s) from 'pin_routing_spec.yaml':
-  vertical_routing: cells *, 6 straps (VSS VDD_SOC SIGNAL VSS SIGNAL VDD_SOC), width 0.36, spacing 0.36, on IA from H2
-  horizontal_routing: cells *, no straps: H2 pin wires only (pins.horizontal_layer none)
-  route_pin -inst <insts> -spec_name <name>
-vertical_routing horizontal_routing
-htree> # route_pin needs instances: it runs after create_spine below
-htree> #route_pin -spec pin_routing_spec.yaml
-htree> #create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
-htree> #create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
+
+dbs/completed_base.db              dbs/dec_12.db                      dbs/fix_completed.db               dbs/opens.db                       dbs/spine_completed.db             dbs/spine_completed_no_connect.db
+dbs/spine_connection_to_port.enc
+htree> read_db dbs/dec_12.db 
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_12.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5
+  Via definitions   : 203
+  Instances         : 144
+  Connections       : 54 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> read_db dbs/spine_connection_to_port.enc
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/spine_connection_to_port.enc'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 205
+  Instances         : 194
+  Connections       : 74 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
 htree> 
+htree> 
+
+-file       -help       -num_paths  -overwrite  -to
+htree> all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock 
+path 1: port mgt_clk_ione_ctm2_clk_out_31_2_clock -> stub mgt_clk_spine_ver_main/stub1
+  #   Cell                                        Ref name                               Route (um)  Total (um)  IA (um)   IB (um)  Total IA (um)  Total IB (um)
+  --  ------------------------------------------  -------------------------------------  ----------  ----------  -------  --------  -------------  -------------
+  1   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04      99.655      99.655    5.760    93.895          5.760         93.895
+  2   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    1296.682    0.000  1197.027          5.760       1290.922
+  3   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_3  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    2493.709    0.000  1197.027          5.760       2487.949
+  4   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_4  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    3690.736    0.000  1197.027          5.760       3684.976
+  5   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_5  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    4887.763    0.000  1197.027          5.760       4882.003
+  6   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_6  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.535    6085.298    0.000  1197.535          5.760       6079.538
+  7   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_7  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    7282.325    0.000  1197.027          5.760       7276.565
+  8   mgt_clk_spine_ver_main_L1_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04     768.963    8051.288    0.000   768.963          5.760       8045.528
+  9   mgt_clk_spine_ver_main_L1_inv2              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1196.243    9247.531    0.000  1196.243          5.760       9241.771
+  10  mgt_clk_spine_ver_main_L1_inv3              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1205.208   10452.739    0.000  1205.208          5.760      10446.979
+  11  mgt_clk_spine_ver_main_L3_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1200.300   11653.039    5.760  1194.540         11.520      11641.519
+  12  mgt_clk_spine_ver_main_L4_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04     598.836   12251.875    0.000   598.836         11.520      12240.355
+  13  stub mgt_clk_spine_ver_main/stub1           -                                        1190.000   13441.875    0.000  1190.000         11.520      13430.355
+  number of buffers: 0  number of inverters: 12
+All paths:
+   #  End                                       Cells  Buffers  Inverters      Route (um)
+  --  ----------------------------------------  -----  -------  -------------  ----------
+   1  stub mgt_clk_spine_ver_main/stub1            12        0  12              13441.875
+   2  stub mgt_clk_spine_top/stub1                 17        0  17 (inverted)   18480.816
+   3  stub mgt_clk_spine_top/stub2                 17        0  17 (inverted)   18482.510
+   4  stub mgt_clk_spine_top/stub1_mirror          17        0  17 (inverted)   18501.985
+   5  stub mgt_clk_spine_top/stub2_mirror          17        0  17 (inverted)   18503.171
+   6  stub mgt_clk_hor1/stub1                      17        0  17 (inverted)           -
+   7  stub mgt_clk_hor1/stub2                      17        0  17 (inverted)           -
+   8  stub mgt_clk_hor1/stub1_mirror               17        0  17 (inverted)           -
+   9  stub mgt_clk_hor1/stub2_mirror               17        0  17 (inverted)           -
+  10  stub mgt_clk_spine_ver_main/stub2            12        0  12              13442.553
+  11  stub mgt_clk_hor2/stub1                      17        0  17 (inverted)   18587.863
+  12  stub mgt_clk_hor2/stub2                      17        0  17 (inverted)   18587.627
+  13  stub mgt_clk_hor2/stub1_mirror               17        0  17 (inverted)   18615.844
+  14  stub mgt_clk_hor2/stub2_mirror               17        0  17 (inverted)   18612.728
+  15  stub mgt_clk_spine_ver_main/stub3            12        0  12              13427.852
+  16  stub mgt_clk_spine_ver_main/stub4            12        0  12              13433.270
+  17  stub mgt_clk_hor3/stub1                      17        0  17 (inverted)           -
+  18  stub mgt_clk_hor3/stub2                      17        0  17 (inverted)           -
+  19  stub mgt_clk_hor3/stub1_mirror               17        0  17 (inverted)           -
+  20  stub mgt_clk_hor3/stub2_mirror               17        0  17 (inverted)           -
+  21  stub mgt_clk_spine_ver_main/stub1_mirror     12        0  12              13463.180
+  22  stub mgt_clk_spine_bot/stub1                 17        0  17 (inverted)   19102.959
+  23  stub mgt_clk_spine_bot/stub2                 17        0  17 (inverted)   19104.305
+  24  stub mgt_clk_spine_bot/stub1_mirror          17        0  17 (inverted)   19081.241
+  25  stub mgt_clk_spine_bot/stub2_mirror          17        0  17 (inverted)   19082.427
+  26  stub mgt_clk_hor5/stub1                      17        0  17 (inverted)           -
+  27  stub mgt_clk_hor5/stub2                      17        0  17 (inverted)           -
+  28  stub mgt_clk_hor5/stub1_mirror               17        0  17 (inverted)           -
+  29  stub mgt_clk_hor5/stub2_mirror               17        0  17 (inverted)           -
+  30  stub mgt_clk_spine_ver_main/stub2_mirror     12        0  12              13464.874
+  31  stub mgt_clk_spine_ver_main/stub3_mirror     12        0  12              13465.180
+  32  stub mgt_clk_hor4/stub1                      17        0  17 (inverted)           -
+  33  stub mgt_clk_hor4/stub2                      17        0  17 (inverted)           -
+  34  stub mgt_clk_hor4/stub1_mirror               17        0  17 (inverted)           -
+  35  stub mgt_clk_hor4/stub2_mirror               17        0  17 (inverted)           -
+  36  stub mgt_clk_spine_ver_main/stub4_mirror     12        0  12              13468.650
+36 path(s); buffers 0 .. 0, inverters 12 .. 17; tables for the first 1 (-num_paths <n> for more)
+{{stub mgt_clk_spine_ver_main/stub1} 0 12} {{stub mgt_clk_spine_top/stub1} 0 17} {{stub mgt_clk_spine_top/stub2} 0 17} {{stub mgt_clk_spine_top/stub1_mirror} 0 17} {{stub mgt_clk_spine_top/stub2_mirror} 0 17} {{stub mgt_clk_hor1/stub1} 0 17} {{stub mgt_clk_hor1/stub2} 0 17} {{stub mgt_clk_hor1/stub1_mirror} 0 17} {{stub mgt_clk_hor1/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub2} 0 12} {{stub mgt_clk_hor2/stub1} 0 17} {{stub mgt_clk_hor2/stub2} 0 17} {{stub mgt_clk_hor2/stub1_mirror} 0 17} {{stub mgt_clk_hor2/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub3} 0 12} {{stub mgt_clk_spine_ver_main/stub4} 0 12} {{stub mgt_clk_hor3/stub1} 0 17} {{stub mgt_clk_hor3/stub2} 0 17} {{stub mgt_clk_hor3/stub1_mirror} 0 17} {{stub mgt_clk_hor3/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub1_mirror} 0 12} {{stub mgt_clk_spine_bot/stub1} 0 17} {{stub mgt_clk_spine_bot/stub2} 0 17} {{stub mgt_clk_spine_bot/stub1_mirror} 0 17} {{stub mgt_clk_spine_bot/stub2_mirror} 0 17} {{stub mgt_clk_hor5/stub1} 0 17} {{stub mgt_clk_hor5/stub2} 0 17} {{stub mgt_clk_hor5/stub1_mirror} 0 17} {{stub mgt_clk_hor5/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub2_mirror} 0 12} {{stub mgt_clk_spine_ver_main/stub3_mirror} 0 12} {{stub mgt_clk_hor4/stub1} 0 17} {{stub mgt_clk_hor4/stub2} 0 17} {{stub mgt_clk_hor4/stub1_mirror} 0 17} {{stub mgt_clk_hor4/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub4_mirror} 0 12}
+htree> write_db remove/incorrect_route_pin.db 
+**ERROR: (HT4-030): write_db: 'remove/incorrect_route_pin.db' exists; use -overwrite to replace it
+htree> write_db remove/incorrect_route_pin.db -overwrite 
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/remove/incorrect_route_pin.db'
+htree> route_pin -inst mgt_clk_hor3_mid_buffer_3 -spec_name horizontal_routing                             
+Pin wires of inst:mgt_clk_hor3_mid_buffer_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor3_mid_buffer_3/VDD  VDD_SOC  x 4179.607 .. 4180.017, y 6220.8 .. 6222.917
+    pin_wire:mgt_clk_hor3_mid_buffer_3/VSS  VSS      x 4181.223 .. 4181.633, y 6221.855 .. 6224.4
+    pin_wire:mgt_clk_hor3_mid_buffer_3/A    SIGNAL   x 4181.943 .. 4182.353, y 6221.852 .. 6222.96
+    pin_wire:mgt_clk_hor3_mid_buffer_3/Y    SIGNAL   x 4180.397 .. 4180.843, y 6219.36 .. 6223.028
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 6221.16 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 6224.04 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's route wire on IA at y 6222.6 (joined there, no route); Y: pin wire on to its net's route wire on IA at y 6219.72 (joined there, no route)
+  on their nets (netlist): A mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y, Y mgt_clk_hor3_mid_buffer_3_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 6221.504 .. 6223.282): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 6 via(s) inserted, 0 crossing(s) with their via already
+pin_wire:mgt_clk_hor3_mid_buffer_3/VDD pin_wire:mgt_clk_hor3_mid_buffer_3/VSS pin_wire:mgt_clk_hor3_mid_buffer_3/A pin_wire:mgt_clk_hor3_mid_buffer_3/Y
+htree> route_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 6 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y strap 3: 2.7 left to x 5675.4, 0.66 right to x 5681.16
+  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 4 wires, track length 1500.48 um + 2.057 um from the tracks to the strap centres, 3 layer change(s), 5 crossing box(es)
+    driver mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y (strap 3): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5678.28 10081.8}
+    load mid_buffer_3/A (pin wire, from the side): connected on its pin wire, along the track at {4183.56 10081.8}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 3.6, IB 5.477
+    shield VSS: 1 wire(s), 1496.697 um
+    shield VDD_SOC: 2 wire(s), 1497.417 um
+    now net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: strap:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/3 pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y  pin_wire:mid_buffer_3/A
+  power pins connected to shields: 0 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): mgt_clk_hor1_fwd_clk_mgt_clk_hor1/VDD (strap 2) mgt_clk_hor1_fwd_clk_mgt_clk_hor1/VSS (strap 4)
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+htree> route_net -net mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 6 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): mgt_clk_hor3_fwd_clk_mgt_clk_hor3/Y strap 3: 2.7 left to x 5675.4, 0.66 right to x 5681.16
+  mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y: 4 wires, track length 1497.6 um + 2.133 um from the tracks to the strap centres, 3 layer change(s), 5 crossing box(es)
+    driver mgt_clk_hor3_fwd_clk_mgt_clk_hor3/Y (strap 3): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5675.4 6222.6}
+    load mgt_clk_hor3_mid_buffer_3/A (pin wire, from the side): connected on its pin wire, along the track at {4183.56 6222.6}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 3.6, IB 5.553
+    shield VSS: 1 wire(s), 1493.817 um
+    shield VDD_SOC: 2 wire(s), 1494.537 um
+    now net mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y: strap:mgt_clk_hor3_fwd_clk_mgt_clk_hor3/3 pin_wire:mgt_clk_hor3_fwd_clk_mgt_clk_hor3/Y  pin_wire:mgt_clk_hor3_mid_buffer_3/A
+  power pins connected to shields: 0 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): mgt_clk_hor3_fwd_clk_mgt_clk_hor3/VDD (strap 2) mgt_clk_hor3_fwd_clk_mgt_clk_hor3/VSS (strap 4)
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+net:mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y
+htree> route_net -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 6 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): mgt_clk_hor4_fwd_clk_mgt_clk_hor4/Y strap 3: 2.7 left to x 5675.4, 0.66 right to x 5681.16
+  mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y: 4 wires, track length 1500.48 um + 2.033 um from the tracks to the strap centres, 3 layer change(s), 5 crossing box(es)
+    driver mgt_clk_hor4_fwd_clk_mgt_clk_hor4/Y (strap 3): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5678.28 3446.28}
+    load mgt_clk_hor4_mid_buffer_3/A (pin wire, from the side): connected on its pin wire, along the track at {4183.56 3446.28}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 3.6, IB 5.453
+    shield VSS: 1 wire(s), 1496.697 um
+    shield VDD_SOC: 2 wire(s), 1497.417 um
+    now net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y: strap:mgt_clk_hor4_fwd_clk_mgt_clk_hor4/3 pin_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4/Y  pin_wire:mgt_clk_hor4_mid_buffer_3/A
+  power pins connected to shields: 0 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): mgt_clk_hor4_fwd_clk_mgt_clk_hor4/VDD (strap 2) mgt_clk_hor4_fwd_clk_mgt_clk_hor4/VSS (strap 4)
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+net:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y
+htree> move_obj -direction right -distance 9.3 -legal -pin_routes mgt_clk_hor5_fwd_clk_mgt_clk_hor5        
+Moved 1 instance(s) 9.3 right with their pin routes: mgt_clk_hor5_fwd_clk_mgt_clk_hor5
+**WARN: (HT4-202): the instances moved with their pin routes; the routes of their nets stay where they were: mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y mgt_clk_spine_ver_main_mirror_L4_inv1_Y (route_net -eco, or route_net them again)
+inst:mgt_clk_hor5_fwd_clk_mgt_clk_hor5
+htree> delete_route -nets mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y                                              
+  mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y: 21 wire(s), extension(s), crossing box(es) and shield(s) removed
+delete_route: routing removed from 1 of 1 net(s); the nets stay
+net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+htree> route_net -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -force                           
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-173): route_net: removed the 8 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_ver_main_mirror_L4_inv1/Y strap 5: 3 left to x 5591.88; mgt_spine_connect_bot_mgt_clk_spine_bot/A strap 3: 1.38 left to x 5589, 1.98 right to x 5594.76; mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A strap 5: 1.38 left to x 5589, 1.98 right to x 5594.76
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3397.32 (1 stub(s)); IB x 5591.88 (3 stub(s)); IB x 5681.16 (6 stub(s))
+  mgt_clk_spine_ver_main_mirror_L4_inv1_Y: 1 wires, track length 613.44 um + 2.609 um from the tracks to the strap centres, 0 layer change(s), 3 crossing box(es)
+    driver mgt_clk_spine_ver_main_mirror_L4_inv1/Y (strap 5): connected across the strap (its pin route, extended 3 left) at {5591.88 1508.04}
+    load stub stub1_mirror (tap, on its wire): ends on the stub wire at {5591.88 1510.92}
+    load mgt_spine_connect_bot_mgt_clk_spine_bot/A (strap 3): connected across the strap (its pin route, extended 1.38 left and 1.98 right) at {5591.88 911.88}
+    load mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A (strap 5): connected across the strap (its pin route, extended 1.38 left and 1.98 right) at {5591.88 897.48}
+    now net mgt_clk_spine_ver_main_mirror_L4_inv1_Y: strap:mgt_clk_spine_ver_main_mirror_L4_inv1/5 pin_wire:mgt_clk_spine_ver_main_mirror_L4_inv1/Y  strap:mgt_spine_connect_bot_mgt_clk_spine_bot/3 pin_wire:mgt_spine_connect_bot_mgt_clk_spine_bot/A  strap:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/5 pin_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+spine_net:mgt_clk_spine_ver_main/mgt_clk_spine_ver_main_mirror_L4_inv1_Y
+htree> route_net -net mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): mgt_clk_hor5_fwd_clk_mgt_clk_hor5/Y strap 3: 1.38 left to x 5589, 1.98 right to x 5594.76
+  mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y: 4 wires, track length 1416.96 um + 1.701 um from the tracks to the strap centres, 3 layer change(s), 5 crossing box(es)
+    driver mgt_clk_hor5_fwd_clk_mgt_clk_hor5/Y (strap 3): connected across the strap (its pin route, extended 1.38 left and 1.98 right) at {5594.76 900.36}
+    load mgt_clk_hor5_mid_buffer_3/A (pin wire, from the side): connected on its pin wire, along the track at {4183.56 900.36}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 3.6, IB 5.121
+    shield VSS: 1 wire(s), 1413.177 um
+    shield VDD_SOC: 2 wire(s), 1413.897 um
+    now net mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y: strap:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/3 pin_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/Y  pin_wire:mgt_clk_hor5_mid_buffer_3/A
+  power pins connected to shields: 0 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): mgt_clk_hor5_fwd_clk_mgt_clk_hor5/VDD (strap 2) mgt_clk_hor5_fwd_clk_mgt_clk_hor5/VSS (strap 4)
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+htree> write_db remove/incorrect_route_pin.db 
+**ERROR: (HT4-030): write_db: 'remove/incorrect_route_pin.db' exists; use -overwrite to replace it
+htree> write_db remove/incorrect_route_pin.db  -ver
+**ERROR: (HT4-001): write_db: unknown option '-ver'. Valid options: -file -overwrite
+htree> write_db remove/incorrect_route_pin.db  -overwrite 
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/remove/incorrect_route_pin.db'
+htree> all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock
+path 1: port mgt_clk_ione_ctm2_clk_out_31_2_clock -> stub mgt_clk_spine_ver_main/stub1
+  #   Cell                                        Ref name                               Route (um)  Total (um)  IA (um)   IB (um)  Total IA (um)  Total IB (um)
+  --  ------------------------------------------  -------------------------------------  ----------  ----------  -------  --------  -------------  -------------
+  1   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04      99.655      99.655    5.760    93.895          5.760         93.895
+  2   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    1296.682    0.000  1197.027          5.760       1290.922
+  3   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_3  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    2493.709    0.000  1197.027          5.760       2487.949
+  4   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_4  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    3690.736    0.000  1197.027          5.760       3684.976
+  5   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_5  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    4887.763    0.000  1197.027          5.760       4882.003
+  6   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_6  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.535    6085.298    0.000  1197.535          5.760       6079.538
+  7   mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_7  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1197.027    7282.325    0.000  1197.027          5.760       7276.565
+  8   mgt_clk_spine_ver_main_L1_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04     768.963    8051.288    0.000   768.963          5.760       8045.528
+  9   mgt_clk_spine_ver_main_L1_inv2              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1196.243    9247.531    0.000  1196.243          5.760       9241.771
+  10  mgt_clk_spine_ver_main_L1_inv3              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1205.208   10452.739    0.000  1205.208          5.760      10446.979
+  11  mgt_clk_spine_ver_main_L3_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04    1200.300   11653.039    5.760  1194.540         11.520      11641.519
+  12  mgt_clk_spine_ver_main_L4_inv1              INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04     598.836   12251.875    0.000   598.836         11.520      12240.355
+  13  stub mgt_clk_spine_ver_main/stub1           -                                        1190.000   13441.875    0.000  1190.000         11.520      13430.355
+  number of buffers: 0  number of inverters: 12
+All paths:
+   #  End                                       Cells  Buffers  Inverters      Route (um)
+  --  ----------------------------------------  -----  -------  -------------  ----------
+   1  stub mgt_clk_spine_ver_main/stub1            12        0  12              13441.875
+   2  stub mgt_clk_spine_top/stub1                 17        0  17 (inverted)   18480.816
+   3  stub mgt_clk_spine_top/stub2                 17        0  17 (inverted)   18482.510
+   4  stub mgt_clk_spine_top/stub1_mirror          17        0  17 (inverted)   18501.985
+   5  stub mgt_clk_spine_top/stub2_mirror          17        0  17 (inverted)   18503.171
+   6  stub mgt_clk_hor1/stub1                      17        0  17 (inverted)   18705.889
+   7  stub mgt_clk_hor1/stub2                      17        0  17 (inverted)   18705.653
+   8  stub mgt_clk_hor1/stub1_mirror               17        0  17 (inverted)   18733.870
+   9  stub mgt_clk_hor1/stub2_mirror               17        0  17 (inverted)   18730.754
+  10  stub mgt_clk_spine_ver_main/stub2            12        0  12              13442.553
+  11  stub mgt_clk_hor2/stub1                      17        0  17 (inverted)   18587.863
+  12  stub mgt_clk_hor2/stub2                      17        0  17 (inverted)   18587.627
+  13  stub mgt_clk_hor2/stub1_mirror               17        0  17 (inverted)   18615.844
+  14  stub mgt_clk_hor2/stub2_mirror               17        0  17 (inverted)   18612.728
+  15  stub mgt_clk_spine_ver_main/stub3            12        0  12              13427.852
+  16  stub mgt_clk_spine_ver_main/stub4            12        0  12              13433.270
+  17  stub mgt_clk_hor3/stub1                      17        0  17 (inverted)   18480.454
+  18  stub mgt_clk_hor3/stub2                      17        0  17 (inverted)   18480.218
+  19  stub mgt_clk_hor3/stub1_mirror               17        0  17 (inverted)   18508.435
+  20  stub mgt_clk_hor3/stub2_mirror               17        0  17 (inverted)   18505.319
+  21  stub mgt_clk_spine_ver_main/stub1_mirror     12        0  12              13463.180
+  22  stub mgt_clk_spine_bot/stub1                 17        0  17 (inverted)   19103.139
+  23  stub mgt_clk_spine_bot/stub2                 17        0  17 (inverted)   19104.485
+  24  stub mgt_clk_spine_bot/stub1_mirror          17        0  17 (inverted)   19081.421
+  25  stub mgt_clk_spine_bot/stub2_mirror          17        0  17 (inverted)   19082.607
+  26  stub mgt_clk_hor5/stub1                      17        0  17 (inverted)   19018.900
+  27  stub mgt_clk_hor5/stub2                      17        0  17 (inverted)   19018.664
+  28  stub mgt_clk_hor5/stub1_mirror               17        0  17 (inverted)   19046.881
+  29  stub mgt_clk_hor5/stub2_mirror               17        0  17 (inverted)   19043.765
+  30  stub mgt_clk_spine_ver_main/stub2_mirror     12        0  12              13464.874
+  31  stub mgt_clk_spine_ver_main/stub3_mirror     12        0  12              13465.180
+  32  stub mgt_clk_hor4/stub1                      17        0  17 (inverted)   18870.140
+  33  stub mgt_clk_hor4/stub2                      17        0  17 (inverted)   18869.904
+  34  stub mgt_clk_hor4/stub1_mirror               17        0  17 (inverted)   18898.121
+  35  stub mgt_clk_hor4/stub2_mirror               17        0  17 (inverted)   18895.005
+  36  stub mgt_clk_spine_ver_main/stub4_mirror     12        0  12              13468.650
+36 path(s); buffers 0 .. 0, inverters 12 .. 17; tables for the first 1 (-num_paths <n> for more)
+{{stub mgt_clk_spine_ver_main/stub1} 0 12} {{stub mgt_clk_spine_top/stub1} 0 17} {{stub mgt_clk_spine_top/stub2} 0 17} {{stub mgt_clk_spine_top/stub1_mirror} 0 17} {{stub mgt_clk_spine_top/stub2_mirror} 0 17} {{stub mgt_clk_hor1/stub1} 0 17} {{stub mgt_clk_hor1/stub2} 0 17} {{stub mgt_clk_hor1/stub1_mirror} 0 17} {{stub mgt_clk_hor1/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub2} 0 12} {{stub mgt_clk_hor2/stub1} 0 17} {{stub mgt_clk_hor2/stub2} 0 17} {{stub mgt_clk_hor2/stub1_mirror} 0 17} {{stub mgt_clk_hor2/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub3} 0 12} {{stub mgt_clk_spine_ver_main/stub4} 0 12} {{stub mgt_clk_hor3/stub1} 0 17} {{stub mgt_clk_hor3/stub2} 0 17} {{stub mgt_clk_hor3/stub1_mirror} 0 17} {{stub mgt_clk_hor3/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub1_mirror} 0 12} {{stub mgt_clk_spine_bot/stub1} 0 17} {{stub mgt_clk_spine_bot/stub2} 0 17} {{stub mgt_clk_spine_bot/stub1_mirror} 0 17} {{stub mgt_clk_spine_bot/stub2_mirror} 0 17} {{stub mgt_clk_hor5/stub1} 0 17} {{stub mgt_clk_hor5/stub2} 0 17} {{stub mgt_clk_hor5/stub1_mirror} 0 17} {{stub mgt_clk_hor5/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub2_mirror} 0 12} {{stub mgt_clk_spine_ver_main/stub3_mirror} 0 12} {{stub mgt_clk_hor4/stub1} 0 17} {{stub mgt_clk_hor4/stub2} 0 17} {{stub mgt_clk_hor4/stub1_mirror} 0 17} {{stub mgt_clk_hor4/stub2_mirror} 0 17} {{stub mgt_clk_spine_ver_main/stub4_mirror} 0 12}
+htree>                                                                                                        
+htree>   route_pin -inst spine_connect_bot_soc_clk_bot_mid_buffer1 -spec_name horizontal_routing                      
+Pin wires of inst:spine_connect_bot_soc_clk_bot_mid_buffer1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/VDD  VDD_SOC  x 5552.647 .. 5553.057, y 2580.48 .. 2583.605
+    pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/VSS  VSS      x 5554.263 .. 5554.673, y 2582.098 .. 2584.08
+    pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/A    SIGNAL   x 5554.983 .. 5555.393, y 2581.92 .. 2583.368
+    pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/Y    SIGNAL   x 5553.437 .. 5553.883, y 2582.192 .. 2585.52
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 2580.84 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 2583.72 (insert_pg_grid, insert_vias join it); A (from the left): pin wire on to IA y 2582.28; Y (from the right): pin wire on to IA y 2585.16
+  on their nets (netlist): A spine_connect_bot_soc_clk_bot_Y, Y spine_connect_bot_soc_clk_bot_mid_buffer1_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 2581.938 .. 2583.716): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/VDD pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/VSS pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/A pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/Y
+htree>   route_pin -inst {soc_clk_bot_L1_inv1 soc_clk_bot_mirror_L1_inv1}                                             
+Straps over inst:soc_clk_bot_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5551.32 .. 5554.44); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 3020.596 .. 3022.374)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by 0.355 puts every strap on a track
+  strap:soc_clk_bot_L1_inv1/1  VSS        y 3023.105 .. 3023.465  centre 3023.285 off track 3023.64 by -0.355
+  strap:soc_clk_bot_L1_inv1/2  VDD_SOC    y 3022.385 .. 3022.745  centre 3022.565 off track 3022.92 by -0.355
+  strap:soc_clk_bot_L1_inv1/3  SIGNAL     y 3021.665 .. 3022.025  centre 3021.845 off track 3022.2 by -0.355
+  strap:soc_clk_bot_L1_inv1/4  VSS        y 3020.945 .. 3021.305  centre 3021.125 off track 3021.48 by -0.355
+  strap:soc_clk_bot_L1_inv1/5  SIGNAL     y 3020.225 .. 3020.585  centre 3020.405 off track 3020.76 by -0.355
+  strap:soc_clk_bot_L1_inv1/6  VDD_SOC    y 3019.505 .. 3019.865  centre 3019.685 off track 3020.04 by -0.355
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_bot_L1_inv1/VDD  VDD_SOC  -> strap 2: x 5551.507 .. 5551.917 (width 0.41), y 3019.505 .. 3023.465 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_bot_L1_inv1/VSS  VSS      -> strap 4: x 5553.123 .. 5553.533 (width 0.41), y 3019.505 .. 3023.465 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_bot_L1_inv1/A    SIGNAL   -> strap 3: x 5553.843 .. 5554.253 (width 0.41), y 3019.505 .. 3023.465 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_bot_L1_inv1/Y    SIGNAL   -> strap 5: x 5552.297 .. 5552.743 (width 0.446), y 3019.505 .. 3023.465 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A spine_connect_bot_soc_clk_bot_mid_buffer1_Y, Y soc_clk_bot_L1_inv1_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 3020.596 .. 3022.374): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_bot_L1_inv1 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_bot_L1_inv1 were lengthened by the routes of mgt_spine_connect_bot_mid_buffer_1_Y soc_clk_bot_L1_inv1_Y: route them again (route_net -net {mgt_spine_connect_bot_mid_buffer_1_Y soc_clk_bot_L1_inv1_Y})
+Straps over inst:soc_clk_bot_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5551.32 .. 5554.44); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 3000.53 .. 3002.308)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by 0.261 puts every strap on a track
+  strap:soc_clk_bot_mirror_L1_inv1/1  VSS        y 3003.039 .. 3003.399  centre 3003.219 off track 3003.48 by -0.261
+  strap:soc_clk_bot_mirror_L1_inv1/2  VDD_SOC    y 3002.319 .. 3002.679  centre 3002.499 off track 3002.76 by -0.261
+  strap:soc_clk_bot_mirror_L1_inv1/3  SIGNAL     y 3001.599 .. 3001.959  centre 3001.779 off track 3002.04 by -0.261
+  strap:soc_clk_bot_mirror_L1_inv1/4  VSS        y 3000.879 .. 3001.239  centre 3001.059 off track 3001.32 by -0.261
+  strap:soc_clk_bot_mirror_L1_inv1/5  SIGNAL     y 3000.159 .. 3000.519  centre 3000.339 off track 3000.6 by -0.261
+  strap:soc_clk_bot_mirror_L1_inv1/6  VDD_SOC    y 2999.439 .. 2999.799  centre 2999.619 off track 2999.88 by -0.261
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_bot_mirror_L1_inv1/VDD  VDD_SOC  -> strap 2: x 5551.507 .. 5551.917 (width 0.41), y 2999.439 .. 3003.399 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_bot_mirror_L1_inv1/VSS  VSS      -> strap 4: x 5553.123 .. 5553.533 (width 0.41), y 2999.439 .. 3003.399 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_bot_mirror_L1_inv1/A    SIGNAL   -> strap 5: x 5553.843 .. 5554.253 (width 0.41), y 2999.439 .. 3003.399 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_bot_mirror_L1_inv1/Y    SIGNAL   -> strap 3: x 5552.297 .. 5552.743 (width 0.446), y 2999.439 .. 3003.399 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A spine_connect_bot_soc_clk_bot_mid_buffer1_Y, Y soc_clk_bot_mirror_L1_inv1_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 3000.53 .. 3002.308): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_bot_mirror_L1_inv1 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_bot_mirror_L1_inv1 were lengthened by the routes of mgt_spine_connect_bot_mid_buffer_1_Y soc_clk_bot_mirror_L1_inv1_Y: route them again (route_net -net {mgt_spine_connect_bot_mid_buffer_1_Y soc_clk_bot_mirror_L1_inv1_Y})
+route_pin: 2 instances routed
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 3 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  2 net(s), 4 via(s)
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 2 via(s)
+  G2/IA  GI_VH_72_18_18_72_GI  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  2 net(s), 4 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 2 via(s)
+strap:soc_clk_bot_L1_inv1/1 strap:soc_clk_bot_L1_inv1/2 strap:soc_clk_bot_L1_inv1/3 strap:soc_clk_bot_L1_inv1/4 strap:soc_clk_bot_L1_inv1/5 strap:soc_clk_bot_L1_inv1/6 pin_wire:soc_clk_bot_L1_inv1/VDD pin_wire:soc_clk_bot_L1_inv1/VSS pin_wire:soc_clk_bot_L1_inv1/A pin_wire:soc_clk_bot_L1_inv1/Y strap:soc_clk_bot_mirror_L1_inv1/1 strap:soc_clk_bot_mirror_L1_inv1/2 strap:soc_clk_bot_mirror_L1_inv1/3 strap:soc_clk_bot_mirror_L1_inv1/4 strap:soc_clk_bot_mirror_L1_inv1/5 strap:soc_clk_bot_mirror_L1_inv1/6 pin_wire:soc_clk_bot_mirror_L1_inv1/VDD pin_wire:soc_clk_bot_mirror_L1_inv1/VSS pin_wire:soc_clk_bot_mirror_L1_inv1/A pin_wire:soc_clk_bot_mirror_L1_inv1/Y
+htree>   route_net -net spine_connect_bot_soc_clk_bot_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}                
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 10 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): spine_connect_bot_soc_clk_bot/Y strap 5: 2.76 left to x 5557.32, 0.6 right to x 5563.08
+  spine_connect_bot_soc_clk_bot_Y: 4 wires, track length 457.92 um + 1.427 um from the tracks to the strap centres, 3 layer change(s), 5 crossing box(es)
+    driver spine_connect_bot_soc_clk_bot/Y (strap 5): connected across the strap (its pin route, extended 2.76 left and 0.6 right) at {5563.08 2135.88}
+    load spine_connect_bot_soc_clk_bot_mid_buffer1/A (pin wire, from the side): connected on its pin wire, along the track at {5557.32 2582.28}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 3.6, IB 4.847
+    shield VSS: 2 wire(s), 455.577 um
+    shield VDD_SOC: 2 wire(s), 455.577 um
+    power straps already joined by another net: strap:spine_connect_bot_soc_clk_bot/2 (soc_clk_spine_ver_main_mirror_L4_inv1_Y); strap:spine_connect_bot_soc_clk_bot/6 (soc_clk_spine_ver_main_mirror_L4_inv1_Y)
+    power straps not reaching a shield of their net: strap:spine_connect_bot_soc_clk_bot/1 VSS; strap:spine_connect_bot_soc_clk_bot/4 VSS
+    now net spine_connect_bot_soc_clk_bot_Y: strap:spine_connect_bot_soc_clk_bot/5 pin_wire:spine_connect_bot_soc_clk_bot/Y  pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/A
+  power pins connected to shields: 1 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): spine_connect_bot_soc_clk_bot/VSS (strap 4)
+route_net: 1 G2/IA via(s) given a definition of their own: the one of their net does not fit them, another does
+net:spine_connect_bot_soc_clk_bot_Y
+htree>   route_net -net spine_connect_bot_soc_clk_bot_mid_buffer1_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}    
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_bot_L1_inv1/A strap 3: 0.12 left to x 5551.56, 0.36 right to x 5554.44; soc_clk_bot_mirror_L1_inv1/A strap 5: 0.12 left to x 5551.56, 0.36 right to x 5554.44
+  spine_connect_bot_soc_clk_bot_mid_buffer1_Y: 4 wires, track length 449.28 um + 1.534 um from the tracks to the strap centres, 3 layer change(s), 6 crossing box(es)
+    driver spine_connect_bot_soc_clk_bot_mid_buffer1/Y (pin wire, from the side): connected on its pin wire, along the track at {5551.56 2585.16}
+    load soc_clk_bot_L1_inv1/A (strap 3): connected across the strap (its pin route, extended 0.12 left and 0.36 right) at {5551.56 3022.92}
+    load soc_clk_bot_mirror_L1_inv1/A (strap 5): connected across the strap (its pin route, extended 0.12 left and 0.36 right) at {5551.56 2999.88}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 8.443, IA 6.48
+    shield VSS: 2 wire(s), 439.385 um
+    shield VDD_SOC: 2 wire(s), 439.385 um
+    power straps to shields: strap:soc_clk_bot_L1_inv1/2 VDD_SOC (shield x 5553 over it); strap:soc_clk_bot_L1_inv1/6 VDD_SOC (shield x 5553 over it); strap:soc_clk_bot_mirror_L1_inv1/2 VDD_SOC (shield x 5553 over it); strap:soc_clk_bot_mirror_L1_inv1/6 VDD_SOC (shield x 5553 over it)
+    power straps already joined by another net: strap:soc_clk_bot_L1_inv1/1 (soc_clk_bot_L1_inv1_Y); strap:soc_clk_bot_L1_inv1/4 (soc_clk_bot_L1_inv1_Y); strap:soc_clk_bot_mirror_L1_inv1/1 (soc_clk_bot_mirror_L1_inv1_Y); strap:soc_clk_bot_mirror_L1_inv1/4 (soc_clk_bot_mirror_L1_inv1_Y)
+    now net spine_connect_bot_soc_clk_bot_mid_buffer1_Y: pin_wire:spine_connect_bot_soc_clk_bot_mid_buffer1/Y  strap:soc_clk_bot_L1_inv1/3 pin_wire:soc_clk_bot_L1_inv1/A  strap:soc_clk_bot_mirror_L1_inv1/5 pin_wire:soc_clk_bot_mirror_L1_inv1/A
+  power pins connected to shields: 4 of 4
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 5 via(s)
+route_net: 1 G2/IA via(s) given a definition of their own: the one of their net does not fit them, another does
+net:spine_connect_bot_soc_clk_bot_mid_buffer1_Y
+htree>   route_net -net {soc_clk_bot_L1_inv1_Y soc_clk_bot_mirror_L1_inv1_Y} -rule rule1 -shield -shield_nets {VDD_SOC VSS} 
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 36 old wires, extensions, crossing boxes and shields of the 2 net(s) before routing them again
+  pin routes extended to the signal tracks (IB): soc_clk_bot_L1_inv1/Y strap 5: 3 left to x 5548.68; soc_clk_bot_L2_inv1/A strap 5: 0.12 left to x 5640.84; soc_clk_bot_mirror_L1_inv1/Y strap 3: 3 left to x 5548.68; soc_clk_bot_mirror_L2_inv1/A strap 3: 0.12 left to x 5548.68
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3443.4 (1 stub(s)); IB x 5542.92 (3 stub(s)); IB x 5635.08 (2 stub(s))
+  soc_clk_bot_L1_inv1_Y: 3 wires, track length 1298.88 um + 1.78 um from the tracks to the strap centres, 2 layer change(s), 4 crossing box(es)
+    driver soc_clk_bot_L1_inv1/Y (strap 5): connected across the strap (its pin route, extended 3 left) at {5548.68 3020.04}
+    load soc_clk_bot_L2_inv1/A (strap 5): connected across the strap (its pin route, extended 0.12 left) at {5640.84 4226.76}
+    shield VDD_SOC: 3 wire(s), 1305.155 um
+    shield VSS: 3 wire(s), 1305.33 um
+    power straps to shields: strap:soc_clk_bot_L1_inv1/1 VSS, extended 1.56 left to the shield at x 5550.12; strap:soc_clk_bot_L1_inv1/4 VSS, extended 1.56 left to the shield at x 5550.12; strap:soc_clk_bot_L2_inv1/1 VSS (shield x 5642.28 over it); strap:soc_clk_bot_L2_inv1/4 VSS (shield x 5642.28 over it); strap:soc_clk_bot_L2_inv1/2 VDD_SOC, extended 1.56 left to the shield at x 5639.4; strap:soc_clk_bot_L2_inv1/6 VDD_SOC, extended 1.56 left to the shield at x 5639.4
+    power straps already joined by another net: strap:soc_clk_bot_L1_inv1/2 (spine_connect_bot_soc_clk_bot_mid_buffer1_Y); strap:soc_clk_bot_L1_inv1/6 (spine_connect_bot_soc_clk_bot_mid_buffer1_Y)
+    now net soc_clk_bot_L1_inv1_Y: strap:soc_clk_bot_L1_inv1/5 pin_wire:soc_clk_bot_L1_inv1/Y  strap:soc_clk_bot_L2_inv1/5 pin_wire:soc_clk_bot_L2_inv1/A
+  soc_clk_bot_mirror_L1_inv1_Y: 1 wires, track length 1298.88 um + 2.8 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver soc_clk_bot_mirror_L1_inv1/Y (strap 3): connected across the strap (its pin route, extended 3 left) at {5548.68 3002.76}
+    load soc_clk_bot_mirror_L2_inv1/A (strap 3): connected across the strap (its pin route, extended 0.12 left) at {5548.68 1703.88}
+    shield VDD_SOC: 1 wire(s), 1303.399 um
+    shield VSS: 1 wire(s), 1303.678 um
+    power straps to shields: strap:soc_clk_bot_mirror_L1_inv1/1 VSS, extended 1.56 left to the shield at x 5550.12; strap:soc_clk_bot_mirror_L1_inv1/4 VSS, extended 1.56 left to the shield at x 5550.12; strap:soc_clk_bot_mirror_L2_inv1/1 VSS (shield x 5550.12 over it); strap:soc_clk_bot_mirror_L2_inv1/4 VSS (shield x 5550.12 over it); strap:soc_clk_bot_mirror_L2_inv1/2 VDD_SOC, extended 1.56 left to the shield at x 5547.24; strap:soc_clk_bot_mirror_L2_inv1/6 VDD_SOC, extended 1.56 left to the shield at x 5547.24
+    power straps already joined by another net: strap:soc_clk_bot_mirror_L1_inv1/2 (spine_connect_bot_soc_clk_bot_mid_buffer1_Y); strap:soc_clk_bot_mirror_L1_inv1/6 (spine_connect_bot_soc_clk_bot_mid_buffer1_Y)
+    now net soc_clk_bot_mirror_L1_inv1_Y: strap:soc_clk_bot_mirror_L1_inv1/3 pin_wire:soc_clk_bot_mirror_L1_inv1/Y  strap:soc_clk_bot_mirror_L2_inv1/3 pin_wire:soc_clk_bot_mirror_L2_inv1/A
+  power pins connected to shields: 8 of 8
+spine_net:soc_clk_bot/soc_clk_bot_L1_inv1_Y spine_net:soc_clk_bot/soc_clk_bot_mirror_L1_inv1_Y
+htree> 
+htree> write_db dbs/spine_connection_to_port.enc -overwrite
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/spine_connection_to_port.enc'
+
+-check_open_only     -check_shorts_only   -check_spacing_only  -direction_jog       -file                -help                -layer_range         -net                 -overwrite           -signal
+htree> check_drc -signal 
+check_drc: every layer
+  Shapes: 3077 wires, 10462 via pads, 9506 pin shapes on PSUB S11 NW M1 D12 H1 H2 G1 G2 IA IB
+  Vias  : 5231
+  Nets  : 196 signal nets, 2 power nets
+  Spacing tables not applied (LEF58 or of a kind not read): D12(2)
+  Signal nets only (-signal): violations among power shapes only and power net opens not reported
+  Check     Rule    Layer   Violations
+  --------- ------- ------- ----------
+  short     -       IA      3
+  spacing   tech    IA      11
+  width     tech    -       0
+  spacing   custom  IA      2
+  width     custom  -       0
+  open      signal  -       0
+  direction mixed   -       10
+  direction spec    -       10
+  Total                     36
+Shorts: 3
+  IA {5677.74 8766.72 5679.163 8766.743}  net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/22 (VDD_SOC) and strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/3 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y) overlap 1.423 x 0.023
+  IA {5677.74 8768.16 5679.163 8768.183}  net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/17 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y) and strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/1 (VSS) overlap 1.423 x 0.023
+  IA {5678.76 8766.72 5679.12 8766.797}  net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/22 (VDD_SOC) and via:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/15 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y) overlap 0.36 x 0.077
+Tech spacing (tech LEF): 11
+  IA {5591.04 898.119 5591.4 898.425}  0.306 < 0.36  strap:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/4 (VSS) and via:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/16 (mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5591.04 898.893 5591.4 899.199}  0.306 < 0.36  strap:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/2 (VDD_SOC) and via:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/16 (mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 3443.707 5679.12 3444.013}  0.306 < 0.36  strap:mgt_clk_hor4_fwd_clk_mgt_clk_hor4/4 (VSS) and via:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/16 (mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 3444.481 5679.12 3444.787}  0.306 < 0.36  strap:mgt_clk_hor4_fwd_clk_mgt_clk_hor4/2 (VDD_SOC) and via:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/16 (mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 6219.927 5679.12 6220.233}  0.306 < 0.36  strap:mgt_clk_hor3_fwd_clk_mgt_clk_hor3/4 (VSS) and via:mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y/14 (mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 6220.701 5679.12 6221.007}  0.306 < 0.36  strap:mgt_clk_hor3_fwd_clk_mgt_clk_hor3/2 (VDD_SOC) and via:mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y/14 (mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 8766.023 5679.12 8766.329}  0.306 < 0.36  strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/4 (VSS) and via:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/15 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 8766.797 5679.12 8767.103}  0.306 < 0.36  strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/2 (VDD_SOC) and via:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/15 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 8768.183 5679.12 8768.286}  0.103 < 0.36  strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/1 (VSS) and via:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/3 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 10079.203 5679.12 10079.509}  0.306 < 0.36  strap:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/4 (VSS) and via:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/16 (mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+  IA {5678.76 10079.977 5679.12 10080.283}  0.306 < 0.36  strap:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/2 (VDD_SOC) and via:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/16 (mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y)  [SPACINGTABLE TWOWIDTHS, widths 0.36 and 0.36, parallel run 0.36]
+Custom spacing (route rules): 2
+  IA {5677.74 8767.463 5679.163 8768.16}  0.697 < 0.72  net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/17 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y) and strap:mgt_clk_hor2_fwd_clk_mgt_clk_hor2/2 (VDD_SOC)  [route rule rule1 of net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/17]
+  IA {5677.898 8767.463 5678.366 8768.16}  0.697 < 0.72  net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/17 (mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y) and via:VDD_SOC/615 (VDD_SOC)  [route rule rule1 of net_wire:mgt_clk_hor2_fwd_clk_mgt_clk_hor2_Y/17]
+Routing direction, heterogeneous (a cell reached both ways): 10
+  {5552.46 2581.938 5555.58 2583.716}  cell spine_connect_bot_soc_clk_bot_mid_buffer1: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A horizontal, Y vertical
+  {5559.72 875.566 5562.84 877.344}  cell soc_clk_hor5_fwd_clk_soc_clk_hor5: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5590.02 897.41 5593.14 899.188}  cell mgt_clk_hor5_fwd_clk_mgt_clk_hor5: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5643.18 6196.866 5646.3 6198.644}  cell soc_clk_hor3_fwd_clk_soc_clk_hor3: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5643.18 8742.962 5646.3 8744.74}  cell soc_clk_hor2_fwd_clk_soc_clk_hor2: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5643.18 10056.142 5646.3 10057.92}  cell soc_clk_hor1_fwd_clk_soc_clk_hor1: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5643.42 3414.042 5646.54 3415.82}  cell soc_clk_hor4_fwd_clk_soc_clk_hor4: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5677.74 3442.998 5680.86 3444.776}  cell mgt_clk_hor4_fwd_clk_mgt_clk_hor4: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5677.74 6219.218 5680.86 6220.996}  cell mgt_clk_hor3_fwd_clk_mgt_clk_hor3: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+  {5677.74 10078.494 5680.86 10080.272}  cell mgt_clk_hor1_fwd_clk_mgt_clk_hor1: its pins are reached both ways (heterogeneous routing direction; one needs vertical routing, one horizontal): A vertical, Y horizontal
+Routing direction, against the cell's pin spec: 10
+  {5552.46 2581.938 5555.58 2583.716}  cell spine_connect_bot_soc_clk_bot_mid_buffer1 (pin spec horizontal_routing, routing_direction horizontal): Y reached vertical
+  {5559.72 875.566 5562.84 877.344}  cell soc_clk_hor5_fwd_clk_soc_clk_hor5 (pin spec horizontal_routing, routing_direction horizontal): A reached vertical
+  {5590.02 897.41 5593.14 899.188}  cell mgt_clk_hor5_fwd_clk_mgt_clk_hor5 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5643.18 6196.866 5646.3 6198.644}  cell soc_clk_hor3_fwd_clk_soc_clk_hor3 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5643.18 8742.962 5646.3 8744.74}  cell soc_clk_hor2_fwd_clk_soc_clk_hor2 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5643.18 10056.142 5646.3 10057.92}  cell soc_clk_hor1_fwd_clk_soc_clk_hor1 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5643.42 3414.042 5646.54 3415.82}  cell soc_clk_hor4_fwd_clk_soc_clk_hor4 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5677.74 3442.998 5680.86 3444.776}  cell mgt_clk_hor4_fwd_clk_mgt_clk_hor4 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5677.74 6219.218 5680.86 6220.996}  cell mgt_clk_hor3_fwd_clk_mgt_clk_hor3 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+  {5677.74 10078.494 5680.86 10080.272}  cell mgt_clk_hor1_fwd_clk_mgt_clk_hor1 (pin spec vertical_routing, routing_direction vertical): Y reached horizontal
+**WARN: (HT4-250): check_drc: 36 violation(s)
+36
+htree> 
+htree> write_db dbs/dec13_done_1.db
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec13_done_1.db'
+htree>                                                                                                                 
+htree> proc clk_output_conn {from port spec layer} {                                                                    
+>     set op_buf [connect_spine -from [get_db spine $from] -to [get_db ports $port] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -source_spine_stub_distance 5 -name ${from}_]                              
+>     set buf [get_db [get_db [lindex $op_buf 0]] .inst.name]                                                        
+>     route_pin -inst $buf -spec_name ${spec}_routing                                                                
+>     route_net -net [get_db [get_db pin:$buf/A] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC VSS} -eco      
+>     route_net -net [get_db [get_db pin:$buf/Y] .net.name] -rule rule1                                              
+>     #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track                                    
+> }                                                                                                                
+htree> 
+htree> clk_output_cont mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
+**ERROR: invalid command name "clk_output_cont"
+htree> clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
+legalize_placement: 1 instance(s) moved onto sites (up to 0.144 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_spine_bot (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                   Stub          Net                                 Distance  Pins
+  port mgt_clk_ctm2_iose_local_clk_25  stub1_mirror  mgt_clk_spine_bot_mirror_L3_inv1_Y   391.916  mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                            Buffer                                             Drives                                                                                     Centre             From port
+    mgt_clk_ctm2_iose_local_clk_25  mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25  mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y -> net mgt_clk_ctm2_iose_local_clk_25  {5579.22 366.677}  385.26
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25}
+Straps over inst:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5577.66 .. 5580.78); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 365.788 .. 367.566)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by -0.197 puts every strap on a track
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/1  VSS        y 368.297 .. 368.657  centre 368.477 off track 368.28 by 0.197
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/2  VDD_SOC    y 367.577 .. 367.937  centre 367.757 off track 367.56 by 0.197
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/3  SIGNAL     y 366.857 .. 367.217  centre 367.037 off track 366.84 by 0.197
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/4  VSS        y 366.137 .. 366.497  centre 366.317 off track 366.12 by 0.197
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/5  SIGNAL     y 365.417 .. 365.777  centre 365.597 off track 365.4 by 0.197
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/6  VDD_SOC    y 364.697 .. 365.057  centre 364.877 off track 364.68 by 0.197
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/VDD  VDD_SOC  -> strap 2: x 5577.847 .. 5578.257 (width 0.41), y 364.697 .. 368.657 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/VSS  VSS      -> strap 4: x 5579.463 .. 5579.873 (width 0.41), y 364.697 .. 368.657 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A    SIGNAL   -> strap 3: x 5580.183 .. 5580.593 (width 0.41), y 364.697 .. 368.657 (length 3.96), 1 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y    SIGNAL   -> strap 5: x 5578.637 .. 5579.083 (width 0.446), y 364.697 .. 368.657 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A mgt_clk_spine_bot_mirror_L3_inv1_Y, Y mgt_clk_ctm2_iose_local_clk_25
+  H1 under each of the 4 pin wire(s), the cell's height (y 365.788 .. 367.566): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VH_72_18_18_72_GI  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_spine_bot_mirror_L3_inv1_Y: 9 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_bot_mirror_L3_inv1/Y strap 5: its spine spec track x 5577.48 is over the strap; mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A strap 3: 0.54 left to x 5577.48, 2.82 right to x 5583.24
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3408.84 (1 stub(s)); IB x 5577.48 (3 stub(s)); IB x 5669.64 (2 stub(s))
+  mgt_clk_spine_bot_mirror_L3_inv1_Y: 1 wires, track length 5.76 um + 0.8 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_bot_mirror_L3_inv1/Y (strap 5): connected across the strap at {5577.48 1015.56}
+    load stub stub1_mirror (tap, on its wire): ends on the stub wire at {5577.48 1015.56}
+    load mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A (strap 3): connected across the strap (its pin route, extended 0.54 left and 2.82 right) at {5577.48 367.56}
+    fixed wire net_wire:mgt_clk_spine_bot_mirror_L3_inv1_Y/1: kept; the route joins it at {5577.48 1015.56}
+    fixed wire net_wire:mgt_clk_spine_bot_mirror_L3_inv1_Y/1: kept; the route joins it at {5577.48 1015.56}
+    not shielded: 1 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 6.823
+    -eco: 4 shape(s) added, its 2 wire(s) kept: to mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A (strap 3)
+    now net mgt_clk_spine_bot_mirror_L3_inv1_Y: strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/3 pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/A
+  power pins connected to shields: 2 of 2
+route_net: -eco: the 1 net(s) are whole now, no short
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y strap 5: 0.54 left to x 5577.48, 2.82 right to x 5583.24
+**WARN: (HT4-176): mgt_clk_ctm2_iose_local_clk_25: port mgt_clk_ctm2_iose_local_clk_25 is beyond the signal tracks (IA y 1.8 .. 14142.6); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_iose_local_clk_25: the route ends at the track crossing nearest port mgt_clk_ctm2_iose_local_clk_25 at least 1 um from it, {5560.2 1.8} on IA and IB, 1.756 um from the centre of the port (shapes on D12); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_iose_local_clk_25: 2 wires, track length 380.16 um + 0.917 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y (strap 5): connected across the strap (its pin route, extended 0.54 left and 2.82 right) at {5577.48 364.68}
+    load port mgt_clk_ctm2_iose_local_clk_25: ends near the port, not connected at {5560.2 1.8}
+    now net mgt_clk_ctm2_iose_local_clk_25: strap:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/5 pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  IA/IB  II_HH_18_72_18_72_II  1 net(s), 2 via(s)
+net:mgt_clk_ctm2_iose_local_clk_25
+htree> gui_show 
+GUI opened. Commands typed here update the layout.
+[KSelection cleared
+htree> get_db nets mgt_clk_ctm2_iose_local_clk_25
+net:mgt_clk_ctm2_iose_local_clk_25
+htree> 
+htree> 
+htree> select_obj [get_db nets mgt_clk_ctm2_iose_local_clk_25]
+htree> get_db [get_db nets mgt_clk_ctm2_iose_local_clk_25] .pins
+pin:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25/Y
+htree> get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25
+inst:mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25
+htree> 
+htree> select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25]
+htree> clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_upb_local_clk_14 vertical IA
+legalize_placement: 1 instance(s) moved onto sites (up to 0.136 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_spine_top (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                  Stub          Net                                 Distance  Pins
+  port mgt_clk_ctm2_upb_local_clk_14  stub1_mirror  mgt_clk_spine_top_mirror_L3_inv1_Y     95.44  mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                           Buffer                                            Drives                                                                                   Centre             From port
+    mgt_clk_ctm2_upb_local_clk_14  mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14  mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/Y -> net mgt_clk_ctm2_upb_local_clk_14  {5671.2 8435.241}  92.048
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14}
+Straps over inst:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5669.64 .. 5672.76); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 8434.352 .. 8436.13)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by 0.279 puts every strap on a track
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/1  VSS        y 8436.861 .. 8437.221  centre 8437.041 off track 8437.32 by -0.279
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/2  VDD_SOC    y 8436.141 .. 8436.501  centre 8436.321 off track 8436.6 by -0.279
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/3  SIGNAL     y 8435.421 .. 8435.781  centre 8435.601 off track 8435.88 by -0.279
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/4  VSS        y 8434.701 .. 8435.061  centre 8434.881 off track 8435.16 by -0.279
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/5  SIGNAL     y 8433.981 .. 8434.341  centre 8434.161 off track 8434.44 by -0.279
+  strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/6  VDD_SOC    y 8433.261 .. 8433.621  centre 8433.441 off track 8433.72 by -0.279
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/VDD  VDD_SOC  -> strap 2: x 5669.827 .. 5670.237 (width 0.41), y 8433.261 .. 8437.221 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/VSS  VSS      -> strap 4: x 5671.443 .. 5671.853 (width 0.41), y 8433.261 .. 8437.221 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A    SIGNAL   -> strap 3: x 5672.163 .. 5672.573 (width 0.41), y 8433.261 .. 8437.221 (length 3.96), 1 pin shape(s)
+    pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/Y    SIGNAL   -> strap 5: x 5670.617 .. 5671.063 (width 0.446), y 8433.261 .. 8437.221 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A mgt_clk_spine_top_mirror_L3_inv1_Y, Y mgt_clk_ctm2_upb_local_clk_14
+  H1 under each of the 4 pin wire(s), the cell's height (y 8434.352 .. 8436.13): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VH_72_18_18_72_GI  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_spine_top_mirror_L3_inv1_Y: 9 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_top_mirror_L3_inv1/Y strap 5: its spine spec track x 5669.64 is over the strap; mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A strap 3: 0.36 left to x 5669.64, 0.12 right to x 5672.52
+  compact: tracks kept free for the stubs (route_final_stub): IB x 5669.64 (4 stub(s))
+  mgt_clk_spine_top_mirror_L3_inv1_Y: 1 wires, track length 5.76 um + 3.146 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_top_mirror_L3_inv1/Y (strap 5): connected across the strap at {5669.64 9085.32}
+    load stub stub1_mirror (tap, on its wire): ends on the stub wire at {5669.64 9085.32}
+    load mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A (strap 3): connected across the strap (its pin route, extended 0.36 left and 0.12 right) at {5669.64 8437.32}
+    fixed wire net_wire:mgt_clk_spine_top_mirror_L3_inv1_Y/1: kept; the route joins it at {5669.64 9085.32}
+    fixed wire net_wire:mgt_clk_spine_top_mirror_L3_inv1_Y/1: kept; the route joins it at {5669.64 9085.32}
+    not shielded: 1 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IB 8.019
+    -eco: 4 shape(s) added, its 2 wire(s) kept: to mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A (strap 3)
+    now net mgt_clk_spine_top_mirror_L3_inv1_Y: strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/3 pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/A
+  power pins connected to shields: 2 of 2
+route_net: -eco: the 1 net(s) are whole now, no short
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/Y strap 5: 0.36 left to x 5669.64, 0.12 right to x 5672.52
+**WARN: (HT4-176): mgt_clk_ctm2_upb_local_clk_14: port mgt_clk_ctm2_upb_local_clk_14 is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_upb_local_clk_14: the route ends at the track crossing nearest port mgt_clk_ctm2_upb_local_clk_14 at least 1 um from it, {5704.2 8373.96} on IA and IB, 3.188 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_upb_local_clk_14: 2 wires, track length 92.16 um + 2.601 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/Y (strap 5): connected across the strap (its pin route, extended 0.36 left and 0.12 right) at {5669.64 8431.56}
+    load port mgt_clk_ctm2_upb_local_clk_14: ends near the port, not connected at {5704.2 8373.96}
+    now net mgt_clk_ctm2_upb_local_clk_14: strap:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/5 pin_wire:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  IA/IB  II_HH_18_72_18_72_II  1 net(s), 2 via(s)
+net:mgt_clk_ctm2_upb_local_clk_14
+htree> get_db [get_db nets mgt_clk_ctm2_upb_local_clk_14] .pins.inst
+inst:mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14
+htree> get_db [get_db nets mgt_clk_ctm2_upb_local_clk_14] .pins.inst.name
+mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14
+htree> select_obj [get_db insts mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14]
+[KSelection cleared
+htree> select_obj [get_db insts mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14]
+htree> clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_txp1_local_clk_16 vertical IA
+legalize_placement: 1 instance(s) moved onto sites (up to 0.232 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_spine_bot (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                   Stub   Net                          Distance  Pins
+  port mgt_clk_ctm2_txp1_local_clk_16  stub1  mgt_clk_spine_bot_L3_inv1_Y  4357.916  mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                            Buffer                                             Drives                                                                                     Centre              From port
+    mgt_clk_ctm2_txp1_local_clk_16  mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16  mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/Y -> net mgt_clk_ctm2_txp1_local_clk_16  {5666.22 5489.603}  4351.58
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16}
+Straps over inst:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5664.66 .. 5667.78); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 5488.714 .. 5490.492)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by -0.323 puts every strap on a track
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/1  VSS        y 5491.223 .. 5491.583  centre 5491.403 off track 5491.08 by 0.323
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/2  VDD_SOC    y 5490.503 .. 5490.863  centre 5490.683 off track 5490.36 by 0.323
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/3  SIGNAL     y 5489.783 .. 5490.143  centre 5489.963 off track 5489.64 by 0.323
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/4  VSS        y 5489.063 .. 5489.423  centre 5489.243 off track 5488.92 by 0.323
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/5  SIGNAL     y 5488.343 .. 5488.703  centre 5488.523 off track 5488.2 by 0.323
+  strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/6  VDD_SOC    y 5487.623 .. 5487.983  centre 5487.803 off track 5487.48 by 0.323
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/VDD  VDD_SOC  -> strap 2: x 5664.847 .. 5665.257 (width 0.41), y 5487.623 .. 5491.583 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/VSS  VSS      -> strap 4: x 5666.463 .. 5666.873 (width 0.41), y 5487.623 .. 5491.583 (length 3.96), 2 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A    SIGNAL   -> strap 5: x 5667.183 .. 5667.593 (width 0.41), y 5487.623 .. 5491.583 (length 3.96), 1 pin shape(s)
+    pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/Y    SIGNAL   -> strap 3: x 5665.637 .. 5666.083 (width 0.446), y 5487.623 .. 5491.583 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A mgt_clk_spine_bot_L3_inv1_Y, Y mgt_clk_ctm2_txp1_local_clk_16
+  H1 under each of the 4 pin wire(s), the cell's height (y 5488.714 .. 5490.492): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VH_72_18_18_72_GI  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_spine_bot_L3_inv1_Y: 9 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_bot_L3_inv1/Y strap 3: its spine spec track x 5669.64 is over the strap; mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A strap 5: 1.14 left to x 5663.88, 2.22 right to x 5669.64
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3408.84 (1 stub(s)); IB x 5577.48 (3 stub(s)); IB x 5669.64 (2 stub(s))
+  mgt_clk_spine_bot_L3_inv1_Y: 0 wires, track length 0 um + 0.972 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_bot_L3_inv1/Y (strap 3): connected across the strap at {5669.64 4845.96}
+    load stub stub1 (tap, on its wire): ends on the stub wire at {5669.64 4845.96}
+    load mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A (strap 5): connected across the strap (its pin route, extended 1.14 left and 2.22 right) at {5669.64 5488.2}
+    fixed wire net_wire:mgt_clk_spine_bot_L3_inv1_Y/1: kept; the route joins it at {5669.64 4845.96}
+    fixed wire net_wire:mgt_clk_spine_bot_L3_inv1_Y/1: kept; the route joins it at {5669.64 4845.96}
+    -eco: 3 shape(s) added, its 2 wire(s) kept: to mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A (strap 5)
+    now net mgt_clk_spine_bot_L3_inv1_Y: strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/5 pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/A
+  power pins connected to shields: 2 of 2
+route_net: -eco: the 1 net(s) are whole now, no short
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  pin routes extended to the signal tracks (IB): mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/Y strap 3: 1.14 left to x 5663.88, 2.22 right to x 5669.64
+**WARN: (HT4-266): mgt_clk_ctm2_txp1_local_clk_16: the route ends at the track crossing nearest port mgt_clk_ctm2_txp1_local_clk_16 at least 1 um from it, {2063.88 6237} on IA and IB, 2.236 um from the centre of the port (shapes on D12); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_txp1_local_clk_16: 2 wires, track length 4345.92 um + 1.117 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/Y (strap 3): connected across the strap (its pin route, extended 1.14 left and 2.22 right) at {5663.88 5491.08}
+    load port mgt_clk_ctm2_txp1_local_clk_16: ends near the port, not connected at {2063.88 6237}
+    now net mgt_clk_ctm2_txp1_local_clk_16: strap:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/3 pin_wire:mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  IA/IB  II_HH_18_72_18_72_II  1 net(s), 2 via(s)
+net:mgt_clk_ctm2_txp1_local_clk_16
+htree> get_db [get_db nets mgt_clk_ctm2_txp1_local_clk_16] .pins.inst.name
+mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16
+htree> select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16]
+htree> deselect_obj -all 
+htree> select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16]
+[KSelected net_wire:mgt_clk_ctm2_txp1_local_clk_16/2  wire  layer IB  rect {5663.52 5489.783 5664.24 6237.36}  0.72 x 747.577
+[KSelected net_wire:mgt_clk_ctm2_txp1_local_clk_16/1  wire  layer IA  rect {2063.52 6236.64 5664.24 6237.36}  0.72 x 3600.72
+[KSelected net_wire:mgt_clk_hor3_mirror_L3_inv2_Y_stub/1  stub  layer IA  rect {1395 6230.88 2685 6231.6}  0.72 x 1290.0
+htree> 
+htree> 
+htree> clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_txp0_local_clk_17 horizontal IB
+legalize_placement: 1 instance(s) moved onto sites (up to 0.102 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor4 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                   Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_txp0_local_clk_17  stub2_mirror  mgt_clk_hor4_mirror_L3_inv2_Y    45.754  mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                            Buffer                                        Drives                                                                                Centre              From port
+    mgt_clk_ctm2_txp0_local_clk_17  mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17  mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/Y -> net mgt_clk_ctm2_txp0_local_clk_17  {2063.82 3447.189}  42.292
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17}
+Pin wires of inst:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/VDD  VDD_SOC  x 2064.783 .. 2065.193, y 3444.48 .. 3447.713
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/VSS  VSS      x 2063.167 .. 2063.577, y 3446.651 .. 3448.08
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/A    SIGNAL   x 2062.447 .. 2062.857, y 3446.648 .. 3455.28
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/Y    SIGNAL   x 2063.957 .. 2064.403, y 3445.92 .. 3447.824
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 3444.84 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 3447.72 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's stub wire on IA at y 3454.92 (joined there, no route); Y (from the left): pin wire on to IA y 3446.28
+  on their nets (netlist): A mgt_clk_hor4_mirror_L3_inv2_Y, Y mgt_clk_ctm2_txp0_local_clk_17
+  H1 under each of the 4 pin wire(s), the cell's height (y 3446.3 .. 3448.078): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 6 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+  nothing to route: no net open or shorted
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-266): mgt_clk_ctm2_txp0_local_clk_17: the route ends at the track crossing nearest port mgt_clk_ctm2_txp0_local_clk_17 at least 1 um from it, {2063.88 3408.84} on IA and IB, 3.676 um from the centre of the port (shapes on D12); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_txp0_local_clk_17: 3 wires, track length 43.2 um + 0 um from the tracks to the strap centres, 2 layer change(s), 3 crossing box(es)
+    driver mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/Y (pin wire, from the side): connected on its pin wire, along the track at {2063.88 3446.28}
+    load port mgt_clk_ctm2_txp0_local_clk_17: ends near the port, not connected at {2063.88 3408.84}
+    now net mgt_clk_ctm2_txp0_local_clk_17: pin_wire:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 2 via(s)
+net:mgt_clk_ctm2_txp0_local_clk_17
+htree> 
+htree> 
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .nets
+**ERROR: (HT4-023): 'nets' is not an attribute of net objects. Valid: obj_type name driver pins ports length route_length route_rule route_status net_wires pin_wires straps vias global_routes route_guide
+htree> get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins
+pin:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17/Y
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.insts.name
+**ERROR: (HT4-023): 'insts' is not an attribute of pin objects. Valid: obj_type name inst lib_pin direction use net layers rect
+htree> get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name
+mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name
+mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+htree> 
+htree> deselect_obj -all 
+htree> select_obj [get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name]
+**ERROR: (HT4-001): select_obj: 'mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17' is not an object handle
+htree> select_obj [get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst]
+htree> clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_local_clk_19 horizontal IB
+legalize_placement: 1 instance(s) moved onto sites (up to 0.218 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor1 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                  Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_tlp_local_clk_19  stub2_mirror  mgt_clk_hor1_mirror_L3_inv2_Y     8.154  mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                           Buffer                                       Drives                                                                              Centre              From port
+    mgt_clk_ctm2_tlp_local_clk_19  mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19  mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/Y -> net mgt_clk_ctm2_tlp_local_clk_19  {2212.8 10092.845}  4.504
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19}
+Pin wires of inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/VDD  VDD_SOC  x 2213.763 .. 2214.173, y 10091.52 .. 10093.369
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/VSS  VSS      x 2212.147 .. 2212.557, y 10092.307 .. 10095.12
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/A    SIGNAL   x 2211.427 .. 2211.837, y 10090.08 .. 10093.4
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/Y    SIGNAL   x 2212.937 .. 2213.383, y 10092.144 .. 10096.56
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10091.88 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10094.76 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's stub wire on IA at y 10090.44 (joined there, no route); Y (from the left): pin wire on to IA y 10096.2
+  on their nets (netlist): A mgt_clk_hor1_mirror_L3_inv2_Y, Y mgt_clk_ctm2_tlp_local_clk_19
+  H1 under each of the 4 pin wire(s), the cell's height (y 10091.956 .. 10093.734): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 6 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+  nothing to route: no net open or shorted
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-178): mgt_clk_ctm2_tlp_local_clk_19: mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/Y (pin wire, from the side) is outside the design boundary (no track crossing at it holds a wire inside it); not routed
+htree> get_db nets mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+htree> 
+htree> get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+inst:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+htree> get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+inst:mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+htree> 
+htree> deselect_obj -all 
+htree> select_obj [get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17]
+htree> clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA
+legalize_placement: 1 instance(s) moved onto sites (up to 0.16 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor1 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                      Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_tlp_clk_out_31_clock  stub1_mirror  mgt_clk_hor1_mirror_L3_inv1_Y   114.456  mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                               Buffer                                           Drives                                                                                      Centre             From port
+    mgt_clk_ctm2_tlp_clk_out_31_clock  mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock  mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y -> net mgt_clk_ctm2_tlp_clk_out_31_clock  {91.14 10087.765}  111.048
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock}
+Pin wires of inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VDD  VDD_SOC  x 92.103 .. 92.513, y 10085.76 .. 10088.289
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VSS  VSS      x 90.487 .. 90.897, y 10087.227 .. 10089.36
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A    SIGNAL   x 89.767 .. 90.177, y 10087.2 .. 10088.32
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y    SIGNAL   x 91.277 .. 91.723, y 10087.064 .. 10090.8
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10086.12 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10089 (insert_pg_grid, insert_vias join it); A (from the right): pin wire on to IA y 10087.56; Y (from the left): pin wire on to IA y 10090.44
+  on their nets (netlist): A mgt_clk_hor1_mirror_L3_inv1_Y, Y mgt_clk_ctm2_tlp_clk_out_31_clock
+  H1 under each of the 4 pin wire(s), the cell's height (y 10086.876 .. 10088.654): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_hor1_mirror_L3_inv1_Y: 5 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  compact: tracks kept free for the stubs (route_final_stub): IA y 10093.32 (4 stub(s))
+**WARN: (HT4-279): route_net: removed the 12 wires, crossing boxes and shields of 4 stub(s) routed before on another track than the one kept free for them; route_final_stub routes them again: stub:mgt_clk_hor1/stub2 stub:mgt_clk_hor1/stub1 stub:mgt_clk_hor1/stub2_mirror stub:mgt_clk_hor1/stub1_mirror
+**WARN: (HT4-174): mgt_clk_hor1_mirror_L3_inv1_Y: no track crossing at mgt_clk_hor1_mirror_L3_inv1/Y (pin wire, from the side) on its spine spec track (track 5) is free and in reach; not routed
+  power pins connected to shields: 0 of 0
+**WARN: (HT4-312): route_net: -eco: 2 open(s) or short(s) left on these nets: net mgt_clk_hor1_mirror_L3_inv1_Y: no path to the driver mgt_clk_hor1_mirror_L3_inv1/Y from pin mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A, 2 wires (pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A ...), 2 vias; net mgt_clk_hor1_mirror_L3_inv1_Y: stub stub1_mirror has no wire (route_final_stub)
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-176): mgt_clk_ctm2_tlp_clk_out_31_clock: port mgt_clk_ctm2_tlp_clk_out_31_clock is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_tlp_clk_out_31_clock: the route ends at the track crossing nearest port mgt_clk_ctm2_tlp_clk_out_31_clock at least 1 um from it, {1.8 10067.4} on IA and IB, 2.492 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_tlp_clk_out_31_clock: 2 wires, track length 112.32 um + 0 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y (pin wire, from the side): connected on its pin wire, along the track at {91.08 10090.44}
+    load port mgt_clk_ctm2_tlp_clk_out_31_clock: ends near the port, not connected at {1.8 10067.4}
+    now net mgt_clk_ctm2_tlp_clk_out_31_clock: pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 1 via(s)
+net:mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> 
+htree> 
+htree> 
+htree> deselect_obj -all 
+htree> get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock
+net:mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst
+inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/13  shield  layer IA  rect {741.6 10088.64 2035.44 10089.36}  0.72 x 1293.84  VSS shielding spine_net:mgt_clk_hor1/mgt_clk_hor1_mirror_L2_inv1_Y
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+[KSelected inst:mgt_clk_hor1_mirror_L2_inv1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {1388.46 10080.78} FN  bbox {1388.46 10080.78 1391.58 10082.558}
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_mirror_L1_inv1_Y/1  wire  layer IA  rect {1388.647 10084.32 2690.563 10085.04}  0.72 x 1301.916
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_mirror_L2_inv1_Y/1  wire  layer IA  rect {741.6 10087.2 2035.44 10087.92}  0.72 x 1293.84
+htree> clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA
+connect_spine: spine mgt_clk_hor1 (4 stub(s)) -> 1 of -to, 0 pin(s) connected
+  To                                      Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_tlp_clk_out_31_clock  stub1_mirror  mgt_clk_hor1_mirror_L3_inv1_Y   114.456  mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A
+  on the net already: mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A
+Pin wires of inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VDD  VDD_SOC  x 92.103 .. 92.513, y 10085.76 .. 10088.289
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VSS  VSS      x 90.487 .. 90.897, y 10087.227 .. 10089.36
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A    SIGNAL   x 89.767 .. 90.177, y 10087.2 .. 10088.32
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y    SIGNAL   x 91.277 .. 91.723, y 10087.064 .. 10090.8
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10086.12 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10089 (insert_pg_grid, insert_vias join it); A (from the right): pin wire on to IA y 10087.56; Y: pin wire on to its net's route wire on IA at y 10090.44 (joined there, no route)
+  on their nets (netlist): A mgt_clk_hor1_mirror_L3_inv1_Y, Y mgt_clk_ctm2_tlp_clk_out_31_clock
+  H1 under each of the 4 pin wire(s), the cell's height (y 10086.876 .. 10088.654): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 3 via(s) inserted, 0 crossing(s) with their via already
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_hor1_mirror_L3_inv1_Y: 5 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: stubs with no wire, left to route_final_stub: mgt_clk_hor1_mirror_L3_inv1_Y
+**WARN: (HT4-312): route_net: -eco: 3 open net(s) not routed, not in -net: mgt_clk_hor1_L3_inv1_Y mgt_clk_hor1_L3_inv2_Y mgt_clk_hor1_mirror_L3_inv2_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  compact: tracks kept free for the stubs (route_final_stub): IA y 10093.32 (4 stub(s))
+**WARN: (HT4-174): mgt_clk_hor1_mirror_L3_inv1_Y: no track crossing at mgt_clk_hor1_mirror_L3_inv1/Y (pin wire, from the side) on its spine spec track (track 5) is free and in reach; not routed
+  power pins connected to shields: 0 of 0
+**WARN: (HT4-312): route_net: -eco: 2 open(s) or short(s) left on these nets: net mgt_clk_hor1_mirror_L3_inv1_Y: no path to the driver mgt_clk_hor1_mirror_L3_inv1/Y from pin mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A, 2 wires (pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A ...), 2 vias; net mgt_clk_hor1_mirror_L3_inv1_Y: stub stub1_mirror has no wire (route_final_stub)
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-173): route_net: removed the 4 old wires, extensions, crossing boxes and shields of the 1 net(s) before routing them again
+**WARN: (HT4-176): mgt_clk_ctm2_tlp_clk_out_31_clock: port mgt_clk_ctm2_tlp_clk_out_31_clock is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_tlp_clk_out_31_clock: the route ends at the track crossing nearest port mgt_clk_ctm2_tlp_clk_out_31_clock at least 1 um from it, {1.8 10067.4} on IA and IB, 2.492 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_tlp_clk_out_31_clock: 2 wires, track length 112.32 um + 0 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y (pin wire, from the side): connected on its pin wire, along the track at {91.08 10090.44}
+    load port mgt_clk_ctm2_tlp_clk_out_31_clock: ends near the port, not connected at {1.8 10067.4}
+    now net mgt_clk_ctm2_tlp_clk_out_31_clock: pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+net:mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins
+pin:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+htree> 
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst
+inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+[KSelection cleared
+htree> select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+htree> clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_local_clk_20 horizontal IA
+legalize_placement: 1 instance(s) moved onto sites (up to 0.184 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor4 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                  Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_scp_local_clk_20  stub1_mirror  mgt_clk_hor4_mirror_L3_inv1_Y   114.192  mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                           Buffer                                       Drives                                                                              Centre            From port
+    mgt_clk_ctm2_scp_local_clk_20  mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20  mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y -> net mgt_clk_ctm2_scp_local_clk_20  {91.14 3452.269}  110.808
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20}
+Pin wires of inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VDD  VDD_SOC  x 92.103 .. 92.513, y 3450.24 .. 3452.793
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VSS  VSS      x 90.487 .. 90.897, y 3451.731 .. 3453.84
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A    SIGNAL   x 89.767 .. 90.177, y 3451.68 .. 3452.824
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y    SIGNAL   x 91.277 .. 91.723, y 3451.568 .. 3455.28
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 3450.6 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 3453.48 (insert_pg_grid, insert_vias join it); A (from the right): pin wire on to IA y 3452.04; Y (from the left): pin wire on to IA y 3454.92
+  on their nets (netlist): A mgt_clk_hor4_mirror_L3_inv1_Y, Y mgt_clk_ctm2_scp_local_clk_20
+  H1 under each of the 4 pin wire(s), the cell's height (y 3451.38 .. 3453.158): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_hor4_mirror_L3_inv1_Y: 5 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 4 open net(s) not routed, not in -net: mgt_clk_hor1_L3_inv1_Y mgt_clk_hor1_L3_inv2_Y mgt_clk_hor1_mirror_L3_inv1_Y mgt_clk_hor1_mirror_L3_inv2_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3457.8 (4 stub(s))
+**WARN: (HT4-279): route_net: removed the 12 wires, crossing boxes and shields of 4 stub(s) routed before on another track than the one kept free for them; route_final_stub routes them again: stub:mgt_clk_hor4/stub2 stub:mgt_clk_hor4/stub1 stub:mgt_clk_hor4/stub2_mirror stub:mgt_clk_hor4/stub1_mirror
+**WARN: (HT4-174): mgt_clk_hor4_mirror_L3_inv1_Y: no track crossing at mgt_clk_hor4_mirror_L3_inv1/Y (pin wire, from the side) on its spine spec track (track 5) is free and in reach; not routed
+  power pins connected to shields: 0 of 0
+**WARN: (HT4-312): route_net: -eco: 2 open(s) or short(s) left on these nets: net mgt_clk_hor4_mirror_L3_inv1_Y: no path to the driver mgt_clk_hor4_mirror_L3_inv1/Y from pin mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A, 2 wires (pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A ...), 2 vias; net mgt_clk_hor4_mirror_L3_inv1_Y: stub stub1_mirror has no wire (route_final_stub)
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-176): mgt_clk_ctm2_scp_local_clk_20: port mgt_clk_ctm2_scp_local_clk_20 is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_scp_local_clk_20: the route ends at the track crossing nearest port mgt_clk_ctm2_scp_local_clk_20 at least 1 um from it, {1.8 3431.88} on IA and IB, 2.756 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_scp_local_clk_20: 2 wires, track length 112.32 um + 0 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y (pin wire, from the side): connected on its pin wire, along the track at {91.08 3454.92}
+    load port mgt_clk_ctm2_scp_local_clk_20: ends near the port, not connected at {1.8 3431.88}
+    now net mgt_clk_ctm2_scp_local_clk_20: pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 1 via(s)
+net:mgt_clk_ctm2_scp_local_clk_20
+htree> get_db nets mgt_clk_ctm2_scp_local_clk_20
+net:mgt_clk_ctm2_scp_local_clk_20
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_scp_local_clk_20] .pins.inst
+inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20
+htree> 
+htree> 
+htree> deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_scp_local_clk_20] .pins.inst]
+htree> clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llp2_local_clk_23 horizontal IB
+legalize_placement: 1 instance(s) moved onto sites (up to 0.222 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor2 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                   Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_llp2_local_clk_23  stub2_mirror  mgt_clk_hor2_mirror_L3_inv2_Y     8.154  mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                            Buffer                                        Drives                                                                                Centre              From port
+    mgt_clk_ctm2_llp2_local_clk_23  mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23  mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/Y -> net mgt_clk_ctm2_llp2_local_clk_23  {1635.18 8779.157}  4.892
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23}
+Pin wires of inst:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/VDD  VDD_SOC  x 1636.143 .. 1636.553, y 8778.24 .. 8779.681
+    pin_wire:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/VSS  VSS      x 1634.527 .. 1634.937, y 8778.619 .. 8781.84
+    pin_wire:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/A    SIGNAL   x 1633.807 .. 1634.217, y 8776.8 .. 8779.712
+    pin_wire:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/Y    SIGNAL   x 1635.317 .. 1635.763, y 8778.456 .. 8783.28
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 8778.6 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 8781.48 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's stub wire on IA at y 8777.16 (joined there, no route); Y (from the left): pin wire on to IA y 8782.92
+  on their nets (netlist): A mgt_clk_hor2_mirror_L3_inv2_Y, Y mgt_clk_ctm2_llp2_local_clk_23
+  H1 under each of the 4 pin wire(s), the cell's height (y 8778.268 .. 8780.046): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 6 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+**WARN: (HT4-312): route_net: -eco: 8 open net(s) not routed, not in -net: mgt_clk_hor1_L3_inv1_Y mgt_clk_hor1_L3_inv2_Y mgt_clk_hor1_mirror_L3_inv1_Y mgt_clk_hor1_mirror_L3_inv2_Y mgt_clk_hor4_L3_inv1_Y mgt_clk_hor4_L3_inv2_Y mgt_clk_hor4_mirror_L3_inv1_Y mgt_clk_hor4_mirror_L3_inv2_Y
+  nothing to route: no net open or shorted
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-178): mgt_clk_ctm2_llp2_local_clk_23: mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/Y (pin wire, from the side) is outside the design boundary (no track crossing at it holds a wire inside it); not routed
+htree> get_db insts mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23
+inst:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23
+htree> 
+htree> deselect_obj -all; select_obj [get_db insts mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23]
+[KSelected pin_wire:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/Y  net mgt_clk_ctm2_llp2_local_clk_23  layer H2  rect {1635.317 8778.456 1635.763 8783.28}  width 0.446  to strap:mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23/None
+[KSelection cleared
+htree> clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_llp0_local_clk_24 horizontal IB
+legalize_placement: 1 instance(s) moved onto sites (up to 0.078 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+connect_spine: spine mgt_clk_hor1 (4 stub(s)) -> 1 of -to, 1 pin(s) connected, 1 buffer(s) made
+  To                                   Stub          Net                            Distance  Pins
+  port mgt_clk_ctm2_llp0_local_clk_24  stub2_mirror  mgt_clk_hor1_mirror_L3_inv2_Y  9225.754  mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/A
+  buffers (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, the input pin 5 um from the stub, x + y; as placed):
+    Port                            Buffer                                        Drives                                                                                Centre               From port
+    mgt_clk_ctm2_llp0_local_clk_24  mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24  mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/Y -> net mgt_clk_ctm2_llp0_local_clk_24  {1635.18 10082.685}  9222.268
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept); it does not route the net of an output port
+  Next: route_pin -inst {mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24}
+Pin wires of inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/VDD  VDD_SOC  x 1636.143 .. 1636.553, y 10080 .. 10083.209
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/VSS  VSS      x 1634.527 .. 1634.937, y 10082.147 .. 10083.6
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/A    SIGNAL   x 1633.807 .. 1634.217, y 10081.44 .. 10083.24
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/Y    SIGNAL   x 1635.317 .. 1635.763, y 10078.56 .. 10083.32
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10080.36 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10083.24 (insert_pg_grid, insert_vias join it); A (from the left): pin wire on to IA y 10081.8; Y (from the left): pin wire on to IA y 10078.92
+  on their nets (netlist): A mgt_clk_hor1_mirror_L3_inv2_Y, Y mgt_clk_ctm2_llp0_local_clk_24
+  H1 under each of the 4 pin wire(s), the cell's height (y 10081.796 .. 10083.574): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 3 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 2 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 2 via(s)
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_hor1_mirror_L3_inv2_Y: 10 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: stubs with no wire, left to route_final_stub: mgt_clk_hor1_mirror_L3_inv2_Y
+**WARN: (HT4-312): route_net: -eco: 7 open net(s) not routed, not in -net: mgt_clk_hor1_L3_inv1_Y mgt_clk_hor1_L3_inv2_Y mgt_clk_hor1_mirror_L3_inv1_Y mgt_clk_hor4_L3_inv1_Y mgt_clk_hor4_L3_inv2_Y mgt_clk_hor4_mirror_L3_inv1_Y mgt_clk_hor4_mirror_L3_inv2_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  compact: tracks kept free for the stubs (route_final_stub): IA y 10093.32 (4 stub(s))
+**WARN: (HT4-174): mgt_clk_hor1_mirror_L3_inv2_Y: no track crossing at mgt_clk_hor1_mirror_L3_inv2/Y (pin wire, from the side) on its spine spec track (track 5) is free and in reach; not routed
+  power pins connected to shields: 0 of 0
+**WARN: (HT4-312): route_net: -eco: 3 open(s) or short(s) left on these nets: net mgt_clk_hor1_mirror_L3_inv2_Y: no path to the driver mgt_clk_hor1_mirror_L3_inv2/Y from pin mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/A, 2 wires (pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_local_clk_19/A ...), 2 vias; net mgt_clk_hor1_mirror_L3_inv2_Y: no path to the driver mgt_clk_hor1_mirror_L3_inv2/Y from pin mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/A, 2 wires (pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/A ...), 2 vias; net mgt_clk_hor1_mirror_L3_inv2_Y: stub stub2_mirror has no wire (route_final_stub)
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-174): mgt_clk_ctm2_llp0_local_clk_24: no path inside the design boundary to port mgt_clk_ctm2_llp0_local_clk_24; they are not routed
+htree> get_db nets mgt_clk_ctm2_llp0_local_clk_24
+net:mgt_clk_ctm2_llp0_local_clk_24
+htree> 
+htree> get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins
+pin:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/Y
+htree> get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins.inst
+inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24
+htree> deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins.inst]
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {1633.62 10081.796} FN  bbox {1633.62 10081.796 1636.74 10083.574}
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {1633.62 10081.796} FN  bbox {1633.62 10081.796 1636.74 10083.574}
+[KSelection cleared
+[KSelected pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/Y  net mgt_clk_ctm2_llp0_local_clk_24  layer H2  rect {1635.317 10078.56 1635.763 10083.32}  width 0.446  to strap:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/None
+[KSelected pin_wire:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/Y  net mgt_clk_ctm2_llp0_local_clk_24  layer H2  rect {1635.317 10078.56 1635.763 10083.32}  width 0.446  to strap:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24/None
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {1633.62 10081.796} FN  bbox {1633.62 10081.796 1636.74 10083.574}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_ctm2_llp0_local_clk_24 -rule rule1
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+**WARN: (HT4-312): route_net: -eco: 8 open net(s) not routed, not in -net: mgt_clk_hor1_L3_inv1_Y mgt_clk_hor1_L3_inv2_Y mgt_clk_hor1_mirror_L3_inv1_Y mgt_clk_hor1_mirror_L3_inv2_Y mgt_clk_hor4_L3_inv1_Y mgt_clk_hor4_L3_inv2_Y mgt_clk_hor4_mirror_L3_inv1_Y mgt_clk_hor4_mirror_L3_inv2_Y
+  nothing to route: no net open or shorted
+[K##cmd (route_net -eco -net mgt_clk_ctm2_llp0_local_clk_24 -rule rule1)
+htree> 
+htree> 
+[KSelection cleared
+htree> write_db -overwrite remove/incorrect_route_pin.db 
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/remove/incorrect_route_pin.db'
+htree> get_db ports mgt_clk_ctm2_llp0_local_clk_24
+port:cf999/mgt_clk_ctm2_llp0_local_clk_24
+htree> deselect_obj -all 
+htree> 
+htree> select_obj [get_db ports mgt_clk_ctm2_llp0_local_clk_24]
+htree> exit
+# ended 2026-12-08 20:56:23

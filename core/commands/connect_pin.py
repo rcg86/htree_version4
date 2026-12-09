@@ -1,4 +1,4 @@
-"""connect_pin -from <pin | port> -to <pins | ports> [-disconnect] [-ref_cell
+"""connect_pin -from <pin | port | net> -to <pins | ports> [-disconnect] [-ref_cell
 <lib_cell> [-distance <um>] [-name <prefix>]]: connect input pins of
 instances, and output ports of the design, to a driver, an output pin of an
 instance or an input port of the design.
@@ -7,6 +7,7 @@ instance or an input port of the design.
     connect_pin -from port:top/clk -to {buf1/A buf2/A}
     connect_pin -from buf1/Y -to sp_L1_inv1/A -disconnect
     connect_pin -from [get_db ports clk_in] -to [get_db ports clk_out] -ref_cell INV_RP
+    connect_pin -from [get_db nets sp_L4_inv1_Y] -to buf1/A    (a net: its driver)
 
 An output port of -to is driven through a buffer, always (a net does not
 join two ports): an instance of -ref_cell, its output pin -distance um
@@ -44,11 +45,19 @@ DISTANCE = 10.0              # um from the port to the output pin of its buffer,
 
 
 def run(session, argv):
+    from core.commands import route_global       # a net it changes loses its global route
+    before = route_global.pins_now(session.db)
+    result = _run(session, argv)
+    route_global.drop_changed(session.db, before, NAME, session.out)
+    return result
+
+
+def _run(session, argv):
     opts, _ = parse_options(NAME, argv, OPTIONS)
     db, out = session.db, session.out
     if "-from" not in opts or "-to" not in opts:
         raise HtreeError(USAGE, "connect_pin: -from and -to are required. Usage: connect_pin "
-                         "-from <pin | port> -to <pins | ports> [-disconnect] [-ref_cell "
+                         "-from <pin | port | net> -to <pins | ports> [-disconnect] [-ref_cell "
                          "<lib_cell> [-distance <um>] [-name <prefix>]]")
     drivers = session.split_list(opts["-from"])
     words = list(dict.fromkeys(session.split_list(opts["-to"])))
@@ -58,7 +67,7 @@ def run(session, argv):
     if len(drivers) != 1:
         raise HtreeError(USAGE, f"connect_pin: -from takes one pin or port (one driver; -to "
                          f"takes many), got -from '{opts['-from']}'")
-    driver = netlist.resolve(db, drivers[0], NAME)
+    driver = _driver(db, drivers[0])
     if not driver.drives:
         raise HtreeError(BAD_DIRECTION, f"connect_pin: -from {driver.text} is "
                          f"{driver.what}: the driver must be an output pin of an instance "
@@ -123,6 +132,39 @@ def run(session, argv):
     warn_routed(db, stale, NAME, out)
     # the pins of -to, and for each port of it its buffer
     return tuple(e.handle for e in ends) + tuple(f"inst:{b['name']}" for b in bufs)
+
+
+def _driver(db, word):
+    """The End that -from names: a pin or a port (netlist.resolve), or a net
+    (spine_net:<spine>/<net>, net:<net>, or a net name that is no pin or
+    port), which stands for its driver: the output pin or input port on it."""
+    kind = objects.obj_type(word) if objects.is_handle(word) else None
+    if kind in ("spine_net", "net"):
+        name = word.partition(":")[2]
+        name = name.partition("/")[2] if kind == "spine_net" else name
+        ends = netlist.ends(db, name)
+        if not ends:
+            raise HtreeError(objects.UNKNOWN_OBJECT, f"{NAME}: no net '{name}' (get_db nets "
+                             f"lists them)")
+    else:
+        try:
+            return netlist.resolve(db, word, NAME)
+        except HtreeError as exc:
+            name = word
+            ends = netlist.ends(db, name) if kind is None and "/" not in word else []
+            if not ends:
+                if kind is None:
+                    raise HtreeError(objects.UNKNOWN_OBJECT, f"{NAME}: no pin, port or net "
+                                     f"'{word}' (get_db inst:<inst> .pins, get_db ports and "
+                                     f"get_db nets list them)") from exc
+                raise
+    drives = [e for e in ends if e.drives]
+    if len(drives) != 1:
+        raise HtreeError(BAD_DIRECTION, f"{NAME}: -from net {name} has "
+                         + ("no driver" if not drives else
+                            f"{len(drives)} drivers ({', '.join(e.text for e in drives)})")
+                         + ": give -from the output pin or input port that drives the net")
+    return drives[0]
 
 
 def _port_buffers(session, opts, driver, net, ports):

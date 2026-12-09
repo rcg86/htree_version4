@@ -15,8 +15,10 @@ DESCRIPTION
       - the spine: its location, its bent path (move_spine_to_boundary),
         its spec, levels and settings;
       - its instances (same cell, orientation and placement status);
-      - their route_pin straps and pin wires, and their
-        optimize_pg_connection wires;
+      - their route_pin straps and pin wires, the pin routing spec
+        route_pin routed each with (.pin_spec: legalize_placement and
+        route_pin with no spec remake the copy's pin routes the same
+        way), and their optimize_pg_connection wires;
       - its stubs and its nets' centre lines;
       - the routed shapes of its nets and stubs: wires, strap
         extensions, crossing boxes, shields, shield extensions, stub

@@ -1,11 +1,20 @@
 """check_drc [-check_shorts_only | -check_spacing_only | -check_open_only]
-[-layer_range <bottom>:<top>] [-file <file> [-overwrite]]: check the routing
+[-signal] [-net <nets>] [-layer_range <bottom>:<top>] [-file <file> [-overwrite]]: check the routing
 the tool made for shorts, spacing and width violations, opens, and the way
 the cells' pins are reached (routing direction).
 
     check_drc
     check_drc -check_shorts_only -layer_range H2:IA
     check_drc -file drc.rpt -overwrite
+    check_drc -signal
+    check_drc -check_open_only -net sp_L2_inv1_Y
+
+-signal: only the violations of signal nets: a short, spacing or width
+violation with at least one signal net among its shapes (signal against
+signal, or signal against a power shape), and the opens of the signal nets.
+What lies between power shapes only (power against power: shields, power
+straps, the power grid, optimize_pg_connection wires) and the opens of the
+power nets are left out.
 
 Spacing and width are checked twice and reported apart: against the tech LEF
 (tech) and against the route rule of each wire (custom). A summary table is
@@ -25,11 +34,13 @@ SUMMARY = "Check the routing for shorts, spacing and width violations, and opens
 # Options and their kind (value | flag), also used by <tab> completion.
 OPTIONS = {"-check_shorts_only": "flag", "-check_spacing_only": "flag",
            "-check_open_only": "flag", "-layer_range": "value",
-           "-file": "value", "-overwrite": "flag", "-direction_jog": "value"}
+           "-file": "value", "-overwrite": "flag", "-direction_jog": "value",
+           "-signal": "flag", "-net": "value"}
 
 USAGE = 1
 BAD_RANGE = 247
 EXISTS = 248
+NO_NET = 170
 WRITE_FAILED = 249
 VIOLATIONS = 250
 
@@ -85,8 +96,22 @@ def run(session, argv):
         found += drc.check_direction(db, jog)
     ran = [r for r in ROWS if {drc.SHORT: shorts, drc.OPEN: opens,
                                drc.DIRECTION: direction}.get(r[0], spacing)]
+    signal = bool(opts["-signal"])
+    if signal:                   # the violations of signal nets only
+        power = _is_power(design)
+        found = [v for v in found if (v.check == drc.OPEN and v.source == "signal")
+                 or (v.check != drc.OPEN and not all(power(n) for n in v.nets))]
+        ran = [r for r in ran if (r[0], r[1]) != (drc.OPEN, "power")]
 
     head = _checked(design, tech, order, layers, shorts or spacing, opens)
+    if "-net" in opts:           # the violations of these nets only
+        wanted = _nets(session, opts["-net"], design)
+        found = [v for v in found if wanted & set(v.nets)]
+        head.append(f"  Nets given (-net): {' '.join(sorted(wanted))}; only their "
+                    f"violations are reported")
+    if signal:
+        head.append("  Signal nets only (-signal): violations among power shapes only and "
+                    "power net opens not reported")
     table = _summary(found, ran, order)
     sections = _sections(found, ran, order)
     detail = _detail(sections)
@@ -109,6 +134,41 @@ def run(session, argv):
     else:
         info("check_drc: no violations", out)
     return str(len(found))
+
+
+def _nets(session, text, design):
+    """The net names of -net: names, glob patterns, or net handles
+    (spine_net:, net:; a stub: or net_wire: handle stands for its net)."""
+    import fnmatch
+    db = session.db
+    known = set(design.nets) | set(design.power) | {s.net for s in design.shapes}
+    found = set()
+    for word in session.split_list(text):
+        if ":" in word and objects.obj_type(word) in ("stub", "net_wire"):
+            try:
+                net = objects.get_attr(db, word, "net") if objects.exists(db, word) else None
+            except HtreeError:
+                net = None
+            if not isinstance(net, str) and objects.obj_type(word) == "net_wire":
+                net = word.partition(":")[2].rpartition("/")[0]    # the net it is under
+                net = net[:-len("_stub")] if net.endswith("_stub") else net
+            word = net or word
+        if ":" in word and objects.obj_type(word) in ("spine_net", "net"):
+            word = word.rpartition("/")[2] if objects.obj_type(word) == "spine_net" \
+                else word.partition(":")[2]
+        hits = {n for n in known if fnmatch.fnmatchcase(n, word)}
+        if not hits:
+            raise HtreeError(NO_NET, f"check_drc: -net: no net '{word}' (get_db nets lists "
+                             f"the nets)")
+        found |= hits
+    return found
+
+
+def _is_power(design):
+    """A function net -> True for a power net: one the design names as power
+    (shields, power straps and pin wires, the power grid), or a pg: /
+    pg_grid: owner (optimize_pg_connection, insert_pg_grid)."""
+    return lambda net: net in design.power or (net or "").startswith(("pg:", "pg_grid:"))
 
 
 def _range(text, order):

@@ -741,3 +741,56 @@ def test_a_mirrored_cell_goes_in_the_rows_of_its_unmirrored_orientation(tech_ses
     m1, m2 = s.db.inst_row("m1"), s.db.inst_row("m2")
     assert (m1["orient"], m2["orient"]) == ("FN", "S")
     assert (round(m1["y"], 6), "N") in rows and (round(m2["y"], 6), "FS") in rows
+
+
+# -- -location: the one buffer placed where asked ---------------------------------
+
+def test_location_between_stub_and_spine(design):
+    s = design
+    got = s.eval(f"connect_spine -from sp -to sp2 -location {{20 5}} {LINK}")
+    assert list(s.split_list(got)) == ["lb_sp2", ""]
+    assert s.eval("get_db inst:lb_sp2 .location") == "20 5"      # no rows: as asked
+    assert net(s, "lb_sp2/A") == "sp_L3_inv1_Y"                   # stub -> buffer -> root
+    assert net(s, "sp2_L1_inv1/A") == "lb_sp2_Y" == net(s, "lb_sp2/Y")
+    assert "lb_sp2 (at -location, placed {20 5})" in out_of(s)
+    assert s.eval("get_db spine:sp2 .link_buffer") == "inst:lb_sp2"
+    # again at the same place: as before; at another: a new buffer, the old one left
+    assert s.eval(f"connect_spine -from sp -to sp2 -location {{20 5}} {LINK}") == got
+    assert "as before" in out_of(s)
+    s.eval(f"connect_spine -from sp -to sp2 -location {{22 5}} {LINK}")
+    assert "HT4-299" in out_of(s) and net(s, "sp2_L1_inv1/A") == "lb_sp2_2_Y"
+
+
+def test_location_of_a_port_buffer(ported):
+    s = ported
+    assert lst(s, "connect_spine -from sp -to q -ref_cell INV_RP -location {12 34} "
+                  "-name out") == ["pin:out_q/A"]
+    assert s.eval("get_db inst:out_q .location") == "12 34"
+    assert net(s, "out_q/A").startswith("sp_")
+    assert "(INV_RP, at -location, x + y; as placed)" in out_of(s)
+
+
+def test_location_on_sites(tech_session, write_lef):
+    s = l_die(tech_session, write_lef, rows=True)
+    assert lst(s, "connect_spine -from sp -to o -ref_cell INV_RP -location {80.07 20.3}") \
+        == ["pin:buf_o/A"]
+    assert "HT4-264" not in out_of(s)                                 # inside the die
+    x, y = (float(c) for c in s.eval("get_db inst:buf_o .location").split())
+    assert x == pytest.approx(80.07, abs=0.2) and y == pytest.approx(20.3, abs=1.778)
+    assert x / 0.2 == pytest.approx(round(x / 0.2), abs=1e-6)       # on a site
+
+
+def test_location_errors(ported):
+    s = ported
+    assert "-location needs {x y}" in \
+        err(s, "connect_spine -from sp -to q -ref_cell INV_RP -location {1}")
+    assert "not with -distance" in \
+        err(s, "connect_spine -from sp -to q -ref_cell INV_RP -location {1 2} -distance 5")
+    assert "needs -ref_cell" in err(s, "connect_spine -from sp -to q -location {1 2}")
+    assert "give one -to spine or port with it (-to has 2: spine sp2 port q)" in \
+        err(s, "connect_spine -from sp -to {sp2 q} -ref_cell INV_RP -location {1 2}")
+    assert "input pins are connected to the stub with no buffer" in \
+        err(s, "connect_spine -from sp -to sp2_L1_inv1/A -ref_cell INV_RP -location {1 2}")
+    assert "out_q" not in s.db.inst_names()
+    s.eval("connect_spine -from sp -to q -ref_cell INV_RP -location {-500 -500}")
+    assert "HT4-264" in out_of(s)                                     # said, still made

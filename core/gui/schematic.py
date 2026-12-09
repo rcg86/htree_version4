@@ -136,6 +136,10 @@ class SchematicView(QGraphicsView):
         if rect.isValid() and not rect.isEmpty():
             self.fitInView(rect.adjusted(-40, -40, 40, 40), Qt.IgnoreAspectRatio)
 
+    def zoom(self, factor):
+        """Zoom In / Zoom Out of the window."""
+        self.scale(factor, factor)
+
     def wheelEvent(self, ev):
         factor = 1.25 if ev.angleDelta().y() > 0 else 0.8
         self.scale(factor, factor)

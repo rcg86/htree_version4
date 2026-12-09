@@ -6,6 +6,7 @@ SYNOPSIS
     connect_spine -from <spine | stubs> -to <spines | pins | ports>
                   [-ref_cell <lib_cell> -distance <um> [-name <prefix>]]
                   [-sink_spine_distance <um>] [-source_spine_stub_distance <um>]
+                  [-location {x y}]
 
 DESCRIPTION
     Makes the spine given with -from the driver of what -to names: each
@@ -74,8 +75,15 @@ DESCRIPTION
                    the centre of the input pin of the buffer that far
                    from the nearest point of the stub, on the way to
                    the port, the same way round (a port nearer than it:
-                   the buffer at the port). The cell has the
-                   orientation of the leaf that drives the stub, and its
+                   the buffer at the port). A place is first taken
+                   with room around the cell inside the design boundary
+                   (two pitches and half a wire of the widest route
+                   rule layer, so route_pin finds its pins a signal
+                   track inside): the distance asked when it has that
+                   room, else the nearest shorter one (by 0.5 um toward
+                   the stub, or the port with -distance); then a place
+                   with the cell inside, then with its pin inside. The
+                   cell has the orientation of the leaf that drives the stub, and its
                    corner is on the manufacturing grid.
       On sites     the buffers are then legalized (legalize_placement
                    -inst <the buffers>, its messages are part of the
@@ -87,6 +95,19 @@ DESCRIPTION
                    that still overlaps another instance (HT4-261), or is
                    not inside the design boundary (HT4-262), is named in
                    a warning and still made.
+    -location {x y}. The one buffer the command makes goes there instead:
+    its lower-left corner at {x y} (as create_inst -location), in the
+    orientation of the leaf that drives the stub, then on the nearest
+    free site (legalize_placement, as above). It replaces -distance,
+    -source_spine_stub_distance and -sink_spine_distance (not with them)
+    and needs -ref_cell (a buffer or an inverter). -to must have exactly
+    one spine or port: a port's buffer goes there; a spine gets that one
+    buffer between its stub and its root input (stub -> buffer -> root
+    inputs, as -source_spine_stub_distance makes it; .link_buffer). Input
+    pins of -to get no buffer. A location outside the design boundary is
+    said (HT4-264) and the buffer still made. Run again with the same
+    location, the buffer of before is kept; with another, a new one is
+    made and the old one left (HT4-299).
     The buffer is an instance of no spine, as create_inst makes one: no
     spine moves it. A port that is nowhere (no shapes and no location in
     the DEF PINS) is an error (HT4-269): its nearest stub is not known.
@@ -180,6 +201,10 @@ OPTIONS
         A sink buffer for each spine of -to: its output pin this far
         (x plus y, microns, above 0) from the spine's root input. Needs
         -ref_cell.
+    -location {x y}
+        Where the one buffer made goes: its lower-left corner, microns,
+        then the nearest free site. In place of the distance options;
+        needs -ref_cell and one spine or port in -to.
     -name <prefix>
         The prefix of the buffer names. Default: buf.
     -help
@@ -208,6 +233,8 @@ EXAMPLES
     pin:sp2_L1_inv1/A pin:sp3_L1_inv1/A pin:sp3_mirror_L1_inv1/A pin:buf1/A
     htree> get_db pin:sp2_L1_inv1/A .net
     spine_net:sp/sp_L3_inv1_Y
+    htree> connect_spine -from sp -to sp2 -ref_cell INV_RP -name lb -location {20 5}
+    lb_sp2 {}
     htree> get_db pin:sp3_mirror_L1_inv1/A .net.driver
     inst:sp_L3_inv2
     htree> connect_spine -from sp2 -to sp

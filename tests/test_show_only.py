@@ -1,5 +1,6 @@
-"""show_only: draw only some nets, instances or spines in the GUI, the other
-instances and net routing hidden; -show_all draws everything again."""
+"""show_only: draw only the routing of some nets, instances or spines in the
+GUI, the routing of the rest hidden, every instance (outline and pins) still
+drawn; -show_all draws everything again."""
 
 import os
 
@@ -65,14 +66,14 @@ def test_a_net_shows_its_routing_and_its_pins(routed):
     everything = drawn(s)
     assert s.eval("show_only -object sp_L1_inv1_Y") == NET
     text = out_of(s)
-    assert "show_only: showing only 1 object(s); the other instances and net routing are " \
-        "hidden" in text
+    assert "show_only: showing only 1 object(s); the routing of the rest is hidden, every " \
+        "instance stays shown" in text
     assert "  Nets        : 1 (sp/sp_L1_inv1_Y)" in text
     assert "show_only -show_all shows everything again" in text
     assert s.db.show_only == [NET]
     got = drawn(s)
-    assert got["inst"] == []                                    # not the cells of its pins
-    assert got["pin"] == ["pin:sp_L1_inv1/Y", "pin:sp_L2_inv1/A"]
+    assert got["inst"] == everything["inst"]                    # every instance stays
+    assert got["pin"] == everything["pin"]
     assert got["line"] == [NET]
     wires = lst(s, f"get_db {NET} .net_wires")
     # with the H1 piece under each of its pin wires
@@ -87,11 +88,11 @@ def test_a_net_shows_its_routing_and_its_pins(routed):
 
 def test_an_instance_shows_its_cell_and_pin_routes(routed):
     s = routed
+    everything = drawn(s)
     assert s.eval("show_only -object inst:sp_L2_inv1") == "inst:sp_L2_inv1"
     assert "  Instances   : 1 (sp_L2_inv1)" in out_of(s)
     got = drawn(s)
-    assert got["inst"] == ["inst:sp_L2_inv1"]
-    assert got["pin"] == sorted(lst(s, "get_db inst:sp_L2_inv1 .pins"))
+    assert got["inst"] == everything["inst"] and got["pin"] == everything["pin"]
     assert got["line"] == []
     assert got["route"] == sorted(lst(s, "get_db inst:sp_L2_inv1 .straps") +
                                   lst(s, "get_db inst:sp_L2_inv1 .pin_wires") +
@@ -109,19 +110,21 @@ def test_a_spine_shows_all_of_it(routed):
     assert drawn(s) == everything                               # the design is this spine
     s.eval("create_inst -name u1 -ref_cell INV_RP -location {40 40}")
     s.eval("route_pin -inst u1")
-    assert drawn(s) == everything                               # u1 is not of the spine
+    got = drawn(s)                                              # u1 is not of the spine:
+    assert "inst:u1" in got["inst"] and "strap:u1/1" not in got["route"]   # its cell only
     s.eval("show_only -show_all")
     assert "inst:u1" in drawn(s)["inst"] and "strap:u1/1" in drawn(s)["route"]
     assert s.eval("show_only -object spine:sp") == "spine:sp"
-    assert drawn(s) == everything
+    assert drawn(s)["route"] == everything["route"]
 
 
 def test_a_stub_shows_its_bar_wires_and_vias(routed):
     s = routed
+    everything = drawn(s)
     assert s.eval("show_only -object stub:sp/stub1") == "stub:sp/stub1"
     assert "  Stubs       : 1 (sp/stub1)" in out_of(s)
     got = drawn(s)
-    assert got["inst"] == got["pin"] == []
+    assert got["inst"] == everything["inst"] and got["pin"] == everything["pin"]
     assert got["line"] == ["stub:sp/stub1"]
     assert got["route"] == sorted(lst(s, "get_db stub:sp/stub1 .net_wires")) and got["route"]
     assert got["via"] == sorted(lst(s, "get_db stub:sp/stub1 .vias")) and got["via"]
@@ -129,9 +132,10 @@ def test_a_stub_shows_its_bar_wires_and_vias(routed):
 
 def test_a_power_net_shows_the_shapes_on_it(routed):
     s = routed
+    everything = drawn(s)
     assert s.eval("show_only -object VSS") == "net:VSS"         # no net object: by name
     got = drawn(s)
-    assert got["inst"] == got["pin"] == got["line"] == []
+    assert got["line"] == [] and got["inst"] == everything["inst"]
     lay = load_layout(s.db)
     on_vss = [st.handle for st in lay.straps + lay.pin_wires + lay.net_wires if st.net == "VSS"]
     # the straps and pin wires, and an H1 piece under each VSS pin wire
@@ -156,7 +160,8 @@ def test_names_patterns_and_several_objects(routed):
     got = lst(s, "show_only -object {sp_L1_inv1_Y inst:sp_L1_inv1 sp_L1_inv1_Y sp_L2_inv1}")
     assert got == [NET, "inst:sp_L1_inv1", "inst:sp_L2_inv1"]   # each once
     shown_ = drawn(s)
-    assert shown_["inst"] == ["inst:sp_L1_inv1", "inst:sp_L2_inv1"] and shown_["line"] == [NET]
+    assert shown_["line"] == [NET] and "strap:sp_L1_inv1/1" in shown_["route"]
+    assert not [h for h in shown_["route"] if h.startswith("strap:sp_L3")]
     assert lst(s, "show_only -object [get_db insts *L3*]") == ["inst:sp_L3_inv1",
                                                                "inst:sp_L3_inv2"]
 
@@ -165,7 +170,9 @@ def test_a_second_show_only_replaces_the_first(routed):
     s = routed
     s.eval("show_only -object sp_L1_inv1")
     s.eval("show_only -object sp_L2_inv1")
-    assert s.db.show_only == ["inst:sp_L2_inv1"] and drawn(s)["inst"] == ["inst:sp_L2_inv1"]
+    assert s.db.show_only == ["inst:sp_L2_inv1"]
+    straps = {h.split("/")[0] for h in drawn(s)["route"] if h.startswith("strap:")}
+    assert straps == {"strap:sp_L2_inv1"}
 
 
 def test_a_pin_wire_or_via_stands_for_its_instance_or_net(routed):
@@ -189,7 +196,7 @@ def test_show_all(routed):
     s.eval("show_only -object sp_L1_inv1")
     out_of(s)
     assert s.eval("show_only -show_all") == ""
-    assert "show_only: every instance and all net routing are shown again" in out_of(s)
+    assert "show_only: all net routing is shown again" in out_of(s)
     assert s.db.show_only == [] and scope(s.db) is None and drawn(s) == everything
     s.eval("show_only -show_all")
     assert "show_only: nothing was hidden" in out_of(s)
@@ -246,8 +253,9 @@ def test_the_filter_follows_a_net_routed_again(routed):
 def test_scope_of_shapes_by_handle():
     sc = Scope()
     sc.insts.add("top/u1")                                      # a name with a /
-    assert sc.shows("inst:top/u1") and not sc.shows("inst:top/u2")
-    assert sc.shows("pin:top/u1/A") and sc.shows("strap:top/u1/2")
+    assert sc.shows("inst:top/u1") and sc.shows("inst:top/u2")   # every instance stays
+    assert sc.shows("pin:top/u1/A") and sc.shows("pin:top/u2/A")
+    assert sc.shows("strap:top/u1/2") and not sc.shows("strap:top/u2/2")
     assert sc.shows("pin_wire:top/u1/A", "VDD") and not sc.shows("pin_wire:top/u2/A", "VDD")
     # optimize_pg_connection: the wires of an instance, on the net pg:<inst>
     assert sc.shows("net_wire:pg:top/u1/3", "VSS") and not sc.shows("net_wire:pg:top/u2/3", "VSS")
@@ -285,12 +293,13 @@ def test_window_shows_only_the_objects_given(shown):
     assert w.only_label.text() == ""
     s.eval("show_only -object sp_L1_inv1_Y")
     assert seen(w) == everything(s) and len(seen(w)) < len(whole)
-    assert NET in seen(w) and "inst:sp_L1_inv1" not in seen(w)
+    assert NET in seen(w) and "inst:sp_L1_inv1" in seen(w)      # instances stay
     assert w.only_label.text() == "Showing only: sp/sp_L1_inv1_Y"
     assert w.canvas.boundary_item.isVisible()                   # not an instance or a route
     s.eval("show_only -object {sp_L2_inv1 stub1}")
     assert seen(w) == everything(s)
     assert "inst:sp_L2_inv1" in seen(w) and NET not in seen(w)
+    assert "inst:sp_L1_inv1" in seen(w)
     assert w.only_label.text() == "Showing only: sp_L2_inv1, sp/stub1"
     s.eval("show_only -show_all")
     assert seen(w) == whole and w.only_label.text() == ""
@@ -310,7 +319,7 @@ def test_window_filter_works_over_the_view_boxes(shown):
     w.layer_boxes["IA"].setChecked(True)
     assert [h for h in seen(w) if h.startswith(("net_wire:", "strap:"))] == routes
     assert not [h for h in seen(w) if not h.startswith(("net_wire:sp_L1_inv1_Y/", "pin", "strap:",
-                                                        "via:sp_L1_inv1_Y/", NET))
+                                                        "via:sp_L1_inv1_Y/", NET, "inst:"))
                 and h not in pin_layers(s, "sp_L1_inv1_Y")]
 
 
@@ -319,7 +328,8 @@ def test_hidden_shapes_cannot_be_picked(shown):
     s.eval("show_only -object sp_L3_inv2")
     picked = w.canvas.owners_in(w.canvas.sceneRect(), touching=True)
     assert "inst:sp_L3_inv2" in picked and set(picked) <= set(seen(w))
-    assert not [h for h in picked if h.startswith(("inst:", "strap:", "pin_wire:"))
+    assert "inst:sp_L1_inv1" in picked                          # every instance stays
+    assert not [h for h in picked if h.startswith(("strap:", "pin_wire:"))
                 and "sp_L3_inv2" not in h]
     assert not [h for h in picked if h.startswith(("net_wire:", "spine_net:", "stub:"))
                 and h not in pin_layers(s, inst="sp_L3_inv2")]     # its own H1 pieces
@@ -330,7 +340,8 @@ def test_window_keeps_the_filter_when_the_database_changes(shown):
     s.eval("show_only -object sp_L1_inv1_Y")
     first = seen(w)
     s.eval("create_inst -name u1 -ref_cell INV_RP -location {40 40}")     # a reload
-    assert seen(w) == first and "inst:u1" not in seen(w)
+    new = set(seen(w)) - set(first)                             # its cell and pins, no routing
+    assert "inst:u1" in new and all(h.startswith(("inst:u1", "pin:u1/")) for h in new)
     assert w.only_label.text() == "Showing only: sp/sp_L1_inv1_Y"
     s.eval("delete_route -nets sp_L1_inv1_Y")
     s.eval("route_net -net sp_L1_inv1_Y -rule r")               # routed again: shown again
@@ -364,7 +375,9 @@ def test_window_opens_with_a_filter_set_before(routed, tmp_path, monkeypatch):
     try:
         s.eval("gui_show")
         w = app.window()
-        assert [h for h in seen(w) if h.startswith("inst:")] == ["inst:sp_L2_inv1"]
+        assert "inst:sp_L1_inv1" in seen(w) and "inst:sp_L2_inv1" in seen(w)
+        assert {h.split("/")[0] for h in seen(w) if h.startswith("strap:")} == \
+            {"strap:sp_L2_inv1"}
         assert w.only_label.text() == "Showing only: sp_L2_inv1"
     finally:
         app.close()

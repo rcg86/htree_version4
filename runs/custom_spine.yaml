@@ -75,14 +75,14 @@ spine_spec:
   levels:
     L1:
       cells:
-        inv1: {input: net}
+        inv1: {input: net,track: {input : 1, output : 2}}
     L2:
       cells:
-              inv1: {input: L1/inv1/Y,location: 1300 }
+              inv1: {input: L1/inv1/Y,location: 1300,track: {input : 2, output : 3} }
     L3:
       cells:
-              inv1: {input: L2/inv1/Y,location: 650, output: stub1}
-              inv2: {input: L2/inv1/Y,location: -650, output: stub2}
+              inv1: {input: L2/inv1/Y,location: 650, output: stub1,track: {input : 4, output : 5}}
+              inv2: {input: L2/inv1/Y,location: -650, output: stub2,track: {input : 4, output : 5}}
 
 
 ---

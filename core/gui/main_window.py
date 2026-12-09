@@ -1,7 +1,7 @@
 """Main window: menu bar, a small toolbar under it, the layout canvas in the
-middle (a Layout tab, and a Schematic tab once create_spine -validate -show
-has drawn one), the visibility panel on the right, the Move Spine panel on
-the left while it is open, the DRC Violations table under the layout once
+middle (a Layout tab, a Schematic tab once create_spine -validate -show
+has drawn one, a Netlist tab once view_schematic has), the visibility panel
+on the right, the Move Spine panel on the left while it is open, the DRC Violations table under the layout once
 check_drc has run, cursor position and selection in the status bar."""
 
 from PySide6.QtCore import QRectF, QSize, Qt
@@ -20,22 +20,32 @@ from core.gui.canvas import LayoutCanvas, scene
 from core.gui.drc_table import DrcTable, debug_objects
 from core.gui.layout_data import load_layout, with_via_rows
 from core.gui.highlight import Highlighter
+from core.gui.manual_route import ManualRoute
 from core.gui.spine_move import SpineMover
 from core.messages import HtreeError
 
 # Object categories: (key, label). Categories with no data yet are disabled.
 OBJECTS = [("boundary", "Boundary"), ("ports", "Ports"), ("tracks", "Tracks"),
+           ("stubs", "Show stub"),
            ("rows", "Rows (sites)"),
            ("nets", "Nets"), ("cells", "Cells (instances)"), ("pins", "Pins"),
            ("spine", "Spine"), ("routes", "Routes (route_pin, route_net)"),
-           ("vias", "Vias"), ("flylines", "Flyline"),
+           ("vias", "Vias"), ("global", "Global route (route_global)"),
+           ("guides", "Route guides (create_route_guide)"),
+           ("flylines", "Flyline"),
            ("violation_marker", "Violation markers")]
 NOT_YET = {"nets": "No nets in the database yet"}
+STUB_TIP = ("Highlight every stub of the design: its stub wires (route_final_stub) "
+            "and its centre line (create_spine), drawn over all layers")
 MARKER_TIP = ("A marker (a box with a cross) at the box of every violation of the last "
               "check_drc; the one clicked in DRC Violations is drawn wide")
 NO_MARKER_TIP = "No violations: check_drc has not run, or found none"
 VIA_TIP = ("The vias of the routes: a box with a cross, or the cuts and pads of its via "
            "definition (assign_via_for_route). Each is shown with its via_ row of Layers")
+GLOBAL_TIP = ("route_global: each net a thick line in its own colour; a filled square where "
+              "it leaves its driver (output), a ring at each load (input)")
+GUIDE_TIP = ("Route guides (create_route_guide): dashed green, an area its nets are routed "
+             "only inside; hatched red (-exclude), an area kept free. Hover for its nets")
 FLY_TIP = ("Lines from the selected pins, or the pins of the selected instances, to what "
            "their nets connect them to")
 BUTTON_ZOOM = 1.5            # Zoom In / Zoom Out step
@@ -56,6 +66,7 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.addTab(self.canvas, "Layout")
         self.schematic = None                # SchematicView, made on first use
+        self.netlist_tab = None              # NetlistSchematic (view_schematic), on first use
         self.setCentralWidget(self.tabs)
         self.object_boxes = {}
         self.layer_boxes = {}
@@ -83,6 +94,10 @@ class MainWindow(QMainWindow):
         self.highlighter = Highlighter(self)
         self.addDockWidget(Qt.LeftDockWidgetArea, self.highlighter)
         self.highlighter.hide()
+        # Manual Route: route a net by hand with two clicks (route_wire).
+        self.manual_route = ManualRoute(self)
+        self.addDockWidget(Qt.LeftDockWidgetArea, self.manual_route)
+        self.manual_route.hide()
         self.pos_label = QLabel("")
         self.sel_label = QLabel("")
         # Centre: the selected object's name (a wire's net, inst/pin for a pin).
@@ -113,6 +128,8 @@ class MainWindow(QMainWindow):
             self.object_boxes[key] = box
             if key == "flylines":                 # drawn for the selection, when ticked
                 box.toggled.connect(lambda on: self.show_flylines())
+            if key == "stubs":                    # every stub, highlighted
+                box.toggled.connect(lambda on: self.show_stubs())
             if key == "pins":                     # Pins, with a Label box beside it
                 row = QHBoxLayout()
                 row.addWidget(box)
@@ -245,7 +262,8 @@ class MainWindow(QMainWindow):
             a.setToolTip(tip or text)
             return a
 
-        self.act_fit = action("Fit", self.canvas.fit, "F", "Fit the design in the window")
+        self.act_fit = action("Fit", lambda: self.active_view().fit(), "F",
+                              "Fit the design (or the schematic of the tab shown) in the window")
         self.act_zoom_sel = action("Zoom Selected", self.zoom_selected, None,
                                    "Zoom to the selected objects")
         self.act_blink_sel = action("Blink Selected", self.blink_selected, None,
@@ -271,10 +289,13 @@ class MainWindow(QMainWindow):
                                        "Remove all rulers")
         self.act_close = action("Close Window", self.close, "Ctrl+W",
                                 "Close the window; the terminal session continues")
-        self.act_zoom_in = action("Zoom In", lambda: self.canvas.zoom(BUTTON_ZOOM), None,
-                                  "Zoom in (about the cursor when it is over the layout)")
-        self.act_zoom_out = action("Zoom Out", lambda: self.canvas.zoom(1 / BUTTON_ZOOM), None,
-                                   "Zoom out (about the cursor when it is over the layout)")
+        self.act_zoom_in = action("Zoom In", lambda: self.active_view().zoom(BUTTON_ZOOM),
+                                  None, "Zoom in the tab shown (about the cursor when it "
+                                  "is over it)")
+        self.act_zoom_out = action("Zoom Out",
+                                   lambda: self.active_view().zoom(1 / BUTTON_ZOOM), None,
+                                   "Zoom out the tab shown (about the cursor when it is "
+                                   "over it)")
         # Tools: edit route shapes by hand (move_wire, stretch_wire), one mode at a time.
         self.act_tool_select = QAction("Select", self, checkable=True, checked=True)
         self.act_tool_select.setToolTip("Click and drag select and zoom as usual")
@@ -282,7 +303,9 @@ class MainWindow(QMainWindow):
         self.act_tool_stretch.setToolTip("Drag an edge of a wire, strap or pin wire to "
                                          "lengthen or shorten it (stretch_wire)")
         self.act_tool_move = QAction("Move", self, checkable=True)
-        self.act_tool_move.setToolTip("Drag a wire, strap or pin wire (all selected ones when "
+        self.act_tool_move.setToolTip("Drag an instance (move_obj -legal -pin_routes; a "
+                                      "selected one is dragged from anywhere in it), or "
+                                      "drag a wire, strap or pin wire (all selected ones when "
                                       "it is selected) to move it (move_wire); Shift+arrow "
                                       "moves the selected ones to the next track of their net")
         self.tool_group = QActionGroup(self)
@@ -319,9 +342,18 @@ class MainWindow(QMainWindow):
                                     "Colour the selected objects from a palette; Clear "
                                     "takes the colour off")
         self.canvas.wiresMoved.connect(self.on_wires_moved)
+        self.canvas.instsMoved.connect(self.on_insts_moved)
         self.canvas.wireStretched.connect(self.on_wire_stretched)
         self.canvas.trackStep.connect(self.step_selected)
         self.act_ruler.toggled.connect(lambda on: on and self.act_tool_select.setChecked(True))
+        self.act_ruler.toggled.connect(                  # the ruler takes the clicks
+            lambda on: on and self.manual_route.draw_button.setChecked(False))
+        for a in (self.act_tool_stretch, self.act_tool_move):   # so do Stretch and Move
+            a.toggled.connect(lambda on: on and self.manual_route.draw_button.setChecked(False))
+        self.act_manual_route = action("Manual Route...", lambda: self.manual_route.open(), None,
+                                       "Route a net by hand: give the net and the layer, "
+                                       "then click the start and the end of each wire "
+                                       "(route_wire)")
         self.act_shortcuts = action("Shortcuts...", self.show_shortcuts, None,
                                     "List the keyboard shortcuts and create new ones")
         # Actions Edit > Shortcuts can give a shortcut to, by the key it is saved
@@ -336,6 +368,7 @@ class MainWindow(QMainWindow):
             "delete": self.act_delete,
             "undo_edit": self.act_undo_edit, "move_spine": self.act_move_spine,
             "swap_head": self.act_swap_head, "highlight": self.act_highlight,
+            "manual_route": self.act_manual_route,
             "clear_selection": self.act_clear_sel,
             "shortcuts": self.act_shortcuts}
         self.default_shortcuts = {"fit": "F", "ruler": "K", "clear_rulers": "Shift+K",
@@ -365,6 +398,7 @@ class MainWindow(QMainWindow):
         edit_menu.addAction(self.act_swap_head)
         edit_menu.addSeparator()
         edit_menu.addAction(self.act_highlight)
+        edit_menu.addAction(self.act_manual_route)
         edit_menu.addSeparator()
         edit_menu.addAction(self.act_shortcuts)
         view_menu = bar.addMenu("&View")
@@ -431,6 +465,7 @@ class MainWindow(QMainWindow):
         self.toolbar = tools
         self.canvas.rulerPlaced.connect(self.on_ruler)
         self.canvas.boxDrawn.connect(self.on_box)
+        self.canvas.contextRequested.connect(self.on_context)
 
     # -- shortcuts ------------------------------------------------------------------
     def all_actions(self):
@@ -477,6 +512,11 @@ class MainWindow(QMainWindow):
 
     def on_wires_moved(self, handles, dx, dy):
         from core.commands import move_wire
+        if handles and handles[0].startswith("global_route:"):    # onto a signal track
+            wires = " ".join(handles)
+            self.run_edit(f"move_wire -wires {{{wires}}} -delta {{{_n(dx)} {_n(dy)}}}",
+                          f"move_wire -wires {{{wires}}} -delta {{{_n(-dx)} {_n(-dy)}}}")
+            return
         try:                                  # shields made again are not moved
             rows = move_wire.wire_rows(self.session, " ".join(handles), move_wire.NAME)
             skip = set(move_wire.rebuilt_shields(self.session.db, rows))
@@ -485,6 +525,39 @@ class MainWindow(QMainWindow):
         wires = " ".join(h for h in handles if h not in skip)
         self.run_edit(f"move_wire -wires {{{wires}}} -delta {{{_n(dx)} {_n(dy)}}}",
                       f"move_wire -wires {{{wires}}} -delta {{{_n(-dx)} {_n(-dy)}}}")
+
+    @staticmethod
+    def _move_obj_cmds(objs, dx, dy, legal):
+        """move_obj commands that move objs by (dx, dy): one per axis moved."""
+        flags = "-legal -pin_routes" if legal else "-pin_routes"
+        found = []
+        for d, pos, neg in ((dx, "right", "left"), (dy, "up", "down")):
+            if abs(d) > 1e-9:
+                found.append(f"move_obj -direction {pos if d > 0 else neg} -distance "
+                             f"{_n(abs(d))} {flags} {{{' '.join(objs)}}}")
+        return found
+
+    def on_insts_moved(self, insts, dx, dy):
+        """Move tool: instances dragged by (dx, dy). move_obj -legal -pin_routes
+        (each lands on the nearest site with its pin routes; the routes of
+        its nets stay), echoed as if typed. Undo Edit puts each back where it
+        was, by what it actually moved."""
+        db = self.session.db
+        names = [h[len("inst:"):] for h in insts]
+        where = lambda: {n: (db.inst_row(n)["x"], db.inst_row(n)["y"]) for n in names
+                         if db.inst_row(n) is not None}
+        before = where()
+        cmds = self._move_obj_cmds(insts, dx, dy, legal=True)
+        if not cmds:
+            return
+        self.run_command("; ".join(cmds))
+        after = where()
+        back = [c for n in names if n in before and n in after
+                for c in self._move_obj_cmds([f"inst:{n}"], round(before[n][0] - after[n][0], 6),
+                                             round(before[n][1] - after[n][1], 6), legal=False)]
+        if back:
+            self.undo_edits.append(("insts", "; ".join(back)))
+        self.act_undo_edit.setEnabled(bool(self.undo_edits))
 
     def on_wire_stretched(self, handle, edge, to, old):
         self.run_edit(f"stretch_wire -wire {handle} -edge {edge} -to {_n(to)}",
@@ -495,9 +568,21 @@ class MainWindow(QMainWindow):
         or right (move_wire -next_track), each onto the next track of its own
         net, a signal wire with its shields. Undo Edit moves them back by what
         each moved."""
-        from core import objects
+        from core import global_route, objects
         from core.commands import move_wire
         sel = objects.selected(self.session.db)
+        segs = [h for h in sel if h.startswith("global_route:")]
+        if segs:                              # global route segments: the next signal track
+            db, back = self.session.db, []
+            for h in segs:
+                d, _ = global_route.next_track(db, db.global_route_row(*global_route.parse(h)),
+                                               direction)
+                d = d or 0.0                  # not moved (move_wire says why)
+                flat = direction in ("up", "down")
+                back.append(f"{{{_n(0)} {_n(-d)}}}" if flat else f"{{{_n(-d)} {_n(0)}}}")
+            self.run_edit(f"move_wire -wires {{{' '.join(segs)}}} -next_track {direction}",
+                          f"move_wire -wires {{{' '.join(segs)}}} -delta {{{' '.join(back)}}}")
+            return
         wires = " ".join(h for h in sel if objects.obj_type(h) in objects.WIRE_TABLES
                          or objects.obj_type(h) == "via")
         if not wires:
@@ -529,7 +614,12 @@ class MainWindow(QMainWindow):
         from core.commands import delete_wire
         from core.commands.move_wire import wire_rows
         sel = objects.selected(self.session.db)
+        segs = " ".join(h for h in sel if h.startswith("global_route:"))
+        if segs:                              # global route segments: deleted on their own
+            self.run_edit(f"delete_wire -wires {{{segs}}}", "delete_wire -undo")
         wires = " ".join(h for h in sel if objects.obj_type(h) in objects.WIRE_TABLES)
+        if segs and not wires:
+            return
         if not wires:
             self.statusBar().showMessage(
                 "Delete: select a wire, strap or pin wire first"
@@ -542,7 +632,12 @@ class MainWindow(QMainWindow):
 
     def undo_edit(self):
         if self.undo_edits:
-            self.run_edit(self.undo_edits.pop(), None)
+            undo = self.undo_edits.pop()
+            if isinstance(undo, tuple):       # ("insts", script): an instance move
+                self.run_command(undo[1])
+                self.act_undo_edit.setEnabled(bool(self.undo_edits))
+            else:
+                self.run_edit(undo, None)
 
     def run_edit(self, cmd, undo, edited=None):
         """Run an edit command as if typed: it is echoed with its output in
@@ -584,13 +679,27 @@ class MainWindow(QMainWindow):
         finally:
             text, session.out = session.out.getvalue(), out
         session.notify(f"{cmd}\n{text.rstrip()}" if text.strip() else cmd)
+        marks = self.cmd_marks(cmd)
+        if marks:                    # after the output: to copy into a flow file
+            session.notify("\n".join(marks))
         if not ok:
             self.statusBar().showMessage(text.strip().splitlines()[-1] if text.strip()
                                          else f"failed: {cmd}", 8000)
         return ok, text
 
+    @staticmethod
+    def cmd_marks(cmd):
+        """["##cmd (<command>)"] for each route command (route_*) in cmd, a
+        command or several joined by "; " (as the Route ECO entries make
+        them): printed after the output so it can be copied into a flow
+        file. Other commands (select, show_only, ...) get none."""
+        return [f"##cmd ({part.strip()})" for part in cmd.split("; ")
+                if part.strip().startswith("route_")]
+
     def on_escape(self):
-        if self.canvas.editing():
+        if self.manual_route.start is not None:
+            self.manual_route.cancel()           # drop the wire started
+        elif self.canvas.editing():
             self.canvas.cancel_edit()
         elif self.canvas.ruler_in_progress():
             self.canvas.cancel_ruler()
@@ -603,6 +712,274 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Ruler: {text}", 10000)
         self.session.notify(f"Ruler: {text}  {where}")
 
+    # -- right-click menu on a wire ---------------------------------------------------
+    WIRE_TABLES = ("net_wire", "strap", "pin_wire")
+
+    def context_net(self, owner):
+        """(wire handle, net handle) for the right-click menu: the wire under
+        the cursor, else the last wire selected; the net is its .net (a
+        spine_net: or net: handle). (None, None) with no wire; (wire, None)
+        for a wire of no signal net (power, pg_grid, an unrouted strap)."""
+        from core import objects
+        db = self.session.db
+        pick = lambda h: bool(h) and objects.obj_type(h) in self.WIRE_TABLES
+        wire = owner if pick(owner) else next((h for h in reversed(db.selection) if pick(h)),
+                                              None)
+        if wire is None:             # a net selected itself (select_obj net:<name>)
+            net = next((h for h in reversed(db.selection)
+                        if objects.obj_type(h) in ("spine_net", "net")), None)
+            return (net, net) if net is not None else (None, None)
+        return wire, self.wire_net(wire)
+
+    def wire_net(self, wire):
+        """The signal net handle (spine_net: or net:) of a wire, or None. A
+        net_wire's .net is a handle already; a strap's or pin wire's is the
+        plain net name, made a handle here. Power nets (no spine, and no
+        instance pin with a direction on them) give None."""
+        from core import netlist, objects
+        db = self.session.db
+        try:
+            net = objects.get_attr(db, wire, "net")
+        except Exception:
+            return None
+        if not isinstance(net, str) or not net:
+            return None
+        if objects.obj_type(net) in ("spine_net", "net"):
+            return net
+        if ":" in net:
+            return None
+        handle = netlist.net_handle(db, net)
+        if handle.startswith("spine_net:") or any(e.kind == "pin" and e.direction
+                                              for e in netlist.ends(db, net)):
+            return handle
+        return None       # power: instance pins of no direction (VSS may be an input port)
+
+    def selected_nets(self):
+        """[net handle] of the selection, in selection order: the signal nets
+        of the selected wires, and nets selected themselves."""
+        from core import objects
+        found = []
+        for h in self.session.db.selection:
+            kind = objects.obj_type(h)
+            net = h if kind in ("spine_net", "net") else \
+                self.wire_net(h) if kind in self.WIRE_TABLES else None
+            if net and net not in found:
+                found.append(net)
+        return found
+
+    @staticmethod
+    def context_commands(net):
+        """[(menu text, command)] of the right-click menu for a net handle."""
+        return [("Select net", f"select_obj [get_db {net} .net_wires]"),
+                ("Show only this net", f"show_only -object {net}"),
+                ("Check DRC connectivity on this net", f"check_drc -check_open_only -net {net}")]
+
+    # -- right-click menu on an instance: Select nets -------------------------------
+    INST_NET_DIRECTIONS = (("Select input net", "{.direction == in}", ("in",)),
+                           ("Select output net", "{.direction == out}", ("out",)),
+                           ("Select all nets", "{.direction == in || .direction == out}",
+                            ("in", "out")))
+
+    def context_inst(self, owner):
+        """The instance handle for the right-click menu: the instance under the
+        cursor (its outline or one of its pins), else, with no wire under
+        the cursor, the last instance selected; None with none."""
+        from core import objects
+        db = self.session.db
+        kind = objects.obj_type(owner) if owner else None
+        if kind == "inst":
+            return owner
+        if kind == "pin":
+            return "inst:" + owner[len("pin:"):].rpartition("/")[0]
+        if kind in self.WIRE_TABLES:
+            return None
+        return next((h for h in reversed(db.selection) if objects.obj_type(h) == "inst"), None)
+
+    def inst_nets(self, inst):
+        """{'in': [net handles], 'out': [...]}: the nets on the signal input and
+        output pins of the instance (power pins have no direction)."""
+        from core import objects
+        db = self.session.db
+        found = {"in": [], "out": []}
+        for pin in objects.get_attr(db, inst, "pins") or []:
+            direction = objects.get_attr(db, pin, "direction")
+            if direction in found:
+                net = objects.get_attr(db, pin, "net")
+                if isinstance(net, str) and net and net not in found[direction]:
+                    found[direction].append(net)
+        return found
+
+    @classmethod
+    def inst_net_commands(cls, inst):
+        """[(menu text, command, directions)] of the Select nets submenu: the
+        routed wires, pin wires and straps of the input net(s), the output
+        net(s), or both (select_obj)."""
+        def cmd(cond):
+            nets = f"[get_db [get_db {inst} .pins -if {cond}] .net]"
+            return f"select_obj [concat [get_db {nets} .net_wires] [get_db {nets} .pin_wires] " \
+                   f"[get_db {nets} .straps]]"
+        return [(text, cmd(cond), dirs) for text, cond, dirs in cls.INST_NET_DIRECTIONS]
+
+    ECO_TEXT = "Route ECO input and output nets"
+    SCHEMATIC_TEXT = "Open schematic"
+
+    def inst_eco_command(self, inst):
+        """(command, why not): route_net -eco on the signal input and output
+        nets of the instance (net_eco_command); (None, reason) when there is
+        no net, or no one rule or shield setting to take."""
+        db = self.session.db
+        nets = self.inst_nets(inst)
+        names = [h.rpartition("/")[2] if h.startswith("spine_net:") else h[len("net:"):]
+                 for h in nets["in"] + nets["out"]]
+        if not names:
+            return None, "no net on its input or output pins"
+        return self.net_eco_command(names)
+
+    NET_ECO_TEXT = "Route ECO this net (route_net -eco)"
+    NETS_ECO_TEXT = "Route ECO selected nets"
+
+    def net_eco_command(self, names):
+        """(command, None): route_net -eco on nets names (net names, or
+        spine_net:/net: handles) with the route rule each was last routed
+        with (else the one rule there is), and the -shield and -shield_nets
+        route_net was given then (route_net keeps them per net; a net routed
+        before that: -shield when it has shields). Nets that differ in rule
+        or shield setting get one route_net each, joined by "; ". (None, why
+        not) with no net, or a net of no stored rule while the db has not
+        exactly one rule."""
+        db = self.session.db
+        names = [h.rpartition("/")[2] if h.startswith("spine_net:") else
+                 h[len("net:"):] if h.startswith("net:") else h for h in names]
+        if not names:
+            return None, "no net"
+        only = set(db.route_rule_names())
+        groups = {}                  # (rule, shield, shield_nets) -> [net]
+        for n in names:
+            rule = db.net_route_rule(n)
+            if rule in (None, "default"):
+                if len(only) != 1:
+                    return None, ("no route rule (create_route_rule)" if not only else
+                                  f"{n} has no stored route rule and the db has "
+                                  f"{len(only)} ({' '.join(sorted(only))}): "
+                                  f"run route_net -eco -rule <rule> by hand")
+                rule = next(iter(only))
+            got = db.net_route_shield(n)
+            if got is None:          # routed before route_net kept it: from its shapes
+                got = (any(r["kind"] in ("shield", "stub_shield")
+                           for r in db.net_wire_rows(n)), None)
+            key = (rule, got[0], tuple(got[1]) if got[0] and got[1] else None)
+            groups.setdefault(key, []).append(n)
+        cmds = []
+        for (rule, shield, shield_nets), nets in groups.items():
+            net = nets[0] if len(nets) == 1 else f"{{{' '.join(nets)}}}"
+            cmds.append(f"route_net -eco -net {net} -rule {rule}"
+                        + (" -shield" if shield else "")
+                        + (f" -shield_nets {{{' '.join(shield_nets)}}}" if shield_nets
+                           else ""))
+        return "; ".join(cmds), None
+
+    SHOW_ALL = ("Show all", "show_only -show_all")
+    DESELECT_ALL = ("Deselect all", "deselect_obj -all")
+
+    @staticmethod
+    def highlight_commands(net):
+        """[(menu text, command, colour or None)] of the Highlight net submenu:
+        a colour of the highlight palette each, then Clear highlight."""
+        from core import highlight
+        return [(name, f"highlight -object {net} -color {name}", value)
+                for name, value in highlight.COLORS.items()] + \
+            [("Clear highlight", f"highlight -clear -object {net}", None)]
+
+    def on_context(self, owner, where):
+        """Right click without a drag: the menu (context_menu) at where. Not
+        modal (popup): kept in self.open_menu while it is up."""
+        self.open_menu = self.context_menu(owner)
+        self.open_menu.popup(where)
+
+    def context_menu(self, owner):
+        """The right-click menu: of the instance under the cursor (or the
+        selected instance): Select nets (input, output, all), Open schematic
+        (view_schematic); of the wire
+        under the cursor (or the selected wire); and Show all (show_only
+        -show_all) and Deselect all
+        (deselect_obj -all), which are there with no wire too. Each entry runs its command as if typed: it is
+        printed in the terminal with its output."""
+        wire, net = self.context_net(owner)
+        menu = QMenu(self)
+        inst = self.context_inst(owner)
+        if inst is not None:
+            nets = self.inst_nets(inst)
+            title = menu.addAction(inst)
+            title.setEnabled(False)
+            menu.addSeparator()
+            sub = QMenu("Select nets", menu)                 # owned by menu: kept alive
+            menu.addMenu(sub)
+            sub.setToolTipsVisible(True)
+            for text, cmd, dirs in self.inst_net_commands(inst):
+                act = sub.addAction(text)
+                these = [n for d in dirs for n in nets[d]]
+                act.setEnabled(bool(these))
+                act.setToolTip(f"{cmd}\n{' '.join(these) or 'no net on these pins'}")
+                act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+            act = menu.addAction(self.SCHEMATIC_TEXT)
+            cmd = f"view_schematic -inst {inst[len('inst:'):]}"
+            act.setToolTip(cmd)
+            act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+            eco, why = self.inst_eco_command(inst)
+            act = menu.addAction(self.ECO_TEXT)
+            act.setEnabled(eco is not None)
+            act.setToolTip(eco or why)
+            if eco is not None:
+                act.triggered.connect(lambda _=False, c=eco: self.run_command(c))
+            menu.addSeparator()
+        if wire is not None:
+            title = menu.addAction(f"{wire}  ({net or 'no signal net'})")
+            title.setEnabled(False)
+            menu.addSeparator()
+            for text, cmd in self.context_commands(net or "-"):
+                act = menu.addAction(text)
+                act.setEnabled(net is not None)
+                act.setToolTip(cmd)
+                act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+            # not on a wire under the cursor: every net selected (Select nets
+            # of an instance selects its input and output nets together)
+            picked = self.selected_nets() if wire != owner else []
+            if len(picked) > 1 and net in picked:
+                eco, why = self.net_eco_command(picked)
+                text = f"{self.NETS_ECO_TEXT} ({len(picked)}, route_net -eco)"
+            else:
+                eco, why = self.net_eco_command([net]) if net else (None, "no signal net")
+                text = self.NET_ECO_TEXT
+            act = menu.addAction(text)
+            act.setEnabled(eco is not None)
+            act.setToolTip(eco or why)
+            if eco is not None:
+                act.triggered.connect(lambda _=False, c=eco: self.run_command(c))
+            sub = QMenu("Highlight net", menu)              # a colour each, and clear
+            menu.addMenu(sub)                               # (owned by menu: kept alive)
+            sub.setEnabled(net is not None)
+            sub.setToolTipsVisible(True)
+            for text, cmd, colour in self.highlight_commands(net or "-"):
+                act = sub.addAction(text)
+                if colour:
+                    pix = QPixmap(12, 12)
+                    pix.fill(QColor(colour))
+                    act.setIcon(QIcon(pix))
+                if text == "Clear highlight":
+                    sub.insertSeparator(act)
+                act.setToolTip(cmd)
+                act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+            menu.addSeparator()
+        db = self.session.db
+        for (text, cmd), on in ((self.SHOW_ALL, bool(db.show_only)),       # a filter set
+                                (self.DESELECT_ALL, bool(db.selection))):  # a selection
+            act = menu.addAction(text)
+            act.setEnabled(on)
+            act.setToolTip(cmd)
+            act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+        menu.setToolTipsVisible(True)
+        return menu
+
     def on_box(self, box):
         """Ctrl+drag: the box drawn goes to the terminal and the clipboard as
         {x1 y1 x2 y2}, the form -area takes, and nothing else happens."""
@@ -614,7 +991,22 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Box: {text} (copied)", 10000)
         self.session.notify(text)
 
+    def active_view(self):
+        """The view of the tab shown: the layout canvas, the Schematic tab or
+        the Netlist tab. Fit, Zoom In and Zoom Out act on it."""
+        view = self.tabs.currentWidget()
+        return view if view is not None else self.canvas
+
     def zoom_selected(self):
+        if self.active_view() is self.netlist_tab:
+            if not self.netlist_tab.zoom_selected():
+                self.statusBar().showMessage("No selected instance is drawn in the "
+                                             "Netlist tab", 4000)
+            return
+        if self.active_view() is not self.canvas:
+            self.statusBar().showMessage("Zoom Selected works in the Layout and Netlist "
+                                         "tabs", 4000)
+            return
         rect = self.canvas.selection_rect()
         if rect.isNull():
             self.statusBar().showMessage(self._nothing_drawn(), 4000)
@@ -622,6 +1014,9 @@ class MainWindow(QMainWindow):
         self.canvas.zoom_to(rect)
 
     def blink_selected(self):
+        if self.active_view() is not self.canvas:
+            self.statusBar().showMessage("Blink Selected works in the Layout tab", 4000)
+            return
         rect = self.canvas.selection_rect()
         if rect.isNull():
             self.statusBar().showMessage(self._nothing_drawn(), 4000)
@@ -813,9 +1208,13 @@ class MainWindow(QMainWindow):
                "routes": bool(self.layout.straps or self.layout.pin_wires
                               or self.layout.net_wires),
                "vias": bool(self.layout.vias),
+               "global": bool(self.layout.global_routes),
+               "guides": bool(self.layout.route_guides),
                "pins": inst_pins, "labels": inst_pins or bool(self.layout.shapes),
-               "flylines": bool(netlist.pins(self.session.db))}     # a pin on a net
-        tips = {"flylines": FLY_TIP, "vias": VIA_TIP}
+               "flylines": bool(netlist.pins(self.session.db)),     # a pin on a net
+               "stubs": any(sp.stubs for sp in self.layout.spines)}
+        tips = {"stubs": STUB_TIP, "flylines": FLY_TIP, "vias": VIA_TIP, "global": GLOBAL_TIP,
+                "guides": GUIDE_TIP}
         for key, present in has.items():
             self.object_boxes[key].setEnabled(present)
             self.object_boxes[key].setToolTip(tips.get(key, "") if present
@@ -827,7 +1226,11 @@ class MainWindow(QMainWindow):
         title = f"htree4 - {self.layout.design}" if self.layout.design else "htree4"
         self.setWindowTitle(title)
         self.mover.reloaded()                 # its spine list, or its preview again
+        self.show_stubs()                     # the stubs as they are now
         self.highlighter.reloaded()           # the colours, on what is drawn now
+        self.manual_route.reloaded()          # its preview went with the scene
+        if self.netlist_tab is not None:      # the Netlist tab, from the new netlist
+            self.netlist_tab.reload()
 
     def _redraw_edited(self):
         """Redraw just the wires an edit made here changed: moved or stretched
@@ -835,26 +1238,40 @@ class MainWindow(QMainWindow):
         False when that needs the whole layout (a wire back on a layer that
         has no colour yet)."""
         from core import auto_via, objects
-        from core.gui.layout_data import net_wire_strap, pin_wire_shape, strap_shape
-        shape = {"net_wire": net_wire_strap, "strap": strap_shape, "pin_wire": pin_wire_shape}
+        from core.gui.layout_data import (global_shape, net_wire_strap, pin_wire_shape,
+                                          strap_shape)
+        db = self.session.db
+
+        def row_of(h):                        # a route wire's row, or a global segment's
+            if h.startswith("global_route:"):
+                net, _, seq = h[len("global_route:"):].rpartition("/")
+                return db.global_route_row(net, int(seq))
+            return objects.wire_row(db, h)
+
+        def shape_of(h, row):
+            if h.startswith("global_route:"):
+                return global_shape(db, row)
+            return {"net_wire": net_wire_strap, "strap": strap_shape,
+                    "pin_wire": pin_wire_shape}[objects.obj_type(h)](row)
         rects, gone, back = {}, [], []
         # shields move_wire made again: drawn anew (a number can be another shield's now)
         redrawn, self.session.db.redrawn = list(dict.fromkeys(self.session.db.redrawn)), []
-        for h in redrawn:
-            row = objects.wire_row(self.session.db, h)
+        for h in dict.fromkeys(redrawn):
+            row = row_of(h)
             gone.append(h)
             if row is not None:
-                back.append(shape[objects.obj_type(h)](row))
+                back.append(shape_of(h, row))
         for h in self._edited:
             if h in redrawn:
                 continue
-            row = objects.wire_row(self.session.db, h)
+            row = row_of(h)
             if row is None:
                 gone.append(h)
-            elif h in self.canvas.owner_items:
+            elif h in self.canvas.owner_items and not h.startswith("global_route:"):
                 rects[h] = tuple(float(c) for c in row["rect"].split())
             else:
-                back.append(shape[objects.obj_type(h)](row))
+                gone.append(h)
+                back.append(shape_of(h, row))
         names = {l.name for l in self.layout.layers}
         if {st.layer for st in back} - names:
             return False
@@ -949,6 +1366,19 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.schematic)
         self.schematic.set_plan(plan)
 
+    def show_netlist(self, inst):
+        """view_schematic: the netlist around inst in the Netlist tab, and
+        switch to it."""
+        from core.gui.netlist_schematic import NetlistSchematic
+        if self.netlist_tab is None:
+            self.netlist_tab = NetlistSchematic(
+                self.session, self, on_select=lambda h: self.on_select(h, "replace"),
+                on_message=lambda text: self.statusBar().showMessage(text, 6000))
+            self.tabs.addTab(self.netlist_tab, "Netlist")
+        self.tabs.setTabText(self.tabs.indexOf(self.netlist_tab), f"Netlist: {inst}")
+        self.tabs.setCurrentWidget(self.netlist_tab)
+        self.netlist_tab.open(inst)
+
     # -- selection: lives in the session, so get_db selected sees it -------------
     def on_select(self, handles, mode):
         from core import objects
@@ -984,6 +1414,27 @@ class MainWindow(QMainWindow):
         more = f"  +{len(names) - NAMES_SHOWN} more" if len(names) > NAMES_SHOWN else ""
         self.name_label.setText(", ".join(names[:NAMES_SHOWN]) + more)
         self.name_label.setToolTip("\n".join(names) if more else "")
+
+    def stub_shapes(self):
+        """(rects, lines) of every stub: the stub wires (net_wire rows of
+        kind stub, under <leaf net>_stub) and the centre line of each stub
+        of each spine (spine_stub points)."""
+        db = self.session.db
+        rects = [tuple(float(v) for v in r[0].split()) for r in db.conn.execute(
+            "SELECT rect FROM net_wire WHERE kind = 'stub' AND rect IS NOT NULL")]
+        lines = []
+        for spine in db.spine_names():
+            for s in db.spine_stub_rows(db.spine_row(spine)["id"]):
+                v = [float(c) for c in (s["points"] or "").split()]
+                if len(v) >= 4:
+                    lines.append(list(zip(v[0::2], v[1::2])))
+        return rects, lines
+
+    def show_stubs(self):
+        """Objects > Show stub: draw every stub over the layout while it is
+        ticked; nothing when it is not."""
+        on = self.object_boxes["stubs"].isChecked()
+        self.canvas.set_stubs(*(self.stub_shapes() if on else ([], [])))
 
     def show_flylines(self, sel=None):
         """Draw the flylines of the selection (core/gui/flylines.py) while

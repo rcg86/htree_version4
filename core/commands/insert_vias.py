@@ -66,9 +66,12 @@ LISTED = 10              # nets and blocked crossings printed
 TOL = 1e-6
 
 
-def run(session, argv, areas=None):
+def run(session, argv, areas=None, wire=None):
     """areas (route_pin: the instances it routed): [(x1 y1 x2 y2)] in place
-    of -area, a crossing taken when its box lies in one of them."""
+    of -area, a crossing taken when its box lies in one of them. wire
+    (route_wire -add_via: the wire it made): only the crossings of that
+    wire, and the vias insert_vias made before are kept (none removed; a
+    crossing that has one of these two layers already gets no other)."""
     opts, _ = parse_options(NAME, argv, OPTIONS)
     db, out = session.db, session.out
     missing = [o for o in ("-top_layer", "-bottom_layer") if o not in opts]
@@ -120,8 +123,13 @@ def run(session, argv, areas=None):
     # The vias insert_vias made before, of the nets given, between the two layers and
     # in the area: removed, to be made again (those on wires of fixed nets stay).
     lo, hi = tech[bottom][0], tech[top][0]
-    gone = []
+    gone, kept = [], {}
     for r in db.net_wire_rows():
+        if wire is not None:             # route_wire: none removed, those here kept
+            if r["kind"] == KIND and r["layer"] == f"{bottom}/{top}":
+                kept.setdefault(r["shield_net"] or r["net"], []).append(
+                    vias._rect(r["rect"]))
+            continue
         if r["kind"] != KIND or "/" not in r["layer"]:
             continue
         ends = r["layer"].split("/", 1)
@@ -143,9 +151,13 @@ def run(session, argv, areas=None):
         starts = [rect[0] for _, rect in lower]
         for handle, rect in upper:
             for under, below in lower[:bisect_left(starts, rect[2])]:
+                if wire is not None and wire not in (handle, under):
+                    continue             # route_wire: the crossings of its wire only
                 box = auto_via._box(rect, below)
                 if box is None:
                     continue
+                if any(vias._overlap(box, b) for b in kept.get(net, [])):
+                    continue             # a via of these layers is there already
                 if boxes is not None and not any(_inside(box, a) for a in boxes):
                     count["partly"] += any(auto_via._box(box, a) is not None for a in boxes)
                     continue

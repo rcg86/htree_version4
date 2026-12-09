@@ -103,6 +103,20 @@ DESCRIPTION
     -next_track when Shift+arrow is pressed in that mode (the selected
     wires and vias); Tools > Undo Edit moves them back.
 
+GLOBAL ROUTE SEGMENTS
+    global_route:<net>/<seq> handles (route_global) move only across their
+    length and only onto signal ('-') tracks of their layer: -next_track
+    onto the next one (a power track is skipped), -delta onto the one
+    nearest where it takes the centre line (along the segment it does
+    nothing). The line stays connected: a segment of the net that met the
+    moved one at a corner, or joined it along its span, is stretched or
+    shortened to meet it on its new track, one that crossed it is
+    lengthened to reach it, and where the moved one reached a pin, strap
+    or stub a short segment (a jog) is added from there to the new track.
+    A segment left with no length is removed. Global route segments are
+    moved on their own, not with route wires in one command; nothing
+    physical changes.
+
 OPTIONS
     -wires <wires>
         Wire and via handles as a Tcl list, e.g. [get_db selected].

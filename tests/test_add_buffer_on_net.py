@@ -961,3 +961,37 @@ def test_spread_on_a_route_without_length_says_why(routed_port):
            "spread them on: along its 1 signal wire(s) on IA/IB from the point nearest the " \
            "driver ({1.44 399.15}, the driver port clk at {3 400}) to the point nearest each " \
            "load: sp_L1_inv1/A 0 um, d1/A 0 um" in text
+
+
+SIDE_PORT = """PINS 1 ;
+- far + NET far_in + DIRECTION INPUT + USE CLOCK
+  + LAYER IA ( -100 -100 ) ( 100 100 ) + FIXED ( 100000 400000 ) N ;
+END PINS
+"""
+
+
+def test_spread_on_a_shielded_routed_net(tech_session, write_lef):
+    """A net routed along IA (the straps' layer) with shields: the net's own
+    shields lie beside its wire, inside the buffer's box at every point. They
+    are not in the way (route_net makes them again), so the buffer goes in;
+    before, they blocked every point (HT4-261)."""
+    s = make(tech_session, write_lef, pins=SIDE_PORT)
+    s.eval("create_inst -name d2 -ref_cell INV_RP -location {400 400}")
+    s.eval("connect_pin -from far -to d2/A")
+    s.eval("route_pin -inst d2")
+    s.eval("create_route_rule -name r -layer {IA IB} -width 0.36 -spacing 0.36")
+    s.eval("route_net -net far_in -rule r -shield")
+    out_of(s)
+    rows = s.db.net_wire_rows("far_in")
+    assert [r for r in rows if r["kind"] == "shield" and r["layer"] == "IA"]
+    before = [l for l in drc_counts(s) if l.startswith("  short")]
+    made = lst(s, "add_buffer_on_net -net far_in -ref_cell INV_RP -buffer_count 1 -spread "
+                  "-name rep")
+    text = out_of(s)
+    assert "HT4-261" not in text, text
+    assert made == ["inst:rep_1"]
+    # the shields made again around the pieces, on both nets
+    for net in ("far_in", "rep_1_Y"):
+        assert [r for r in s.db.net_wire_rows(net) if r["kind"] == "shield"], net
+    # no old shield left over the buffer: no new short
+    assert [l for l in drc_counts(s) if l.startswith("  short")] == before

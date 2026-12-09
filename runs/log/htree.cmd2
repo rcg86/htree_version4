@@ -1,17 +1,98 @@
 # htree_builder 
-# started 2026-11-24 00:18:21 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
-#read_tech -file ../tech.new.lef
-read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
-read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
-read_spine_spec -file ./custom_spine.yaml
-read_def -file cf999.def
-# Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
-# power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
-assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
-assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
-create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
-read_pin_spec -file pin_routing_spec.yaml 
-# route_pin needs instances: it runs after create_spine below
-#route_pin -spec pin_routing_spec.yaml
-#create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
-#create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
+# started 2026-12-08 12:26:04 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_12.db 
+read_db dbs/spine_connection_to_port.enc
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock 
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db -overwrite 
+route_pin -inst mgt_clk_hor3_mid_buffer_3 -spec_name horizontal_routing                             
+route_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net -net mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+route_net -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+move_obj -direction right -distance 9.3 -legal -pin_routes mgt_clk_hor5_fwd_clk_mgt_clk_hor5        
+delete_route -nets mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y                                              
+route_net -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -force                           
+route_net -net mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}   
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db  -ver
+write_db remove/incorrect_route_pin.db  -overwrite 
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock
+  route_pin -inst spine_connect_bot_soc_clk_bot_mid_buffer1 -spec_name horizontal_routing                      
+  route_pin -inst {soc_clk_bot_L1_inv1 soc_clk_bot_mirror_L1_inv1}                                             
+  route_net -net spine_connect_bot_soc_clk_bot_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}                
+  route_net -net spine_connect_bot_soc_clk_bot_mid_buffer1_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}    
+  route_net -net {soc_clk_bot_L1_inv1_Y soc_clk_bot_mirror_L1_inv1_Y} -rule rule1 -shield -shield_nets {VDD_SOC VSS} 
+write_db dbs/spine_connection_to_port.enc -overwrite
+check_drc -signal 
+write_db dbs/dec13_done_1.db
+proc clk_output_conn {from port spec layer} {                                                                    
+    set op_buf [connect_spine -from [get_db spine $from] -to [get_db ports $port] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -source_spine_stub_distance 5 -name ${from}_]                              
+    set buf [get_db [get_db [lindex $op_buf 0]] .inst.name]                                                        
+    route_pin -inst $buf -spec_name ${spec}_routing                                                                
+    route_net -net [get_db [get_db pin:$buf/A] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC VSS} -eco      
+    route_net -net [get_db [get_db pin:$buf/Y] .net.name] -rule rule1                                              
+    #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track                                    
+}                                                                                                                
+clk_output_cont mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
+clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
+gui_show 
+get_db nets mgt_clk_ctm2_iose_local_clk_25
+select_obj [get_db nets mgt_clk_ctm2_iose_local_clk_25]
+get_db [get_db nets mgt_clk_ctm2_iose_local_clk_25] .pins
+get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25
+select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_iose_local_clk_25]
+clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_upb_local_clk_14 vertical IA
+get_db [get_db nets mgt_clk_ctm2_upb_local_clk_14] .pins.inst
+get_db [get_db nets mgt_clk_ctm2_upb_local_clk_14] .pins.inst.name
+select_obj [get_db insts mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14]
+select_obj [get_db insts mgt_clk_spine_top__mgt_clk_ctm2_upb_local_clk_14]
+clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_txp1_local_clk_16 vertical IA
+get_db [get_db nets mgt_clk_ctm2_txp1_local_clk_16] .pins.inst.name
+select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16]
+deselect_obj -all 
+select_obj [get_db insts mgt_clk_spine_bot__mgt_clk_ctm2_txp1_local_clk_16]
+clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_txp0_local_clk_17 horizontal IB
+get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .nets
+get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins
+get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.insts.name
+get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name
+get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name
+deselect_obj -all 
+select_obj [get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst.name]
+select_obj [get_db [get_db nets mgt_clk_ctm2_txp0_local_clk_17] .pins.inst]
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_local_clk_19 horizontal IB
+get_db nets mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17
+deselect_obj -all 
+select_obj [get_db insts mgt_clk_hor4__mgt_clk_ctm2_txp0_local_clk_17]
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA
+deselect_obj -all 
+get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock
+get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst
+deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA
+get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins
+get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst
+select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+select_obj [get_db [get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock] .pins.inst]
+clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_local_clk_20 horizontal IA
+get_db nets mgt_clk_ctm2_scp_local_clk_20
+get_db [get_db nets mgt_clk_ctm2_scp_local_clk_20] .pins.inst
+deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_scp_local_clk_20] .pins.inst]
+clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llp2_local_clk_23 horizontal IB
+get_db insts mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23
+deselect_obj -all; select_obj [get_db insts mgt_clk_hor2__mgt_clk_ctm2_llp2_local_clk_23]
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_llp0_local_clk_24 horizontal IB
+get_db nets mgt_clk_ctm2_llp0_local_clk_24
+get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins
+get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins.inst
+deselect_obj -all; select_obj [get_db [get_db nets mgt_clk_ctm2_llp0_local_clk_24] .pins.inst]
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_llp0_local_clk_24 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_ctm2_llp0_local_clk_24 -rule rule1
+write_db -overwrite remove/incorrect_route_pin.db 
+get_db ports mgt_clk_ctm2_llp0_local_clk_24
+deselect_obj -all 
+select_obj [get_db ports mgt_clk_ctm2_llp0_local_clk_24]
+exit
+# ended 2026-12-08 20:56:23

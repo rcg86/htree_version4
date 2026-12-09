@@ -40,6 +40,8 @@ ROOTS = {
     "spine_spec": lambda db: _spine_specs(db),
     "pin_route_specs": lambda db: _pin_route_specs(db),
     "pin_route_spec": lambda db: _pin_route_specs(db),
+    "route_guides": lambda db: [f"route_guide:{n}" for n in db.route_guide_names()],
+    "route_guide": lambda db: [f"route_guide:{n}" for n in db.route_guide_names()],
     "design": lambda db: _design(db),
     "designs": lambda db: _design(db),
     "ports": lambda db: objects.get_attr(db, _design(db)[0], "ports"),
@@ -70,6 +72,10 @@ ROOTS = {
     "via_defs": lambda db: [f"via_def:{n}" for n in db.via_def_names()],
     "via_def": lambda db: [f"via_def:{n}" for n in db.via_def_names()],
     "vias": lambda db: [vias.handle(r) for r in vias.rows(db)],
+    "global_routes": lambda db: [f"global_route:{r['net']}/{r['seq']}"
+                                 for r in db.global_route_rows(kind="shapes")],
+    "global_route": lambda db: [f"global_route:{r['net']}/{r['seq']}"
+                                for r in db.global_route_rows(kind="shapes")],
     "via": lambda db: [vias.handle(r) for r in vias.rows(db)],
 }
 

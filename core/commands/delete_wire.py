@@ -18,6 +18,10 @@ alone); the net stays fixed, and the report says which were.
 
 The wires of each delete_wire are kept, in this session only, so -undo can put
 them back as they were (same handles); again for the delete before it.
+
+Global route segments (global_route:<net>/<seq>, route_global) are deleted
+alone (not with route wires in one command); the rest of the global route
+stays as it is. -undo puts them back too.
 """
 
 from core import auto_via, objects, route_status
@@ -43,6 +47,9 @@ def run(session, argv):
     if opts["-undo"]:
         return _undo(session)
     db = session.db
+    words = session.split_list(opts["-wires"])
+    if any(w.startswith("global_route:") for w in words):
+        return _delete_global(session, words)
     given = wire_rows(session, opts["-wires"], NAME)
     held = route_status.fixed_shapes(db, given)      # deleted all the same: named by hand
     if not given:
@@ -59,6 +66,22 @@ def run(session, argv):
              f"strap, auto vias): {' '.join(also)}", session.out)
     info("  delete_wire -undo puts them back", session.out)
     return tuple(h for h, _, _ in rows)
+
+
+def _delete_global(session, words):
+    from core import global_route
+    db = session.db
+    keys = [global_route.parse(w) for w in words]
+    bad = [w for w, k in zip(words, keys) if k is None or db.global_route_row(*k) is None]
+    if bad:
+        raise HtreeError(NOTHING, f"delete_wire: not global route segments: {' '.join(bad)} "
+                         f"(global_route: handles are deleted alone, not with route wires)")
+    rows = [(w, "global_route", dict(db.global_route_row(*k))) for w, k in zip(words, keys)]
+    db.delete_global_segments(keys)
+    db.deleted_wires.append(rows)
+    info(f"delete_wire: deleted {len(rows)} global route segment(s); delete_wire -undo puts "
+         f"them back", session.out)
+    return tuple(words)
 
 
 def targets(db, rows):
@@ -89,7 +112,14 @@ def _undo(session):
     if not db.deleted_wires:
         raise HtreeError(NOTHING, "delete_wire: -undo: no deleted wires to put back")
     back, taken = [], []
-    for handle, table, row in sorted(db.deleted_wires.pop(), key=lambda t: ORDER[t[1]]):
+    for handle, table, row in sorted(db.deleted_wires.pop(), key=lambda t: ORDER.get(t[1], 3)):
+        if table == "global_route":
+            if db.global_route_row(row["net"], row["seq"]) is not None:
+                taken.append(handle)
+            else:
+                db.add_global_segments([row])
+                back.append(handle)
+            continue
         if _taken(db, handle, table, row):
             taken.append(handle)
         else:

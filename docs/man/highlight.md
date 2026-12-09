@@ -84,4 +84,4 @@ ERRORS
              coloured
 
 SEE ALSO
-    gui_show, show_only, select_obj, get_db
+    clear_highlight, gui_show, show_only, select_obj, get_db

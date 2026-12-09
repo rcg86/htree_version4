@@ -108,6 +108,7 @@ def test_every_piece_gets_its_shields(tech_session, write_lef):
         assert (r[3] - r[1] if layer == "IA" else r[2] - r[0]) == pytest.approx(0.72)
     assert "shield VDD: 2 wire(s)" in text and "shield VSS: 2 wire(s)" in text
     # routed again without -shield: the shields go with the old wires
+    s.eval("set_db [get_db stubs] .route_status routed")
     s.eval("route_final_stub -rule r -stub stub2")
     assert not [r for r in s.db.stub_wire_rows("sp_L3_inv2_Y") if r["kind"] == "stub_shield"]
     assert len(stub_wires(s, "sp_L3_inv2_Y")) == 2
@@ -127,6 +128,7 @@ def test_blocked_track_moves_a_piece_and_the_end_of_the_one_it_meets(tech_sessio
     assert "    IB x 76.68 (1.96 from its centre line), 30.6 .. 39.84 (length 9.24)" in text
     # no free track for a piece: the stub is not routed, its old wires stay
     s.db.set_net_wires("sp_L1_inv1_Y", [("wire", "IA", "60 0 100 100")])
+    s.eval("set_db [get_db stubs] .route_status routed")
     assert s.eval("route_final_stub -rule r -stub stub2") == ""
     text = out_of(s)
     assert "HT4-191" in text and "IA spacing 0.36" in text and "0 of 1 stubs routed" in text
@@ -151,6 +153,7 @@ def test_leaf_routes_meet_the_bent_stubs(tech_session, write_lef, tmp_path, move
     text = out_of(s)
     assert text.count("(tap, on its wire): ends on the stub wire at") == 2
     before = {net: stub_wires(s, net) for net in leaves}
+    s.eval("set_db [get_db stubs] .route_status routed")
     s.eval("route_final_stub -rule r")
     text = out_of(s)
     assert "2 of 2 stubs routed" in text and "HT4-192" not in text

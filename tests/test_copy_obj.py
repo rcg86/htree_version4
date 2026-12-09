@@ -25,6 +25,7 @@ def routed(tech_session, write_lef):
     s.eval("create_route_rule -name r -layer {IA IB} -width 0.36 -spacing 0.36")
     s.eval(f"route_net -net {ALL} -rule r -shield")
     s.eval("route_final_stub -rule r -shield")
+    s.eval("set_db [get_db stubs] .route_status routed")      # route_final_stub fixes them: free, as before
     out_of(s)
     return s
 

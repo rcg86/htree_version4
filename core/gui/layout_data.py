@@ -92,6 +92,31 @@ class Strap:
     outline: bool = False        # a route_net crossing box: drawn as an outline
     cls: str = "signal"          # signal | power | ground (net_class)
     under: bool = False          # route_pin's piece under a pin wire: drawn below it
+    thick: bool = False          # a global route segment (route_global): a thick line
+    color: str = ""              # its own colour (a global route: its net's)
+
+
+@dataclass
+class RouteGuide:
+    """An area of a route guide (create_route_guide): the routes of its nets
+    only inside it, or (exclude) never over it; all_nets: of every net."""
+    name: str
+    rect: Tuple[float, float, float, float]
+    exclude: bool
+    nets: List[str]
+    all_nets: bool = False
+
+
+@dataclass
+class GlobalEnd:
+    """Where a global route reaches its driver (an output) or a load (an
+    input): drawn as a filled square or a ring in the net's colour."""
+    net: str
+    point: Tuple[float, float]       # the track crossing the route reaches
+    driver: bool
+    color: str
+    pin: Optional[Tuple[float, float]] = None   # the pin itself (its centre)
+    half: float = 0.1                # half the box width of the piece on to the pin
 
 
 @dataclass
@@ -149,6 +174,10 @@ class Layout:
     straps: List[Strap] = field(default_factory=list)
     pin_wires: List[Strap] = field(default_factory=list)
     net_wires: List[Strap] = field(default_factory=list)     # route_net wires and crossings
+    global_routes: List[Strap] = field(default_factory=list)  # route_global segments
+    global_ends: List["GlobalEnd"] = field(default_factory=list)  # their driver and load ends
+    route_guides: List[RouteGuide] = field(default_factory=list)  # route_guide areas
+    signal_tracks: Dict[str, List[float]] = field(default_factory=dict)  # layer -> its '-' tracks
     vias: List[ViaShape] = field(default_factory=list)       # the vias of the routes
     via_colors: int = 0                                       # palette index of the first via row
     site_rows: List[SiteRows] = field(default_factory=list)  # per site
@@ -156,6 +185,10 @@ class Layout:
 
     def layer(self, name) -> Optional[LayerInfo]:
         return next((l for l in self.layers if l.name == name), None)
+
+    def layer_direction(self, name) -> str:
+        """y for a horizontal layer (its tracks are y positions), else x."""
+        return self.preferred.get(name, "x")
 
 
 def load_layout(db) -> Layout:
@@ -224,6 +257,20 @@ def load_layout(db) -> Layout:
         lay.net_wires.append(st)
         if not st.outline:
             counts.setdefault(st.layer, [0, 0])[0] += 1
+    colors = global_colors(db)
+    for r in db.global_route_rows(kind="shapes"):      # segments and pin pieces
+        lay.global_routes.append(global_shape(db, r, colors))
+    for r in db.global_route_rows(kind="ends"):
+        lay.global_ends.append(GlobalEnd(r["net"], (r["x1"], r["y1"]), r["kind"] == "driver",
+                                         colors.get(r["net"], PALETTE[0]),
+                                         (r["x2"], r["y2"]), global_half(db, r)))
+    for name in db.route_guide_names():
+        found, nets = db.route_guide_def(name), db.route_guide_nets(name)
+        for r in found["areas"]:
+            lay.route_guides.append(RouteGuide(name, tuple(r), found["exclude"], nets,
+                                               found["all_nets"]))
+    for layer in {r["layer"] for r in db.global_route_rows()}:
+        lay.signal_tracks[layer] = signal_tracks(db, layer)
     from core import vias
     kinds = vias.tech_layers(db)
     real = [LayerInfo(name, name in tech, PALETTE[i % len(PALETTE)], shapes, tracks)
@@ -352,6 +399,48 @@ def net_wire_strap(r) -> Strap:
     return Strap(f"net_wire:{r['net']}/{r['seq']}", shield or r["net"], r["layer"].split("/")[0],
                  tuple(float(v) for v in r["rect"].split()), label=shield or "",
                  outline=cross, cls=net_class(r["shield_net"] or r["net"]))
+
+
+def global_colors(db) -> Dict[str, str]:
+    """A colour of its own for every net with a global route (in name order,
+    PALETTE round again past its length)."""
+    return {n: PALETTE[k % len(PALETTE)] for k, n in enumerate(db.global_route_nets())}
+
+
+GLOBAL_HALF = 0.1           # um each side of a global route's centre line, no rule width
+
+
+def global_half(db, r) -> float:
+    """Half the width of a global route's box: a pin piece's own (the pin's
+    width), else its rule's on the layer."""
+    if r["kind"] == "pin" and r["width"]:
+        return r["width"] / 2
+    rule = db.global_route_rule(r["net"])
+    row = db.route_rule_layer_row(rule, r["layer"]) if rule else None
+    return row["width"] / 2 if row is not None and row["width"] else GLOBAL_HALF
+
+
+def global_shape(db, r, colors=None) -> Strap:
+    """The drawing of a global route segment (route_global): a box of its
+    rule's width round its centre line (a pin piece: the pin's width), in
+    its net's colour."""
+    colors = colors if colors is not None else global_colors(db)
+    half = global_half(db, r)
+    return Strap(f"global_route:{r['net']}/{r['seq']}", r["net"], r["layer"],
+                 (r["x1"] - half, r["y1"] - half, r["x2"] + half, r["y2"] + half),
+                 cls="signal", thick=True, color=colors.get(r["net"], PALETTE[0]))
+
+
+def signal_tracks(db, layer) -> List[float]:
+    """The signal ('-') tracks of layer across its direction (a horizontal
+    layer: y), where a global route segment may go."""
+    from core import global_route
+    from core.commands.route_net import _signal_tracks
+    from core.messages import HtreeError
+    try:
+        return _signal_tracks(db, layer, "y" if global_route.flat_layer(db, layer) else "x")
+    except HtreeError:
+        return []
 
 
 def net_class(net, use=None) -> str:

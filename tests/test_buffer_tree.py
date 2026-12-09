@@ -2,6 +2,8 @@
 inverters that shares its trunk and branches late, an even number of
 inversions to every sink; all_fanout: the paths from a port forward."""
 
+import re
+
 import pytest
 
 pytest.importorskip("scipy")
@@ -62,7 +64,10 @@ def test_the_tree_keeps_the_polarity_of_every_sink(sinks):
     # all_fanout says the same
     s.eval("all_fanout -from [get_db ports clk] -to s1/A")
     text = out_of(s)
-    assert "path 1: port clk -> ct_" in text and "-> s1/A" in text
+    assert "path 1: port clk -> s1/A" in text
+    rows = [l.split() for l in text.splitlines() if re.match(r"\s+\d+\s", l)]
+    assert [r[1] for r in rows[:-1]] == [i for i, _ in chain(s, "s1/A")[::-1]]
+    assert rows[-1][1] == "s1/A" or rows[-1][1:3] == ["s1", "INV_RP"]
     line = next(l for l in text.splitlines() if "number of inverters" in l)
     assert int(line.split("number of inverters: ")[1].split()[0]) % 2 == 0
     assert "polarity inverted" not in text
@@ -147,8 +152,9 @@ def test_all_fanout_ends_at_the_stubs_of_a_spine(ported):
     got = [list(s.split_list(p)) for p in s.split_list(s.eval("all_fanout -from sp_L1_inv1/Y"))]
     text = out_of(s)
     assert got == [["stub sp/stub1", "0", "2"], ["stub sp/stub2", "0", "2"]]
-    assert "path 1: sp_L1_inv1/Y -> sp_L2_inv1 (INV_RP) -> sp_L3_inv1 (INV_RP) -> " \
-           "stub sp/stub1" in text
+    assert "path 1: sp_L1_inv1/Y -> stub sp/stub1" in text
+    assert "path 2:" not in text                         # -num_paths 1 (default)
+    assert "All paths:" in text and "stub sp/stub2" in text
 
 
 def test_even_from_the_port_to_each_end_past_an_inverting_sink(sinks):
@@ -267,3 +273,18 @@ def test_the_fishbone_is_the_least_way():
     top, lost = cbt.build_fishbone((95, 49), [(1, 45, "a"), (1, 5, "b")], comb)
     assert lost == []
     assert cbt.tree_length(top) == pytest.approx(4 + 94 + 40 + 94)
+
+
+def test_all_fanout_goes_past_a_stub_that_drives_on(ported):
+    # a cell on a leaf's net (as connect_spine puts toward the next spine):
+    # the path goes on through it; that leaf's stub is not an end any more
+    s = ported
+    leaf_net = s.eval("get_db pin:sp_L3_inv1/Y .net.name")
+    s.eval("create_inst -name nx -ref_cell INV_RP -location {40 40}")
+    s.eval("connect_pin -from sp_L3_inv1/Y -to nx/A")
+    out_of(s)
+    got = [s.split_list(p)[0] for p in s.split_list(s.eval("all_fanout -from sp_L1_inv1/Y"))]
+    out_of(s)
+    assert "stub sp/stub1" not in got and "stub sp/stub2" in got, got
+    assert "nx/A" in got
+    assert s.eval("get_db pin:nx/A .net.name") == leaf_net

@@ -1,11 +1,12 @@
 """SQLite design database. Lives in memory; write_db/read_db move it to and from disk."""
 
+import json
 import os
 import sqlite3
 
 from core.lef import CellLef, TechLef
 
-SCHEMA_VERSION = 27  # 2: read_lef; 3: lib pins/shapes; 4: spine specs; 5: read_def; 6: tracks;
+SCHEMA_VERSION = 28  # 2: read_lef; 3: lib pins/shapes; 4: spine specs; 5: read_def; 6: tracks;
                      # 7: track assignments; 8: instances; 9: route rules;
                      # 10: level_pitch, deviation, built spines; 11: spine cell location;
                      # 12: named route rules with several layers, net route rules;
@@ -30,6 +31,8 @@ SCHEMA_VERSION = 27  # 2: read_lef; 3: lib pins/shapes; 4: spine specs; 5: read_
                      # 27: spine links (LINK_SCHEMA): connect_spine
                      #     -sink_spine_distance / -source_spine_stub_distance (an
                      #     older file gets the table when it is read)
+                     # 28: global routes (GLOBAL_SCHEMA): route_global (an older
+                     #     file gets the tables when it is read)
 
 SCHEMA = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
@@ -483,6 +486,32 @@ CREATE TABLE spine_link (
 );
 """
 SCHEMA += LINK_SCHEMA
+
+# Schema version 28. Kept apart as LINK_SCHEMA is.
+GLOBAL_SCHEMA = """
+-- route_global: the global route of a net, centre line segments on signal
+-- tracks (x1 <= x2, y1 <= y2; one of them a point across), no vias. Not a
+-- physical shape: only route_net (as a guide), move_wire and the GUI read it.
+CREATE TABLE global_route (
+    id INTEGER PRIMARY KEY,
+    net TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'seg',    -- seg: a segment on a track; pin: a piece from a
+                                         -- pin to the route, width wide (off the tracks);
+                                         -- driver / end: where it reaches its driver / a
+                                         -- load: x1 y1 the track crossing, x2 y2 the pin
+    layer TEXT NOT NULL,
+    x1 REAL NOT NULL, y1 REAL NOT NULL, x2 REAL NOT NULL, y2 REAL NOT NULL,
+    width REAL,                          -- a pin piece: the pin's width
+    UNIQUE (net, seq)
+);
+-- the route rule route_global used for the net (a cell move routes it again)
+CREATE TABLE global_route_net (
+    net TEXT PRIMARY KEY,
+    rule TEXT NOT NULL
+);
+"""
+SCHEMA += GLOBAL_SCHEMA
 STRETCH_KINDS = ("extension", "shield_ext", "pg_ext")
 
 LAYER_COLUMNS = ["name", "type", "direction", "pitch_x", "pitch_y", "offset_x", "offset_y",
@@ -490,7 +519,11 @@ LAYER_COLUMNS = ["name", "type", "direction", "pitch_x", "pitch_y", "offset_x", 
                  "min_step", "min_step_max_edges", "min_spacing", "lef_text"]
 REMOVED_LAYERS = "tech:removed_layers"      # meta key: names, blank separated (remove_layer)
 CELL_KIND = "cell_kind:"                    # meta key prefix: <lib cell> -> buffer | inverter
+PG_KEEPOUT = "pg_keepout:"                  # meta key prefix: <inst> -> "left top right bottom"
 PIN_SPEC = "pin_spec:"                      # meta key prefix: <inst> -> route_pin's spec (JSON)
+ROUTE_GUIDE = "route_guide:"                # meta key prefix: <net> -> its guides' names (JSON)
+GUIDE_DEF = "route_guide_def:"              # meta key prefix: <guide> -> its areas (JSON)
+ROUTE_SHIELD = "route_shield:"              # meta key prefix: <net> -> route_net's -shield (JSON)
 PIN_SPEC_DEF = "pin_spec_def:"              # meta key prefix: <name> -> a named spec (read_pin_spec)
 
 
@@ -726,6 +759,25 @@ class Database:
             return None
         found = json.loads(row["value"])
         return found["spec"], found["file"]
+
+    def set_pg_keepouts(self, margins):
+        """{inst: (left, top, right, bottom) um, or None to drop it}: the
+        keep-out margins of pg_keepout_margin."""
+        with self.conn:
+            for inst, m in margins.items():
+                self.conn.execute("DELETE FROM meta WHERE key = ?", (PG_KEEPOUT + inst,))
+                if m is not None:
+                    self.conn.execute("INSERT INTO meta VALUES (?, ?)",
+                                      (PG_KEEPOUT + inst, " ".join(_num(v) for v in m)))
+
+    def pg_keepouts(self):
+        """{inst: (left, top, right, bottom)} of the instances that have one and
+        still exist."""
+        found = {}
+        for key, value in self.conn.execute("SELECT key, value FROM meta"):
+            if key.startswith(PG_KEEPOUT) and self.inst_row(key[len(PG_KEEPOUT):]) is not None:
+                found[key[len(PG_KEEPOUT):]] = tuple(float(v) for v in value.split())
+        return found
 
     def pin_spec_def_names(self):
         return [r["key"][len(PIN_SPEC_DEF):] for r in self.conn.execute(
@@ -1216,6 +1268,135 @@ class Database:
         """The keys of the fixed nets and stubs (set_db .route_status fixed)."""
         return {r[0] for r in self.conn.execute("SELECT net FROM net_route_status")}
 
+    def set_net_route_shield(self, net: str, shield: bool, shield_nets=None):
+        """Keep how route_net last routed net: -shield, and the -shield_nets
+        given (None: not given), so it can be routed again the same way."""
+        import json
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)",
+                              (ROUTE_SHIELD + net, json.dumps(
+                                  {"shield": bool(shield),
+                                   "shield_nets": list(shield_nets) if shield_nets else None})))
+
+    def net_route_shield(self, net: str):
+        """(shield, [shield nets] or None) of set_net_route_shield, or None
+        for a net routed before it was kept."""
+        import json
+        row = self.conn.execute("SELECT value FROM meta WHERE key = ?",
+                                (ROUTE_SHIELD + net,)).fetchone()
+        if row is None:
+            return None
+        found = json.loads(row["value"])
+        return found["shield"], found["shield_nets"]
+
+    # -- route guides (create_route_guide): named areas; nets assigned to them --------
+    def _guide_json(self, key):
+        import json
+        row = self.conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+        return json.loads(row["value"]) if row else None
+
+    def _put_json(self, key, value):
+        import json
+        self.conn.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, json.dumps(value)))
+
+    def _migrate_route_guides(self):
+        """Guides of the first form (route_guide:<net> holding areas, before
+        guides were named objects) as named guides, assigned to their nets:
+        each net's areas to stay inside one guide, its exclude areas another;
+        net "*" (exclude areas of every net) an -all_nets guide."""
+        old = [(r["key"][len(ROUTE_GUIDE):], self._guide_json(r["key"])) for r in
+               self.conn.execute("SELECT key FROM meta WHERE key LIKE ? ORDER BY rowid",
+                                 (ROUTE_GUIDE + "%",)).fetchall()]
+        old = [(n, v) for n, v in old if v and isinstance(v[0], dict)]
+        if not old:
+            return
+        with self.conn:
+            for net, areas in old:
+                self.conn.execute("DELETE FROM meta WHERE key = ?", (ROUTE_GUIDE + net,))
+                names = []
+                for exclude in (False, True):
+                    rects = [g["rect"] for g in areas if bool(g["exclude"]) == exclude]
+                    if rects:
+                        name = self.next_route_guide_name()
+                        self._put_json(GUIDE_DEF + name, {"areas": rects, "exclude": exclude,
+                                                          "all_nets": net == "*"})
+                        names.append(name)
+                if net != "*" and names:
+                    self._put_json(ROUTE_GUIDE + net, names)
+
+    def next_route_guide_name(self):
+        """route_guide_<n>, n one more than the highest taken."""
+        taken = [n[len("route_guide_"):] for n in self.route_guide_names(migrate=False)]
+        return f"route_guide_{max([int(k) for k in taken if k.isdigit()] + [0]) + 1}"
+
+    def create_route_guide(self, name, rects, exclude=False, all_nets=False):
+        with self.conn:
+            self._put_json(GUIDE_DEF + name, {"areas": [[float(c) for c in r] for r in rects],
+                                              "exclude": bool(exclude),
+                                              "all_nets": bool(all_nets)})
+
+    def route_guide_def(self, name):
+        """{areas: [[x1 y1 x2 y2]], exclude, all_nets} of a guide, or None."""
+        self._migrate_route_guides()
+        return self._guide_json(GUIDE_DEF + name)
+
+    def route_guide_names(self, migrate=True):
+        """The guides, in the order they were made."""
+        if migrate:
+            self._migrate_route_guides()
+        return [r["key"][len(GUIDE_DEF):] for r in self.conn.execute(
+            "SELECT key FROM meta WHERE key LIKE ? ORDER BY rowid", (GUIDE_DEF + "%",))]
+
+    def delete_route_guide(self, name):
+        """The guide gone, and off every net it was assigned to."""
+        with self.conn:
+            self.conn.execute("DELETE FROM meta WHERE key = ?", (GUIDE_DEF + name,))
+            for net in self.route_guide_nets(name):
+                self._set_net_guides(net, [g for g in self.net_route_guide_names(net)
+                                           if g != name])
+
+    def net_route_guide_names(self, net):
+        """The guides assigned to net (set_db .route_guide), in order."""
+        self._migrate_route_guides()
+        found = self._guide_json(ROUTE_GUIDE + net)
+        return list(found) if found else []
+
+    def set_net_route_guides(self, net, names):
+        """Assign net the guides names (empty: none)."""
+        with self.conn:
+            self._set_net_guides(net, names)
+
+    def _set_net_guides(self, net, names):
+        self.conn.execute("DELETE FROM meta WHERE key = ?", (ROUTE_GUIDE + net,))
+        if names:
+            self._put_json(ROUTE_GUIDE + net, list(dict.fromkeys(names)))
+
+    def route_guide_nets(self, name=None):
+        """The nets assigned to guide name (to any guide with None)."""
+        self._migrate_route_guides()
+        found = []
+        for r in self.conn.execute("SELECT key, value FROM meta WHERE key LIKE ? ORDER BY key",
+                                   (ROUTE_GUIDE + "%",)).fetchall():
+            import json
+            if name is None or name in json.loads(r["value"]):
+                found.append(r["key"][len(ROUTE_GUIDE):])
+        return found
+
+    def route_guide_bounds(self, net):
+        """[(guide name, guide)] binding the routes of net: those assigned to
+        it, then the -all_nets exclude guides."""
+        own = [(g, self.route_guide_def(g)) for g in self.net_route_guide_names(net)]
+        every = [(g, self.route_guide_def(g)) for g in self.route_guide_names()
+                 if g not in dict(own)]
+        return [(g, d) for g, d in own if d] + \
+            [(g, d) for g, d in every if d and d["all_nets"] and d["exclude"]]
+
+    def route_guides(self, net: str):
+        """(include rects, exclude rects) that bind the routes of net."""
+        bounds = self.route_guide_bounds(net)
+        return ([tuple(r) for _, d in bounds if not d["exclude"] for r in d["areas"]],
+                [tuple(r) for _, d in bounds if d["exclude"] for r in d["areas"]])
+
     def net_route_rule(self, net: str):
         row = self.conn.execute("SELECT rule FROM net_route_rule WHERE net = ?",
                                 (net,)).fetchone()
@@ -1343,6 +1524,10 @@ class Database:
             for r in ex("SELECT id, points FROM spine_stub WHERE spine_id = ?",
                         (spine["id"],)).fetchall():
                 ex("UPDATE spine_stub SET points = ? WHERE id = ?", (moved(r["points"]), r["id"]))
+            self.conn.executemany(            # its global routes (route_global) go along
+                "UPDATE global_route SET x1 = ROUND(x1 + ?, 6), y1 = ROUND(y1 + ?, 6), "
+                "x2 = ROUND(x2 + ?, 6), y2 = ROUND(y2 + ?, 6) WHERE net = ?",
+                [(dx, dy, dx, dy, n) for n in nets])
             for r in ex("SELECT id, route FROM spine_net WHERE spine_id = ?",
                         (spine["id"],)).fetchall():
                 ex("UPDATE spine_net SET route = ? WHERE id = ?", (moved(r["route"]), r["id"]))
@@ -1350,18 +1535,181 @@ class Database:
 
     def copy_spine(self, name: str, new: str, inst_map, net_map, dx: float, dy: float):
         """Copy a built spine as spine new, (dx, dy) microns away, with
-        everything move_spine moves: its instances (inst_map: old name -> new),
-        their route_pin straps and pin wires, stubs, net centre lines, the
-        routed wires of its nets (net_map: old name -> new) and stubs, the
-        optimize_pg_connection wires and auto vias of all of these, the route
-        rules and route status of its nets and stubs, and the connect_pin
-        rows of its instances (not an output put on a port's net: a net has
-        one driver). Shapes on
-        other nets (power, SIGNAL, the root net) keep their net; the net an auto
-        via carries (.shield_net) is renamed with its net. Atomic.
-        Returns the number of (straps, pin wires, net wires, strap stretches)
-        copied."""
+        everything move_spine moves (spine_rows: its instances, their pin
+        routes, stubs, net centre lines, routed wires, pg wires and auto vias,
+        route rules and status, connect_pin rows), renamed by inst_map and
+        net_map. Atomic. Returns the number of (straps, pin wires, net wires,
+        strap stretches) copied."""
+        return self.insert_spine_rows(self.spine_rows(name), new, inst_map, net_map, dx, dy)
+
+    @staticmethod
+    def _spine_owner(net, inst_map, net_map):
+        """The new name of a net_wire owner of a spine (a net, <net>_stub,
+        pg:<inst>, auto_via:...), or None when the spine does not own it."""
+        if net in net_map:
+            return net_map[net]
+        if net.endswith(STUB) and net[:-len(STUB)] in net_map:
+            return stub_owner(net_map[net[:-len(STUB)]])
+        if net.startswith("pg:") and net[3:] in inst_map:
+            return "pg:" + inst_map[net[3:]]
+        if net.startswith("auto_via:"):
+            kind, _, rest = net[len("auto_via:"):].partition(":")
+            head, _, tail = rest.rpartition("/")
+            mapped = Database._spine_owner(head, inst_map, net_map) if kind == "net_wire" \
+                else inst_map.get(head)
+            if mapped is not None:
+                return f"auto_via:{kind}:{mapped}/{tail}"
+        return None
+
+    @staticmethod
+    def spine_rows_tables():
+        """The tables of spine_rows, in its order."""
+        return ("spine", "inst", "strap", "strap_stretch", "pin_wire", "connection",
+                "spine_member", "spine_stub", "spine_net", "net_route_rule",
+                "net_route_status", "net_wire", "global_route", "global_route_net",
+                "pin_spec", "driver_path_net")
+
+    def driver_path(self, name: str):
+        """The buffers that drive a built spine from outside it, back to the
+        first one after another spine or a port (dump_spine_info
+        -with_driver_path): from each cell of the spine driven by an
+        instance of no spine (connect_pin's connections), upstream through
+        such instances. Returns (insts, nets, opens): the instances, nearest
+        the spine first; the nets they drive; and (inst, pin, net) of each
+        input of theirs driven by a spine's cell or a port, or by nothing,
+        which the path leaves open (on no net)."""
+        members = {r[0] for r in self.conn.execute("SELECT inst FROM spine_member")}
+        mine = {m["inst"] for m in self.spine_members(self.spine_row(name)["id"])}
+        rows = {}
+        for r in self.connection_rows():
+            rows.setdefault(r["inst"], []).append(r)
+        insts, nets, opens, todo = [], [], [], list(mine)
+        while todo:
+            inst = todo.pop(0)
+            for r in rows.get(inst, []):
+                driver = r["driver"] or ""
+                d_inst, _, _ = driver.partition("/")
+                if driver == f"{inst}/{r['pin']}" or r["net"] is None:
+                    continue             # it drives a port (connect_port), or is open already
+                if inst not in mine and (not driver or driver.startswith("port:") or
+                                         d_inst in members):
+                    opens.append((inst, r["pin"], r["net"]))
+                    continue
+                if inst in mine and (d_inst in members or not driver or
+                                     driver.startswith("port:")):
+                    continue             # the spine's own, or driven from another spine
+                if r["net"] not in nets:
+                    nets.append(r["net"])
+                if d_inst not in insts and self.inst_row(d_inst) is not None:
+                    insts.append(d_inst)
+                    todo.append(d_inst)
+        return insts, nets, opens
+
+    def spine_rows(self, name: str, driver_path=None):
+        """{table: [row dict]} of every row a built spine owns, as copy_spine
+        copies them (no id / spine_id): spine, inst, strap, strap_stretch,
+        pin_wire, connection (connect_pin rows of its instances), spine_member,
+        spine_stub, spine_net, net_route_rule, net_route_status (its nets and
+        stubs), net_wire (its nets' and stubs' wires, pg:<inst> pieces and
+        auto vias) and pin_spec (the spec route_pin routed each instance with,
+        {inst, spec, file}: not a table, the meta rows of set_pin_spec).
+        driver_path (the driver_path of the spine): its instances and nets
+        too, as the spine's (driver_path_net: {name} of its nets); each open
+        input on no net: no connection, its pin wire, strap and pin-layer
+        pieces on SIGNAL, the stretches other nets made on its straps taken
+        back."""
         spine = self.spine_row(name)
+        ex = self.conn.execute
+        drop = lambda r: {k: r[k] for k in r.keys() if k not in ("id", "spine_id")}
+        members = self.spine_members(spine["id"])
+        path_insts, path_nets, opens = driver_path or ([], [], [])
+        insts = [m["inst"] for m in members] + path_insts
+        rows = {"spine": [drop(spine)], "inst": [], "strap": [], "strap_stretch": [],
+                "pin_wire": [], "connection": []}
+        for inst in insts:
+            rows["inst"].append(drop(self.inst_row(inst)))
+            for table in ("strap", "strap_stretch", "pin_wire", "connection"):
+                rows[table] += [drop(r) for r in ex(
+                    f"SELECT * FROM {table} WHERE inst = ? ORDER BY id", (inst,)).fetchall()]
+        rows["spine_member"] = [drop(m) for m in members]
+        rows["spine_stub"] = [drop(r) for r in self.spine_stub_rows(spine["id"])]
+        rows["spine_net"] = [drop(r) for r in self.spine_net_rows(spine["id"])]
+        same_i = {n: n for n in insts}
+        same_n = {r["name"]: r["name"] for r in rows["spine_net"]}
+        same_n.update({n: n for n in path_nets})
+        keys = set(same_n) | {f"stub:{name}/{s['name']}" for s in rows["spine_stub"]}
+        for table in ("net_route_rule", "net_route_status"):
+            rows[table] = [drop(r) for r in ex(f"SELECT * FROM {table}").fetchall()
+                           if r[0] in keys]
+        rows["net_wire"] = [drop(w) for w in ex("SELECT * FROM net_wire ORDER BY id").fetchall()
+                            if self._spine_owner(w["net"], same_i, same_n) is not None]
+        rows["global_route"] = [drop(r) for r in ex(
+            "SELECT * FROM global_route ORDER BY net, seq").fetchall() if r["net"] in same_n]
+        rows["global_route_net"] = [drop(r) for r in ex(
+            "SELECT * FROM global_route_net ORDER BY net").fetchall() if r["net"] in same_n]
+        rows["pin_spec"] = [{"inst": inst, "spec": kept[0], "file": kept[1]}
+                            for inst in insts for kept in [self.pin_spec(inst)] if kept]
+        rows["driver_path_net"] = [{"name": n} for n in path_nets]
+        if opens:
+            self._open_path_inputs(rows, opens, same_i, same_n)
+        return rows
+
+    def _open_path_inputs(self, rows, opens, same_i, same_n):
+        """spine_rows with driver_path: each open input (inst, pin, net) on no
+        net in rows: no connection row; its pin wire, the straps of that net
+        of its instance and the pin-layer pieces (pg:<inst>) and auto vias of
+        its instance on that net on SIGNAL; stretches on its instance's straps
+        by owners the rows do not hold taken back."""
+        cut = {(i, p) for i, p, _ in opens}
+        off = {(i, n) for i, _, n in opens}
+        rows["connection"] = [r for r in rows["connection"] if (r["inst"], r["pin"]) not in cut]
+        for w in rows["pin_wire"]:
+            if (w["inst"], w["pin"]) in cut:
+                w["net"] = "SIGNAL"
+        for s in rows["strap"]:
+            if (s["inst"], s["net"]) in off:
+                s["net"] = "SIGNAL"
+        held = lambda o: self._spine_owner(o, same_i, same_n) is not None
+        kept, touched = [], set()
+        for st in rows["strap_stretch"]:
+            if st["inst"] in {i for i, _, _ in opens} and not held(st["owner"]):
+                touched.add((st["inst"], st["seq"]))
+                continue
+            kept.append(st)
+        rows["strap_stretch"] = kept
+        for s in rows["strap"]:          # its rect: base_rect and the stretches left
+            if (s["inst"], s["seq"]) not in touched:
+                continue
+            base = s["base_rect"] or s["rect"]
+            bx1, by1, bx2, by2 = _floats(base)
+            mine = [st for st in kept if (st["inst"], st["seq"]) == (s["inst"], s["seq"])]
+            if not mine:
+                s["rect"], s["base_rect"] = base, None
+                continue
+            x1 = min([bx1] + [st["x1"] for st in mine])
+            x2 = max([bx2] + [st["x2"] for st in mine])
+            s["rect"] = " ".join(_num(round(v, 6)) for v in (x1, by1, x2, by2))
+        for w in rows["net_wire"]:
+            owner = w["net"]
+            inst = owner[3:] if owner.startswith("pg:") else \
+                owner.partition(":")[2].partition(":")[2].rpartition("/")[0].removeprefix("pg:") \
+                if owner.startswith("auto_via:") else None
+            if inst is not None and (inst, w["shield_net"]) in off:
+                w["shield_net"] = "SIGNAL"
+
+    def insert_spine_rows(self, rows, new: str, inst_map, net_map, dx: float, dy: float,
+                          keep_root=False, port_drivers=False):
+        """Write spine_rows as spine new, renamed by inst_map (instance ->
+        new name) and net_map (spine net -> new name), (dx, dy) microns away.
+        keep_root: the spine keeps its root_net (load_spine_info); else the
+        new spine takes its own (copy_obj). port_drivers: also the connection
+        rows of an instance's output put on a port's net (a copy may not have
+        them: a net has one driver). Shapes on other nets (power, SIGNAL, the
+        root net) keep their net; the net an auto via carries (.shield_net)
+        is renamed with its net. Atomic. Returns the number of (straps, pin
+        wires, net wires, strap stretches) written."""
+        spine = rows["spine"][0]
+        name = spine["name"]
         ex = self.conn.execute
 
         def moved(text):         # "x y x y ...", ';' between segments
@@ -1369,59 +1717,52 @@ class Database:
                                      for k, v in enumerate(part.split()))
                             for part in text.split(";")) if text else text
 
-        def owner(net):          # a net_wire owner: a net, <net>_stub, pg:<inst>, auto_via:
-            if net in net_map:
-                return net_map[net]
-            if net.endswith(STUB) and net[:-len(STUB)] in net_map:
-                return stub_owner(net_map[net[:-len(STUB)]])
-            if net.startswith("pg:") and net[3:] in inst_map:
-                return "pg:" + inst_map[net[3:]]
-            if net.startswith("auto_via:"):
-                kind, _, rest = net[len("auto_via:"):].partition(":")
-                head, _, tail = rest.rpartition("/")
-                mapped = owner(head) if kind == "net_wire" else inst_map.get(head)
-                if mapped is not None:
-                    return f"auto_via:{kind}:{mapped}/{tail}"
-            return None
+        def owner(net):
+            return self._spine_owner(net, inst_map, net_map)
 
         def net_of(net):
             return net_map.get(net, net)
 
+        by_inst = {}
+        for table in ("strap", "strap_stretch", "pin_wire", "connection"):
+            for r in rows[table]:
+                by_inst.setdefault((table, r["inst"]), []).append(r)
         counts = [0, 0, 0, 0]
         with self.conn:
             sid = ex("INSERT INTO spine (name, spec, orientation, build_direction, x, y, origin, "
-                     "mirror, ref_cell, level_pitch, deviation, max_drive, stub_length, path) "
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     "mirror, ref_cell, level_pitch, deviation, max_drive, stub_length, path, "
+                     "root_net) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                      (new, spine["spec"], spine["orientation"], spine["build_direction"],
                       round(spine["x"] + dx, 6), round(spine["y"] + dy, 6), spine["origin"],
                       spine["mirror"], spine["ref_cell"], spine["level_pitch"],
                       spine["deviation"], spine["max_drive"], spine["stub_length"],
-                      moved(spine["path"]))).lastrowid
-            for old, name_new in inst_map.items():
-                r = self.inst_row(old)
+                      moved(spine["path"]),
+                      spine.get("root_net") if keep_root else None)).lastrowid
+            for r in rows["inst"]:
+                old, name_new = r["name"], inst_map[r["name"]]
                 ex("INSERT INTO inst (name, ref_cell, x, y, orient, status) "
                    "VALUES (?, ?, ?, ?, ?, ?)", (name_new, r["ref_cell"], round(r["x"] + dx, 6),
                                                  round(r["y"] + dy, 6), r["orient"], r["status"]))
-                for s in ex("SELECT * FROM strap WHERE inst = ? ORDER BY id", (old,)).fetchall():
+                for s in by_inst.get(("strap", old), []):
                     ex("INSERT INTO strap (inst, seq, net, layer, rect, max_extension, "
                        "base_rect) VALUES (?, ?, ?, ?, ?, ?, ?)",
                        (name_new, s["seq"], net_of(s["net"]), s["layer"], moved(s["rect"]),
                         s["max_extension"], moved(s["base_rect"])))
                     counts[0] += 1
-                for st in ex("SELECT * FROM strap_stretch WHERE inst = ?", (old,)).fetchall():
+                for st in by_inst.get(("strap_stretch", old), []):
                     ex("INSERT INTO strap_stretch (inst, seq, owner, kind, x1, x2) VALUES "
                        "(?, ?, ?, ?, ?, ?)", (name_new, st["seq"], owner(st["owner"]) or
                                               st["owner"], st["kind"], round(st["x1"] + dx, 6),
                                               round(st["x2"] + dx, 6)))
                     counts[3] += 1
-                for w in ex("SELECT * FROM pin_wire WHERE inst = ? ORDER BY id", (old,)).fetchall():
+                for w in by_inst.get(("pin_wire", old), []):
                     ex("INSERT INTO pin_wire (inst, pin, net, layer, rect, strap) "
                        "VALUES (?, ?, ?, ?, ?, ?)", (name_new, w["pin"], net_of(w["net"]),
                                                      w["layer"], moved(w["rect"]), w["strap"]))
                     counts[1] += 1
-                for c in ex("SELECT * FROM connection WHERE inst = ?", (old,)).fetchall():
+                for c in by_inst.get(("connection", old), []):
                     driver = c["driver"] or ""
-                    if driver == f"{old}/{c['pin']}":
+                    if driver == f"{old}/{c['pin']}" and not port_drivers:
                         continue         # it drives a port (connect_port): one driver only
                     d_inst, _, d_pin = driver.partition("/")
                     if d_inst in inst_map:
@@ -1429,28 +1770,29 @@ class Database:
                     ex("INSERT INTO connection (inst, pin, net, driver) VALUES (?, ?, ?, ?)",
                        (name_new, c["pin"], c["net"] if c["net"] is None else net_of(c["net"]),
                         driver or c["driver"]))
-            for m in self.spine_members(spine["id"]):
+            for m in rows["spine_member"]:
                 ex("INSERT INTO spine_member VALUES (?, ?, ?, ?, ?, ?, ?)",
                    (sid, inst_map[m["inst"]], m["level"], m["cell"],
                     inst_map.get(m["driver"], m["driver"]), m["along"], m["across"]))
-            for s in self.spine_stub_rows(spine["id"]):
+            for s in rows["spine_stub"]:
                 ex("INSERT INTO spine_stub (spine_id, name, driver, points, ref) "
                    "VALUES (?, ?, ?, ?, ?)", (sid, s["name"], inst_map.get(s["driver"], s["driver"]),
                                               moved(s["points"]), s["ref"]))
-            for n in self.spine_net_rows(spine["id"]):
+            for n in rows["spine_net"]:
                 ex("INSERT INTO spine_net (spine_id, name, driver, loads, grp, length, detour, "
                    "route, ref_route) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                    (sid, net_map[n["name"]], inst_map.get(n["driver"], n["driver"]),
                     " ".join(inst_map.get(w, w) for w in n["loads"].split()), n["grp"],
                     n["length"], n["detour"], moved(n["route"]), n["ref_route"]))
             stub_keys = {f"stub:{name}/{s['name']}": f"stub:{new}/{s['name']}"
-                         for s in self.spine_stub_rows(spine["id"])}
+                         for s in rows["spine_stub"]}
             for table in ("net_route_rule", "net_route_status"):
-                for r in ex(f"SELECT * FROM {table}").fetchall():
-                    key = net_map.get(r[0], stub_keys.get(r[0]))
+                for r in rows[table]:
+                    values = list(r.values())
+                    key = net_map.get(values[0], stub_keys.get(values[0]))
                     if key is not None:
-                        ex(f"INSERT OR REPLACE INTO {table} VALUES (?, ?)", (key, r[1]))
-            for w in ex("SELECT * FROM net_wire ORDER BY id").fetchall():
+                        ex(f"INSERT OR REPLACE INTO {table} VALUES (?, ?)", (key, values[1]))
+            for w in rows["net_wire"]:
                 new_owner = owner(w["net"])
                 if new_owner is not None:
                     ex("INSERT INTO net_wire (net, seq, kind, layer, rect, shield_net, via_def, "
@@ -1458,6 +1800,23 @@ class Database:
                        (new_owner, w["seq"], w["kind"], w["layer"], moved(w["rect"]),
                         net_of(w["shield_net"]), w["via_def"], w["status"]))
                     counts[2] += 1
+            for g in rows.get("global_route", []):      # route_global's, with its net
+                if g["net"] in net_map:
+                    ex("INSERT INTO global_route (net, seq, kind, layer, x1, y1, x2, y2, width) "
+                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (net_map[g["net"]], g["seq"],
+                                                             g["kind"], g["layer"],
+                                                 round(g["x1"] + dx, 6), round(g["y1"] + dy, 6),
+                                                 round(g["x2"] + dx, 6), round(g["y2"] + dy, 6),
+                                                 g.get("width")))
+            for g in rows.get("global_route_net", []):
+                if g["net"] in net_map:
+                    ex("INSERT OR REPLACE INTO global_route_net (net, rule) VALUES (?, ?)",
+                       (net_map[g["net"]], g["rule"]))
+            for p in rows.get("pin_spec", []):          # route_pin's spec, kept per instance
+                if p["inst"] in inst_map:
+                    ex("INSERT OR REPLACE INTO meta VALUES (?, ?)",
+                       (PIN_SPEC + inst_map[p["inst"]],
+                        json.dumps({"spec": p["spec"], "file": p["file"]})))
         return tuple(counts)
 
     def rename_net(self, old: str, new: str, roots=()):
@@ -1483,8 +1842,12 @@ class Database:
                    (f"auto_via:net_wire:{now}/", len(prefix) + 1, len(prefix), prefix))
             ex("UPDATE net_wire SET shield_net = ? WHERE shield_net = ?", (new, old))
             ex("UPDATE strap_stretch SET owner = ? WHERE owner = ?", (new, old))
-            for table in ("net_route_rule", "net_route_status", "via_assignment"):
+            for table in ("net_route_rule", "net_route_status", "via_assignment",
+                          "global_route", "global_route_net"):
                 ex(f"UPDATE {table} SET net = ? WHERE net = ?", (new, old))
+            for key in (ROUTE_SHIELD, ROUTE_GUIDE):
+                ex("DELETE FROM meta WHERE key = ?", (key + new,))
+                ex("UPDATE meta SET key = ? WHERE key = ?", (key + new, key + old))
             ex("DELETE FROM via")
         self.via_stamp = None                 # derived again from the wires
         self.netlist = None
@@ -1493,7 +1856,7 @@ class Database:
     def rename_inst(self, old: str, new: str):
         """rename_obj: instance old is instance new everywhere it is named:
         its spine membership (as a member and a driver), the stub and spine
-        nets it drives or loads, its route_pin straps and pin wires,
+        nets it drives or loads, its route_pin straps, pin wires and spec,
         connect_pin's connections (as load and driver), its
         optimize_pg_connection wires (pg:<inst>) and the auto vias on its
         straps and pin wires. The nets keep their names. The vias are derived
@@ -1514,6 +1877,8 @@ class Database:
             ex("UPDATE strap_stretch SET inst = ? WHERE inst = ?", (new, old))
             ex("UPDATE strap_stretch SET owner = ? WHERE owner = ?", (f"pg:{new}", f"pg:{old}"))
             ex("UPDATE pin_wire SET inst = ? WHERE inst = ?", (new, old))
+            ex("DELETE FROM meta WHERE key = ?", (PIN_SPEC + new,))
+            ex("UPDATE meta SET key = ? WHERE key = ?", (PIN_SPEC + new, PIN_SPEC + old))
             ex("UPDATE connection SET inst = ? WHERE inst = ?", (new, old))
             prefix = f"{old}/"
             ex("UPDATE connection SET driver = ? || substr(driver, ?) "
@@ -1678,6 +2043,112 @@ class Database:
                                   "shield_net, via_def) VALUES (?, ?, ?, ?, ?, ?, ?)",
                                   [(net, k) + tuple(w) + (None,) * (5 - len(w))
                                    for k, w in enumerate(wires, start=first + 1)])
+        return old
+
+    # -- route_global: global routes (GLOBAL_SCHEMA) ---------------------------
+    def global_route_rows(self, net=None, kind="seg"):
+        """The global route segments (kind seg; ends: the terminal points, kinds
+        driver and end) of net (of every net), by net and seq; kind None: all."""
+        where, args = ["1"], []
+        if net is not None:
+            where.append("net = ?")
+            args.append(net)
+        if kind == "ends":
+            where.append("kind IN ('driver', 'end')")
+        elif kind == "shapes":               # what is drawn: segments and pin pieces
+            where.append("kind IN ('seg', 'pin')")
+        elif kind is not None:
+            where.append("kind = ?")
+            args.append(kind)
+        return self.conn.execute(f"SELECT * FROM global_route WHERE {' AND '.join(where)} "
+                                 f"ORDER BY net, seq", args).fetchall()
+
+    def global_route_row(self, net: str, seq: int):
+        """A segment or pin piece of net's global route (not a terminal point),
+        or None."""
+        return self.conn.execute("SELECT * FROM global_route WHERE net = ? AND seq = ? AND "
+                                 "kind IN ('seg', 'pin')", (net, seq)).fetchone()
+
+    def global_route_rule(self, net: str):
+        row = self.conn.execute("SELECT rule FROM global_route_net WHERE net = ?",
+                                (net,)).fetchone()
+        return row[0] if row else None
+
+    def global_route_nets(self):
+        """The nets that have a global route."""
+        return [r[0] for r in self.conn.execute(
+            "SELECT DISTINCT net FROM global_route WHERE kind = 'seg' ORDER BY net")]
+
+    def set_global_route(self, net: str, rule: str, segs, ends=(), pins=()):
+        """Replace net's global route with segs [(layer, x1, y1, x2, y2)] and its
+        terminal points ends [(layer, x, y[, kind[, pin x, pin y]])] (kind
+        driver: the driver's, else end: a load's; x1 y1 the track crossing the
+        route reaches, x2 y2 the pin it stands for) and the pieces from the
+        pins to the route pins [(layer, x1, y1, x2, y2, width)], made with
+        route rule rule.
+        Returns how many segments it replaced."""
+        with self.conn:
+            old = self.conn.execute("SELECT COUNT(*) FROM global_route WHERE net = ? AND "
+                                    "kind = 'seg'", (net,)).fetchone()[0]
+            self.conn.execute("DELETE FROM global_route WHERE net = ?", (net,))
+            rows = [(net, k, "seg", layer) + tuple(round(c, 6) for c in box) + (None,)
+                    for k, (layer, *box) in enumerate(segs, start=1)]
+            rows += [(net, k, "pin", p[0]) + tuple(round(c, 6) for c in p[1:5])
+                     + (round(p[5], 6),) for k, p in enumerate(pins, start=len(rows) + 1)]
+            rows += [(net, k, (e[3] if len(e) > 3 else "end"), e[0], round(e[1], 6),
+                      round(e[2], 6), round(e[4] if len(e) > 5 else e[1], 6),
+                      round(e[5] if len(e) > 5 else e[2], 6), None)
+                     for k, e in enumerate(ends, start=len(rows) + 1)]
+            self._insert_global(rows)
+            self.conn.execute("INSERT OR REPLACE INTO global_route_net (net, rule) "
+                              "VALUES (?, ?)", (net, rule))
+        return old
+
+    def _insert_global(self, rows):
+        self.conn.executemany("INSERT INTO global_route (net, seq, kind, layer, x1, y1, x2, y2, "
+                              "width) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+
+    def update_global_segments(self, net: str, changed, added, removed):
+        """move_wire: segments of net changed {seq: (x1, y1, x2, y2)}, added
+        [(layer, x1, y1, x2, y2)] (new seqs) and removed [seq]. Returns the
+        seqs added."""
+        with self.conn:
+            for seq, box in changed.items():
+                self.conn.execute("UPDATE global_route SET x1 = ?, y1 = ?, x2 = ?, y2 = ? "
+                                  "WHERE net = ? AND seq = ?",
+                                  tuple(round(c, 6) for c in box) + (net, seq))
+            for seq in removed:
+                self.conn.execute("DELETE FROM global_route WHERE net = ? AND seq = ?",
+                                  (net, seq))
+            first = self.conn.execute("SELECT COALESCE(MAX(seq), 0) FROM global_route "
+                                      "WHERE net = ?", (net,)).fetchone()[0]
+            seqs = list(range(first + 1, first + 1 + len(added)))
+            self._insert_global([(net, k, "seg", layer) + tuple(round(c, 6) for c in box)
+                                 + (None,) for k, (layer, *box) in zip(seqs, added)])
+        return seqs
+
+    def add_global_segments(self, rows):
+        """Put back segment rows (dicts: net, seq, layer, x1, y1, x2, y2) as
+        they were (delete_wire -undo)."""
+        with self.conn:
+            self._insert_global([(r["net"], r["seq"], r.get("kind", "seg"), r["layer"], r["x1"],
+                                  r["y1"], r["x2"], r["y2"], r.get("width"))
+                                 for r in rows])
+
+    def delete_global_segments(self, keys):
+        """Remove the segments [(net, seq)]. Returns how many went."""
+        with self.conn:
+            return sum(self.conn.execute("DELETE FROM global_route WHERE net = ? AND seq = ? "
+                                         "AND kind IN ('seg', 'pin')", key).rowcount
+                       for key in keys)
+
+    def delete_global_route(self, net: str):
+        """Remove net's global route and its rule. Returns the segments removed."""
+        with self.conn:
+            old = self.conn.execute("DELETE FROM global_route WHERE net = ? AND kind IN "
+                                    "('seg', 'pin')", (net,)).rowcount
+            self.conn.execute("DELETE FROM global_route WHERE net = ?", (net,))
+            self.conn.execute("DELETE FROM global_route_net WHERE net = ?", (net,))
         return old
 
     def stub_wire_rows(self, net: str):
@@ -1935,7 +2406,8 @@ class Database:
             except sqlite3.DatabaseError as exc:
                 raise SchemaMismatch(f"not an htree database ({exc})")
             found = row[0] if row else "none"
-            if found not in (str(SCHEMA_VERSION), "26", "25", "24", "23", "22", "21", "20"):
+            if found not in (str(SCHEMA_VERSION), "27", "26", "25", "24", "23", "22", "21",
+                             "20"):
                 raise SchemaMismatch(f"schema version {found}, expected {SCHEMA_VERSION}")
             conn = self._new_memory()
             src.backup(conn)
@@ -1965,6 +2437,11 @@ class Database:
             if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'strap_stretch'"
                             ).fetchone() is None:
                 conn.executescript(STRETCH_SCHEMA)
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'global_route'"
+                            ).fetchone() is None:
+                conn.executescript(GLOBAL_SCHEMA)
+            if "width" not in [r[1] for r in conn.execute("PRAGMA table_info(global_route)")]:
+                conn.execute("ALTER TABLE global_route ADD COLUMN width REAL")
             if "base_rect" not in [r[1] for r in conn.execute("PRAGMA table_info(strap)")]:
                 conn.execute("ALTER TABLE strap ADD COLUMN base_rect TEXT")
             if "root_net" not in [r[1] for r in conn.execute("PRAGMA table_info(spine)")]:

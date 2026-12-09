@@ -1,39 +1,35 @@
 # htree_builder 
-# started 2026-11-23 23:33:48 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
-#read_tech -file ../tech.new.lef
-read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
-read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
-read_spine_spec -file ./custom_spine.yaml
-read_def -file cf999.def
-# Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
-# power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
-assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
-assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
-create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
-read_pin_spec -file pin_routing_spec.yaml 
-# route_pin needs instances: it runs after create_spine below
-#route_pin -spec pin_routing_spec.yaml
-#create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
-#create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
-create_spine -name mgt_clk_hor1 -spec_name custom_spine_h5p2 -location {3050 10079}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {+y} -mirror
-create_spine -name soc_clk_hor1 -spec_name custom_spine_h5p2 -location {3050 10057}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {-y} -mirror
-copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor2 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor2 ] -direction -y -distance 1319 -legal
-gui_show 
-copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor2 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor2 ] -direction -y -distance 1307 -legal
-copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor3 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor3 ] -direction -y -distance 3863 -legal
-copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor3 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor3 ] -direction -y -distance 3851 -legal
-copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor4 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor4 ] -direction -y -distance 6640 -legal
-copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor4 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor4 ] -direction -y -distance 6628 -legal
-### spine 5 horizontal (y = 916)
-copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor5 -x_shift 0 -y_shift 0
-move_obj [get_db spine mgt_clk_hor5 ] -direction -y -distance 9185 -legal
-copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor5 -x_shift 0 -y_shift 0
-move_obj [get_db spine soc_clk_hor5 ] -direction -y -distance 9173 -legal
+# started 2026-12-08 11:59:32 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_12.db 
+source completed_spines/soc_hor1.dump
+set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor1_fwd_clk_soc_clk_hor1/A]
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+load_full_dump -name soc_clk_hor2 -dump_file completed_spines/soc_hor1.dump -y_shift -1313
+set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor2_fwd_clk_soc_clk_hor2/A]
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+load_full_dump -name soc_clk_hor3 -dump_file completed_spines/soc_hor1.dump -y_shift -3857
+set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor3_fwd_clk_soc_clk_hor3/A]
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+source completed_spines/soc_hor4.dump
+set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor4_fwd_clk_soc_clk_hor4/A] 
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+source completed_spines/soc_hor5.dump
+#load_full_dump -name soc_clk_hor5 -dump_file completed_spines/soc_hor1.dump -y_shift -9179
+set full_route_net  [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor5_fwd_clk_soc_clk_hor5/A]
+move_obj -direction down -distance 16 -legal -pin_routes spine_connect_bot_soc_clk_bot
+move_obj -direction left -distance 1.2 -legal -pin_routes soc_clk_hor5_fwd_clk_soc_clk_hor5
+delete_route -nets soc_clk_hor5_fwd_clk_soc_clk_hor5_Y 
+route_net -net soc_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -force -shield -shield_nets {VDD_SOC VSS}
+route_net -net spine_connect_bot_soc_clk_bot_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+route_net -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS} -min_routing_distance 2973 -max_routing_distance 2980
+write_db dbs/spine_connection_to_port.enc -overwrite
+get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock
+all_fanout -from [get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock]
+#all_fanout -from [get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock]
+write_db -overwrite remove/incorrect_route_pin.db 
 exit
-# ended 2026-11-24 00:18:20
+# ended 2026-12-08 12:26:01

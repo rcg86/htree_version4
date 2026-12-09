@@ -47,6 +47,7 @@ class Session:
         self.after_command = []        # callables run after every command (GUI refresh)
         self._at_prompt = False        # True while the REPL waits for a line
         self.log = None                # core/session_log.Log of this run, if any
+        self.history = []              # every command run at the top level (history)
         self.tcl = tkinter.Tcl()
         # Tcl's puts writes to the terminal itself; to stdout and stderr it goes
         # through Python here, so the log file gets it (and the GUI's terminal).
@@ -76,7 +77,10 @@ class Session:
 
     def log_command(self, text: str):
         """Keep a command run (typed, given with -init, run by the GUI) in the
-        cmd file of the run."""
+        history of the session (the history command) and the cmd file of the
+        run."""
+        if text.strip():
+            self.history.append(text.strip("\n"))
         if self.log is not None:
             self.log.command(text)
 

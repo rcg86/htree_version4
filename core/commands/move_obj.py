@@ -1,5 +1,6 @@
-"""move_obj -direction <up|down|left|right> -distance <um> [-legal] <objects>:
-move spines (with everything they own) or instances (alone).
+"""move_obj -direction <up|down|left|right> -distance <um> [-legal] [-pin_routes]
+<objects>: move spines (with everything they own) or instances (alone, or
+with their pin routes).
 
     move_obj -direction up -distance 14.4 -legal [get_db spines .name]
     move_obj -direction left -distance 2 [get_db insts *L7*]
@@ -7,7 +8,10 @@ move spines (with everything they own) or instances (alone).
 A spine moves whole: its location, instances, their route_pin straps and pin
 wires, stubs, net centre lines and all the routed wires of its nets and stubs
 (extensions, crossing boxes, shields). An instance moves alone: its pin routes
-and the routes to it stay, so a warning says to route them again.
+and the routes to it stay, so a warning says to route them again. With
+-pin_routes an instance takes its route_pin straps and pin wires, its
+pin-layer pieces and the vias on them along (the GUI's Move tool drags an
+instance so); the routes of its nets stay.
 
 -legal: nets snap to tracks, instances to sites. A spine moves by the
 distance rounded to a whole number of track-pattern periods of the layers its
@@ -29,7 +33,8 @@ from core.placement import rect_in_polygon, rects_overlap
 NAME = "move_obj"
 SUMMARY = "Move spines (with their routing) or instances by a distance"
 # Options and their kind (value | flag), also used by <tab> completion.
-OPTIONS = {"-direction": "value", "-distance": "value", "-legal": "flag"}
+OPTIONS = {"-direction": "value", "-distance": "value", "-legal": "flag",
+           "-pin_routes": "flag"}
 
 USAGE = 1
 NO_OBJ = 200
@@ -47,7 +52,7 @@ TOL = 1e-6
 def run(session, argv):
     opts, pos = parse_options(NAME, argv, OPTIONS, max_positionals=100000)
     usage = ("Usage: move_obj -direction <up|down|left|right> -distance <um> [-legal] "
-             "<spines or insts>")
+             "[-pin_routes] <spines or insts>")
     if "-direction" not in opts or "-distance" not in opts or not pos:
         raise HtreeError(USAGE, f"move_obj: -direction, -distance and the objects are "
                          f"required. {usage}")
@@ -91,18 +96,30 @@ def run(session, argv):
             _check_place(db, spine_insts, set(spine_insts), out)
     if insts:
         dx, dy = direction[0] * distance, direction[1] * distance
-        db.move_insts(insts, dx, dy)
-        info(f"Moved {len(insts)} instance(s) {_num(distance)} {opts['-direction']}: "
-             f"{' '.join(insts)}", out)
+        carry = opts["-pin_routes"]
+        db.move_insts(insts, dx, dy, pin_routes=carry)
+        info(f"Moved {len(insts)} instance(s) {_num(distance)} {opts['-direction']}"
+             + (" with their pin routes" if carry else "") + f": {' '.join(insts)}", out)
         if opts["-legal"]:
-            _snap_to_sites(db, insts, out)
+            _snap_to_sites(db, insts, out, pin_routes=carry)
         moved += [f"inst:{n}" for n in insts]
-        behind = [n for n in insts if db.strap_rows(n) or _in_spine(db, n)]
-        if behind:
-            warn(LEFT_BEHIND, f"only the instances moved; the pin routes, spine geometry and "
-                 f"routes of {' '.join(behind)} stay where they were (route_pin and route_net "
-                 f"them again, or move the whole spine)", out)
+        if carry:
+            behind = [n for n in insts if _routed_nets(db, n)]
+            if behind:
+                warn(LEFT_BEHIND, f"the instances moved with their pin routes; the routes of "
+                     f"their nets stay where they were: "
+                     f"{' '.join(sorted({x for n in behind for x in _routed_nets(db, n)}))} "
+                     f"(route_net -eco, or route_net them again)", out)
+        else:
+            behind = [n for n in insts if db.strap_rows(n) or db.pin_wire_rows(n)
+                      or _in_spine(db, n)]
+            if behind:
+                warn(LEFT_BEHIND, f"only the instances moved; the pin routes, spine geometry "
+                     f"and routes of {' '.join(behind)} stay where they were (route_pin and "
+                     f"route_net them again, -pin_routes, or move the whole spine)", out)
         _check_place(db, insts, set(insts), out)
+        from core.commands.route_global import reroute  # their global routes follow
+        reroute(session, insts, out)
     return tuple(moved)
 
 
@@ -127,6 +144,13 @@ def _objects(session, words):
         insts += [n for n in hits_i if n not in insts]
     in_spines = {m["inst"] for s in spines for m in db.spine_members(db.spine_row(s)["id"])}
     return spines, [n for n in insts if n not in in_spines]   # those move with their spine
+
+
+def _routed_nets(db, inst):
+    """The signal nets on the instance's pins that have routed wires."""
+    from core import netlist
+    nets = set(netlist.pins(db).get(inst, {}).values())
+    return sorted(n for n in nets if db.net_wire_rows(n))
 
 
 def _in_spine(db, inst):

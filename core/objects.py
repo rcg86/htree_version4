@@ -24,6 +24,8 @@
                                       is built in (tech minimum width on every routing layer)
     route_rule_layer:<rule>/<layer>   its wire width and spacing on one layer
     pin_route_spec:<name>             a named pin routing spec (read_pin_spec)
+    route_guide:<name>                a route guide (create_route_guide): areas the routes of
+                                      the nets assigned to it stay inside (or out of)
     spine:<name>                      a spine built by create_spine -build
     stub:<spine>/<stub>               one of its final stubs (also a net: get_db nets)
     spine_net:<spine>/<net>           one of its nets
@@ -81,7 +83,7 @@ PORT_SHAPE_ATTRS = ["obj_type", "name", "layer", "type", "rect", "points", "mask
 TRACK_ASSIGNMENT_ATTRS = ["obj_type", "name", "layer", "direction", "pattern", "period",
                           "num_tracks", "counts", "tracks"]
 INST_ATTRS = ["obj_type", "name", "ref_name", "lib_cell", "location", "orient", "bbox",
-              "status", "place_status", "pins", "straps", "pin_wires", "pin_spec"]
+              "status", "place_status", "pins", "straps", "pin_wires", "pin_spec", "pg_keepout"]
 STRAP_ATTRS = ["obj_type", "name", "net", "layer", "rect", "width", "length", "max_extension",
                "inst"]
 PIN_WIRE_ATTRS = ["obj_type", "name", "net", "layer", "rect", "width", "length", "strap",
@@ -97,10 +99,14 @@ SPINE_ATTRS = ["obj_type", "name", "spine_spec", "orientation", "build_direction
 STUB_ATTRS = ["obj_type", "name", "driver", "points", "length", "tap", "orientation", "net",
               "route_rule", "route_status", "net_wires", "vias", "spine"]
 SPINE_NET_ATTRS = ["obj_type", "name", "driver", "loads", "pins", "group", "length", "detour",
-                   "route", "route_length", "route_rule", "route_status", "net_wires", "vias",
-                   "spine"]
+                   "route", "route_length", "route_rule", "route_status", "net_wires",
+                   "pin_wires", "straps", "vias", "spine", "global_routes", "route_guide"]
 NET_ATTRS = ["obj_type", "name", "driver", "pins", "ports", "length", "route_length",
-             "route_rule", "route_status", "net_wires", "vias"]
+             "route_rule", "route_status", "net_wires", "pin_wires", "straps", "vias",
+             "global_routes", "route_guide"]
+ROUTE_GUIDE_ATTRS = ["obj_type", "name", "area", "exclude", "all_nets", "nets"]
+GLOBAL_ROUTE_ATTRS = ["obj_type", "name", "kind", "net", "layer", "rect", "width", "length",
+                      "route_rule"]
 VIA_DEF_ATTRS = ["obj_type", "name", "source", "default", "via_rule", "bottom_layer",
                  "cut_layer", "top_layer", "layers", "cuts", "rect", "shapes", "extra", "text"]
 VIA_ATTRS = ["obj_type", "name", "net", "kind", "via_def", "bottom_layer", "cut_layer",
@@ -120,10 +126,11 @@ ATTRS = {"tech": TECH_ATTRS, "layer": LAYER_ATTRS,
          "track_pattern": TRACK_PATTERN_ATTRS, "track_assignment": TRACK_ASSIGNMENT_ATTRS,
          "inst": INST_ATTRS, "pin": PIN_ATTRS, "route_rule": ROUTE_RULE_ATTRS,
          "route_rule_layer": ROUTE_RULE_LAYER_ATTRS, "pin_route_spec": PIN_ROUTE_SPEC_ATTRS,
+         "route_guide": ROUTE_GUIDE_ATTRS,
          "spine": SPINE_ATTRS, "stub": STUB_ATTRS, "spine_net": SPINE_NET_ATTRS,
          "net": NET_ATTRS,
          "strap": STRAP_ATTRS, "pin_wire": PIN_WIRE_ATTRS, "net_wire": NET_WIRE_ATTRS,
-         "via_def": VIA_DEF_ATTRS, "via": VIA_ATTRS}
+         "via_def": VIA_DEF_ATTRS, "via": VIA_ATTRS, "global_route": GLOBAL_ROUTE_ATTRS}
 # (object type, attr) -> object type of the handles the attr returns.
 RELATIONS = {("tech", "layer"): "layer", ("tech", "layers"): "layer",
              ("layer", "tech"): "tech",
@@ -151,6 +158,8 @@ RELATIONS = {("tech", "layer"): "layer", ("tech", "layers"): "layer",
              ("pin", "net"): "spine_net", ("spine_net", "pins"): "pin",
              ("net", "pins"): "pin", ("net", "ports"): "port",
              ("net", "net_wires"): "net_wire", ("net", "vias"): "via",
+             ("net", "pin_wires"): "pin_wire", ("net", "straps"): "strap",
+             ("spine_net", "pin_wires"): "pin_wire", ("spine_net", "straps"): "strap",
              ("net", "route_rule"): "route_rule",
              ("spine", "spine_spec"): "spine_spec", ("spine", "insts"): "inst",
              ("spine", "spine_input"): "pin", ("spine", "spine_output"): "pin",
@@ -164,10 +173,15 @@ RELATIONS = {("tech", "layer"): "layer", ("tech", "layers"): "layer",
              ("spine_net", "route_rule"): "route_rule",
              ("spine_net", "vias"): "via", ("stub", "vias"): "via",
              ("via", "via_def"): "via_def",
+             ("spine_net", "global_routes"): "global_route",
+             ("net", "global_routes"): "global_route",
+             ("global_route", "net"): "spine_net", ("global_route", "route_rule"): "route_rule",
              ("route_rule", "layers"): "layer", ("pin_route_spec", "insts"): "inst",
              ("route_rule", "route_rule_layers"): "route_rule_layer",
              ("route_rule_layer", "layer"): "layer",
-             ("route_rule_layer", "route_rule"): "route_rule"}
+             ("route_rule_layer", "route_rule"): "route_rule",
+             ("net", "route_guide"): "route_guide", ("spine_net", "route_guide"): "route_guide",
+             ("route_guide", "nets"): "spine_net"}
 # Objects with exactly one instance; the handle is the type name.
 SINGLETONS = ("tech", "library_physical")
 # Number of '/'-separated parts in the name of each library object.
@@ -195,7 +209,7 @@ def name_of(handle: str) -> str:
     kind = obj_type(handle)
     nested = (kind in _PARTS or kind in _SPINE_PARTS or kind in _DESIGN_PARTS
               or kind in ("stub", "spine_net", "route_rule_layer", "strap",
-                                  "pin_wire", "net_wire", "via"))
+                                  "pin_wire", "net_wire", "via", "global_route"))
     return name.rsplit("/", 1)[-1] if nested else name
 
 
@@ -276,6 +290,8 @@ def check_exists(db, handle: str):
         return
     if kind == "pin_route_spec" and db.pin_spec_def(handle.partition(":")[2]) is not None:
         return
+    if kind == "route_guide" and db.route_guide_def(handle.partition(":")[2]) is not None:
+        return
     if kind in ("spine", "stub", "spine_net") and _built_spine_row(db, handle) is not None:
         return
     if kind == "pin" and _pin_rows(db, handle) is not None:
@@ -291,6 +307,8 @@ def check_exists(db, handle: str):
     if kind == "via_def" and db.via_def_row(handle.partition(":")[2]) is not None:
         return
     if kind == "via" and _via_row(db, handle) is not None:
+        return
+    if kind == "global_route" and _global_route_row(db, handle) is not None:
         return
     if kind == "layer" and db.layer_row(handle.partition(":")[2]) is not None:
         return
@@ -362,6 +380,8 @@ def get_attr(db, handle: str, attr: str):
         return _route_rule_attr(db, handle, kind, attr)
     if kind == "pin_route_spec":
         return _pin_route_spec_attr(db, handle, attr)
+    if kind == "route_guide":
+        return _route_guide_attr(db, handle, attr)
     if kind in ("spine", "stub", "spine_net"):
         return _built_spine_attr(db, handle, kind, attr)
     if kind == "strap":
@@ -374,6 +394,8 @@ def get_attr(db, handle: str, attr: str):
         return _via_def_attr(db, handle, attr)
     if kind == "via":
         return _via_attr(db, handle, attr)
+    if kind == "global_route":
+        return _global_route_attr(db, handle, attr)
     row = db.layer_row(handle.partition(":")[2])
     if row is None:
         raise _missing(handle)
@@ -583,6 +605,22 @@ def inst_bbox(db, row):
     return placed_bbox(cell["size_x"], cell["size_y"], row["orient"], row["x"], row["y"])
 
 
+def _route_guide_attr(db, handle, attr):
+    from core import netlist
+    from core.db import _num
+    name = handle.partition(":")[2]
+    found = db.route_guide_def(name)
+    if found is None:
+        raise _missing(handle)
+    if attr == "name":
+        return name
+    if attr == "area":                    # its rects, each {x1 y1 x2 y2}
+        return [" ".join(_num(c) for c in r) for r in found["areas"]]
+    if attr in ("exclude", "all_nets"):
+        return "true" if found[attr] else "false"
+    return [netlist.net_handle(db, n) for n in db.route_guide_nets(name)]     # nets
+
+
 def _pin_route_spec_attr(db, handle, attr):
     name = handle.partition(":")[2]
     kept = db.pin_spec_def(name)
@@ -637,6 +675,9 @@ def _inst_attr(db, handle, attr):
     if attr == "pin_spec":                 # the spec route_pin routed it with (kept)
         kept = db.pin_spec(name)
         return None if kept is None else (kept[1] or "default")
+    if attr == "pg_keepout":               # pg_keepout_margin: left top right bottom
+        m = db.pg_keepouts().get(name)
+        return None if m is None else " ".join(_num(v) for v in m)
     return row[attr]                       # orient, status
 
 
@@ -727,6 +768,43 @@ def _net_wire_attr(db, handle, attr):
         held = route_status.fixed_shapes(db, [(handle, "net_wire", row)])
         return route_status.FIXED if held else "routed"
     return row[attr]                       # kind, layer, rect
+
+
+def _global_route_row(db, handle):
+    from core import global_route
+    key = global_route.parse(handle)
+    return db.global_route_row(*key) if key else None
+
+
+def _global_route_attr(db, handle, attr):
+    """A segment of a global route (route_global): its centre line."""
+    row = _global_route_row(db, handle)
+    if row is None:
+        raise _missing(handle)
+    from core import global_route
+    b = global_route.box(row)
+    if attr == "name":
+        return str(row["seq"])
+    if attr == "rect":
+        return " ".join(_num(round(c, 6)) for c in b)
+    if attr == "length":
+        return round(global_route.length(b), 6)
+    if attr == "net":
+        from core import netlist
+        net = netlist.net_handle(db, row["net"])
+        return net if net.startswith("spine_net:") or netlist.ends(db, row["net"]) else None
+    if attr == "route_rule":
+        rule = db.global_route_rule(row["net"])
+        return f"route_rule:{rule}" if rule else None
+    if attr == "kind":                    # seg: on a track; pin: from a pin to the route
+        return row["kind"]
+    if attr == "width":                   # a pin piece: its pin's; a segment: its rule's
+        if row["width"]:
+            return row["width"]
+        rule = db.global_route_rule(row["net"])
+        r = db.route_rule_layer_row(rule, row["layer"]) if rule else None
+        return r["width"] if r is not None else None
+    return row[attr]                       # layer
 
 
 def _shape_texts(shapes):
@@ -871,6 +949,16 @@ def _net_ends(db, handle):
     return netlist.ends(db, name)
 
 
+def net_pin_routes(db, net, attr):
+    """The route_pin pin wires (attr pin_wires) or straps (straps) on a net,
+    of every instance: route_pin puts each on the net of its pin."""
+    if attr == "pin_wires":
+        return [f"pin_wire:{r['inst']}/{r['pin']}" for r in db.conn.execute(
+            "SELECT inst, pin FROM pin_wire WHERE net = ? ORDER BY id", (net,))]
+    return [f"strap:{r['inst']}/{r['seq']}" for r in db.conn.execute(
+        "SELECT inst, seq FROM strap WHERE net = ? ORDER BY id", (net,))]
+
+
 def _net_attr(db, handle, attr):
     ends = _net_ends(db, handle)
     if not ends:
@@ -882,11 +970,18 @@ def _net_attr(db, handle, attr):
     name = handle.partition(":")[2]
     if attr == "net_wires":               # what route_net made
         return [f"net_wire:{name}/{r['seq']}" for r in db.net_wire_rows(name)]
+    if attr in ("pin_wires", "straps"):   # route_pin's, on this net
+        return net_pin_routes(db, name, attr)
+    if attr == "global_routes":           # what route_global made
+        return [f"global_route:{name}/{r['seq']}"
+                for r in db.global_route_rows(name, kind="shapes")]
     if attr == "vias":
         from core import vias
         return [vias.handle(r) for r in vias.rows(db, name)]
     if attr == "route_rule":              # no rule set: the built-in default
         return f"route_rule:{db.net_route_rule(name) or 'default'}"
+    if attr == "route_guide":             # set_db .route_guide; none: empty
+        return [f"route_guide:{g}" for g in db.net_route_guide_names(name)]
     if attr == "route_status":            # fixed | routed | unrouted
         return _route_status(db, name, name, stub=False)
     if attr == "length":                  # driver to loads, a shared way counted once
@@ -1117,6 +1212,11 @@ def _built_spine_attr(db, handle, kind, attr):
     if kind == "spine_net" and attr == "pins":    # the instance pins on it (not a stub)
         from core import netlist
         return [f"pin:{inst}/{pin}" for inst, pin in netlist.by_net(db).get(row["name"], [])]
+    if kind == "spine_net" and attr == "global_routes":
+        return [f"global_route:{row['name']}/{r['seq']}"
+                for r in db.global_route_rows(row["name"], kind="shapes")]
+    if kind == "spine_net" and attr in ("pin_wires", "straps"):    # route_pin's, on it
+        return net_pin_routes(db, row["name"], attr)
     if attr == "net_wires":
         return [f"net_wire:{r['net']}/{r['seq']}"          # its stub's wires too
                 for r in db.net_wire_rows(row["name"]) + db.stub_wire_rows(row["name"])]
@@ -1125,6 +1225,8 @@ def _built_spine_attr(db, handle, kind, attr):
         return [vias.handle(r) for r in vias.rows(db, row["name"])]
     if attr == "route_rule":              # no rule set: the built-in default
         return f"route_rule:{db.net_route_rule(row['name']) or 'default'}"
+    if attr == "route_guide":             # set_db .route_guide; none: empty
+        return [f"route_guide:{g}" for g in db.net_route_guide_names(row["name"])]
     if kind == "stub":
         from core.spine_snake import stub_middle, stub_points
         pts = stub_points(row["points"])  # two; more on a bent spine

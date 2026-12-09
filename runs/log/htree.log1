@@ -1,265 +1,441 @@
 # htree_builder 
-# started 2026-11-23 23:33:48 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+# started 2026-12-08 11:59:32 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
 Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log1
 Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd1
-htree> #read_tech -file ../tech.new.lef
-htree> read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
-**WARN: (HT4-013): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 23)
-**WARN: (HT4-013): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 24)
-**WARN: (HT4-013): 1 CLEARANCEMEASURE statement(s) not modeled, kept verbatim (first at line 25)
-**WARN: (HT4-013): 1 USEMINSPACING statement(s) not modeled, kept verbatim (first at line 26)
-**WARN: (HT4-013): 1 FIXEDMASK statement(s) not modeled, kept verbatim (first at line 34)
-**WARN: (HT4-013): 4 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 36)
-**WARN: (HT4-013): 40 VIARULE statement(s) not modeled, kept verbatim (first at line 4553)
-Reading tech LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef'
-  LEF version : 5.8
-  DB units    : 4000
-  Layer range : D12 .. IB (-min_layer D12, -max_layer IB); 54 of the 75 layers of the file left out
-  Layers      : 21 (D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
-  Vias        : 190 (190 DEFAULT); 216 left out, a layer of theirs is not in the range
-htree> read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
-**WARN: (HT4-063): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 2)
-**WARN: (HT4-063): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 3)
-**WARN: (HT4-063): 1 SITE statement(s) not modeled, kept verbatim (first at line 5)
-**WARN: (HT4-063): 1 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 11)
-Reading cell LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef'
-  LEF version : 5.8
-  Cells       : 6 added
-  Pins        : 36, ports 294, shapes 294
-  Pin layers  : S11(192) D12(42) M1(12) NW(24) PSUB(24)
-  In tech     : D12
-**WARN: (HT4-064): 252 pin shape(s) on layers not in tech: S11 M1 NW PSUB. They are kept but ignored in calculations
-htree> read_spine_spec -file ./custom_spine.yaml
-Reading spine spec '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/custom_spine.yaml'
-  custom_spine_4000       : line 3, levels L1(3) L2(1) L3(2) L4(4), 10 cells
-  custom_spine_h5p2       : line 51, levels L1(1) L2(1) L3(2), 4 cells
-  custom_spine_v5p2       : line 91, levels L1(1) L2(1) L3(2), 4 cells
-htree> read_def -file cf999.def
-Reading DEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/cf999.def'
-  Design      : cf999 (DEF 5.8, 4000 units/micron)
-  Boundary    : polygon, 26 points, bbox 0 0 5704.56 14144.08
-  Pins        : 110728, shapes 110725
-  Rows        : 167043 (ln04lpp_sc_s7p94t_c60 ln04lpp_sc_s7p94t_c60_2x ln04lpp_sc_s7p94t_c60_pg)
-  Tracks      : 56 patterns on 19 layers (IB IA G2 G1 H2 H1 D12 D11 D10 D9 D8 D7 D6 LB F5 F4 M3 M2 M1)
-  Tracks tech : IB IA G2 G1 H2 H1 D12, tech layers without tracks: DH N1 HG T1 GI II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM
-  Vias        : 2 (DH_POWER_VIA_0 N1_POWER_VIA_0)
-  Skipped     : PROPERTYDEFINITIONS GCELLGRID(6) PINPROPERTIES BLOCKAGES
-  Pin layers  : D6(2084) D8(16404) D12(17251) D9(8404) D11(11762) G1(2880) H1(2712) D7(2284) G2(8108) D10(21584) H2(17252)
-  In tech     : D12 G1 H1 G2 H2
-**WARN: (HT4-093): 62522 pin shape(s) on layers not in tech: D6 D8 D9 D11 D7 D10. They are kept but ignored in calculations
-htree> # Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
-htree> # power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
-htree> assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
-Track assignment for IA (horizontal, DEF TRACKS Y): 19645 tracks, y 0.36 .. 14144.04
-  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
-  VDD_SOC     : 2456 tracks, first at y 0.36
-  VSS         : 2456 tracks, first at y 3.24
-  signal      : 4911 tracks, first at y 1.8
-  blank (NA)  : 9822 tracks, first at y 1.08
-htree> assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
-Track assignment for IB (vertical, DEF TRACKS X): 7923 tracks, x 0.36 .. 5704.2
-  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
-  VDD_SOC     : 991 tracks, first at x 0.36
-  VSS         : 990 tracks, first at x 3.24
-  signal      : 1981 tracks, first at x 1.8
-  blank (NA)  : 3961 tracks, first at x 1.08
-htree> create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
-Route rule rule1, IA: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
-Route rule rule1, IB: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
-  route rule rule1 layers: IA IB
-route_rule:rule1
-htree> read_pin_spec -file pin_routing_spec.yaml 
-read_pin_spec: 2 pin routing spec(s) from 'pin_routing_spec.yaml':
-  vertical_routing: cells *, 6 straps (VSS VDD_SOC SIGNAL VSS SIGNAL VDD_SOC), width 0.36, spacing 0.36, on IA from H2
-  horizontal_routing: cells *, no straps: H2 pin wires only (pins.horizontal_layer none)
-  route_pin -inst <insts> -spec_name <name>
-vertical_routing horizontal_routing
-htree> # route_pin needs instances: it runs after create_spine below
-htree> #route_pin -spec pin_routing_spec.yaml
-htree> #create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
-htree> #create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
+
+dbs/completed_base.db              dbs/dec_12.db                      dbs/fix_completed.db               dbs/opens.db                       dbs/spine_completed.db             dbs/spine_completed_no_connect.db
+dbs/spine_connection_to_port.enc
+
+dbs/completed_base.db              dbs/dec_12.db                      dbs/fix_completed.db               dbs/opens.db                       dbs/spine_completed.db             dbs/spine_completed_no_connect.db
+dbs/spine_connection_to_port.enc
+htree> read_db dbs/dec_12.db 
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_12.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5
+  Via definitions   : 203
+  Instances         : 144
+  Connections       : 54 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
 htree> 
-htree> create_spine -name mgt_clk_hor1 -spec_name custom_spine_h5p2 -location {3050 10079}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {+y} -mirror
-Built spine:mgt_clk_hor1: 8 instances of INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, 4 stubs of 1290.000 um, 8 nets (with its mirror mgt_clk_hor1_mirror_*)
-Stub spacing (um, left to right; stubs.gap 10):
-  stub length                 : 1290 (645 on each side of its leaf) = 1300 between the closest leaves (stub2, stub1) - stubs.gap 10; 1295 by the span
-  stub1_mirror - stub2_mirror : 10  leaves 1300 apart
-  stub2_mirror - stub2        : 30  leaves 1320 apart
-  stub2 - stub1               : 10  leaves 1300 apart
-spine:mgt_clk_hor1
-htree> create_spine -name soc_clk_hor1 -spec_name custom_spine_h5p2 -location {3050 10057}  -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -build -build_direction {-y} -mirror
-Built spine:soc_clk_hor1: 8 instances of INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04, 4 stubs of 1290.000 um, 8 nets (with its mirror soc_clk_hor1_mirror_*)
-Stub spacing (um, left to right; stubs.gap 10):
-  stub length                 : 1290 (645 on each side of its leaf) = 1300 between the closest leaves (stub2, stub1) - stubs.gap 10; 1295 by the span
-  stub1_mirror - stub2_mirror : 10  leaves 1300 apart
-  stub2_mirror - stub2        : 30  leaves 1320 apart
-  stub2 - stub1               : 10  leaves 1300 apart
+htree> source completed_spines/soc_hor1.dump
+load_spine_info: spine soc_clk_hor1 loaded: 10 instance(s), 10 net(s), 6 strap(s), 40 pin wire(s), 170 routed shape(s) (wires, crossing boxes, shields, stubs), 2 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) mid_buffer_2 soc_clk_hor1_fwd_clk_soc_clk_hor1; 2 net(s) mid_buffer_2_Y soc_clk_hor1_fwd_clk_soc_clk_hor1_Y; open, to connect: soc_clk_hor1_fwd_clk_soc_clk_hor1/A
 spine:soc_clk_hor1
+htree> set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor1_fwd_clk_soc_clk_hor1/A]
+connect_spine: spine soc_clk_spine_ver_main (8 stub(s)) -> 1 of -to, 1 pin(s) connected
+  To                                       Stub   Net                               Distance  Pins
+  pin soc_clk_hor1_fwd_clk_soc_clk_hor1/A  stub1  soc_clk_spine_ver_main_L4_inv1_Y     5.012  soc_clk_hor1_fwd_clk_soc_clk_hor1/A
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept)
+pin:soc_clk_hor1_fwd_clk_soc_clk_hor1/A
+htree> route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+Straps over inst:soc_clk_hor1_fwd_clk_soc_clk_hor1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5643.18 .. 5646.3); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 10056.142 .. 10057.92)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by -0.071 puts every strap on a track
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/1  VSS        y 10058.651 .. 10059.011  centre 10058.831 off track 10058.76 by 0.071
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/2  VDD_SOC    y 10057.931 .. 10058.291  centre 10058.111 off track 10058.04 by 0.071
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/3  SIGNAL     y 10057.211 .. 10057.571  centre 10057.391 off track 10057.32 by 0.071
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/4  VSS        y 10056.491 .. 10056.851  centre 10056.671 off track 10056.6 by 0.071
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/5  SIGNAL     y 10055.771 .. 10056.131  centre 10055.951 off track 10055.88 by 0.071
+  strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/6  VDD_SOC    y 10055.051 .. 10055.411  centre 10055.231 off track 10055.16 by 0.071
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/VDD  VDD_SOC  -> strap 2: x 5643.367 .. 5643.777 (width 0.41), y 10055.051 .. 10059.011 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/VSS  VSS      -> strap 4: x 5644.983 .. 5645.393 (width 0.41), y 10055.051 .. 10059.011 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/A    SIGNAL   -> strap 5: x 5645.703 .. 5646.113 (width 0.41), y 10055.051 .. 10059.011 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/Y    SIGNAL   -> strap 3: x 5644.157 .. 5644.603 (width 0.446), y 10055.051 .. 10059.011 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A soc_clk_spine_ver_main_L4_inv1_Y, Y soc_clk_hor1_fwd_clk_soc_clk_hor1_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 10056.142 .. 10057.92): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_hor1_fwd_clk_soc_clk_hor1 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_hor1_fwd_clk_soc_clk_hor1 were lengthened by the routes of soc_clk_hor1_fwd_clk_soc_clk_hor1_Y: route them again (route_net -net {soc_clk_hor1_fwd_clk_soc_clk_hor1_Y})
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: 1 crossing box(es) made the full crossing of their two wires, 0 wire(s) lengthened to it: the vias in the middle
+strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/1 strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/2 strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/3 strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/4 strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/5 strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/6 pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/VDD pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/VSS pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/A pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/Y
+htree> route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  soc_clk_spine_ver_main_L4_inv1_Y: 9 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 7 open net(s) not routed, not in -net: mgt_clk_spine_ver_main_mirror_L4_inv1_Y soc_clk_spine_ver_main_mirror_L4_inv1_Y mgt_spine_connect_bot_mid_buffer_1_Y spine_connect_bot_soc_clk_bot_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_spine_ver_main_L4_inv1/Y strap 3: its spine spec track x 5646.6 is over the strap; spine_connect_top_soc_clk_top/A strap 5: 2.88 left to x 5643.72, 2.88 right to x 5655.24; soc_clk_hor1_fwd_clk_soc_clk_hor1/A strap 5: 2.7 left to x 5640.84, 0.66 right to x 5646.6
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3431.88 (1 stub(s)); IB x 5557.32 (3 stub(s)); IB x 5646.6 (6 stub(s))
+  soc_clk_spine_ver_main_L4_inv1_Y: 0 wires, track length 0 um + 2.419 um from the tracks to the strap centres, 0 layer change(s), 3 crossing box(es)
+    driver soc_clk_spine_ver_main_L4_inv1/Y (strap 3): connected across the strap at {5646.6 9877.32}
+    load stub stub1 (tap, on its wire): ends on the stub wire at {5646.6 9877.32}
+    load spine_connect_top_soc_clk_top/A (strap 5): connected across the strap (its pin route, extended 2.88 left and 2.88 right) at {5646.6 10473.48}
+    load soc_clk_hor1_fwd_clk_soc_clk_hor1/A (strap 5): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5646.6 10055.88}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv1_Y/1: kept; the route joins it at {5646.6 9877.32}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv1_Y/1: kept; the route joins it at {5646.6 10047.24}
+    -eco: 3 shape(s) added, its 2 wire(s) kept: to soc_clk_hor1_fwd_clk_soc_clk_hor1/A (strap 5)
+    now net soc_clk_spine_ver_main_L4_inv1_Y: strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/5 pin_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1/A
+  power pins connected to shields: 1 of 1
+route_net: -eco: the 1 net(s) are whole now, no short
+spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_L4_inv1_Y
 htree> 
-htree> copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor2 -x_shift 0 -y_shift 0
-Copied spine:mgt_clk_hor1 to spine:mgt_clk_hor2 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: mgt_clk_hor2_L1_inv1 mgt_clk_hor2_L2_inv1 mgt_clk_hor2_L3_inv1 mgt_clk_hor2_L3_inv2 mgt_clk_hor2_mirror_L1_inv1 mgt_clk_hor2_mirror_L2_inv1 mgt_clk_hor2_mirror_L3_inv1 mgt_clk_hor2_mirror_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor2_L1_inv1 overlaps instance mgt_clk_hor1_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor2_L2_inv1 overlaps instance mgt_clk_hor1_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor2_L3_inv1 overlaps instance mgt_clk_hor1_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor2_L3_inv2 overlaps instance mgt_clk_hor1_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor2_mirror_L1_inv1 overlaps instance mgt_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor2_mirror_L2_inv1 overlaps instance mgt_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor2_mirror_L3_inv1 overlaps instance mgt_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor2_mirror_L3_inv2 overlaps instance mgt_clk_hor1_mirror_L3_inv2
-spine:mgt_clk_hor2
-htree> move_obj [get_db spine mgt_clk_hor2 ] -direction -y -distance 1319 -legal
-Moved spine:mgt_clk_hor2 1319 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.209 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of mgt_clk_hor2_mirror_L1_inv1 mgt_clk_hor2_mirror_L2_inv1 mgt_clk_hor2_mirror_L3_inv1 mgt_clk_hor2_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine mgt_clk_hor2: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {mgt_clk_hor2_L1_inv1_Y mgt_clk_hor2_L2_inv1_Y mgt_clk_hor2_L3_inv1_Y mgt_clk_hor2_L3_inv2_Y} -rule <rule>
-spine:mgt_clk_hor2
 htree> 
-htree> 
-htree> gui_show 
-GUI opened. Commands typed here update the layout.
-[KSelection cleared
-htree> 
-htree> copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor2 -x_shift 0 -y_shift 0
-Copied spine:soc_clk_hor1 to spine:soc_clk_hor2 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: soc_clk_hor2_L1_inv1 soc_clk_hor2_L2_inv1 soc_clk_hor2_L3_inv1 soc_clk_hor2_L3_inv2 soc_clk_hor2_mirror_L1_inv1 soc_clk_hor2_mirror_L2_inv1 soc_clk_hor2_mirror_L3_inv1 soc_clk_hor2_mirror_L3_inv2
-**WARN: (HT4-204): soc_clk_hor2_L1_inv1 overlaps instance soc_clk_hor1_L1_inv1
-**WARN: (HT4-204): soc_clk_hor2_L2_inv1 overlaps instance soc_clk_hor1_L2_inv1
-**WARN: (HT4-204): soc_clk_hor2_L3_inv1 overlaps instance soc_clk_hor1_L3_inv1
-**WARN: (HT4-204): soc_clk_hor2_L3_inv2 overlaps instance soc_clk_hor1_L3_inv2
-**WARN: (HT4-204): soc_clk_hor2_mirror_L1_inv1 overlaps instance soc_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): soc_clk_hor2_mirror_L2_inv1 overlaps instance soc_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): soc_clk_hor2_mirror_L3_inv1 overlaps instance soc_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): soc_clk_hor2_mirror_L3_inv2 overlaps instance soc_clk_hor1_mirror_L3_inv2
+htree> load_full_dump -name soc_clk_hor2 -dump_file completed_spines/soc_hor1.dump -y_shift -1313
+**WARN: (HT4-344): load_full_dump: -y_shift -1313 rounded to -1313.28, the nearest whole number of the track step 5.76 (move_obj -legal): signal wires on signal tracks, shields on their nets' tracks
+load_full_dump: spine soc_clk_hor1 of 'completed_spines/soc_hor1.dump' as spine soc_clk_hor2, moved x 0, y -1313.28
+load_full_dump: spine soc_clk_hor2 loaded: 10 instance(s), 10 net(s), 6 strap(s), 40 pin wire(s), 170 routed shape(s) (wires, crossing boxes, shields, stubs), 2 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) soc_clk_hor2_mid_buffer_2 soc_clk_hor2_fwd_clk_soc_clk_hor2; 2 net(s) soc_clk_hor2_mid_buffer_2_Y soc_clk_hor2_fwd_clk_soc_clk_hor2_Y; open, to connect: soc_clk_hor2_fwd_clk_soc_clk_hor2/A
+  -legal: 10 instance(s) snapped to sites (up to 0.1 um), with their pin routes
 spine:soc_clk_hor2
-htree> move_obj [get_db spine soc_clk_hor2 ] -direction -y -distance 1307 -legal
-Moved spine:soc_clk_hor2 1307 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.201 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of soc_clk_hor2_mirror_L1_inv1 soc_clk_hor2_mirror_L2_inv1 soc_clk_hor2_mirror_L3_inv1 soc_clk_hor2_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine soc_clk_hor2: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {soc_clk_hor2_L1_inv1_Y soc_clk_hor2_L2_inv1_Y soc_clk_hor2_L3_inv1_Y soc_clk_hor2_L3_inv2_Y} -rule <rule>
-spine:soc_clk_hor2
+htree> set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor2_fwd_clk_soc_clk_hor2/A]
+connect_spine: spine soc_clk_spine_ver_main (8 stub(s)) -> 1 of -to, 1 pin(s) connected
+  To                                       Stub   Net                               Distance  Pins
+  pin soc_clk_hor2_fwd_clk_soc_clk_hor2/A  stub2  soc_clk_spine_ver_main_L4_inv2_Y     5.012  soc_clk_hor2_fwd_clk_soc_clk_hor2/A
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept)
+pin:soc_clk_hor2_fwd_clk_soc_clk_hor2/A
+htree> route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+Straps over inst:soc_clk_hor2_fwd_clk_soc_clk_hor2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5643.18 .. 5646.3); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 8742.962 .. 8744.74)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by -0.171 puts every strap on a track
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/1  VSS        y 8745.471 .. 8745.831  centre 8745.651 off track 8745.48 by 0.171
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/2  VDD_SOC    y 8744.751 .. 8745.111  centre 8744.931 off track 8744.76 by 0.171
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/3  SIGNAL     y 8744.031 .. 8744.391  centre 8744.211 off track 8744.04 by 0.171
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/4  VSS        y 8743.311 .. 8743.671  centre 8743.491 off track 8743.32 by 0.171
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/5  SIGNAL     y 8742.591 .. 8742.951  centre 8742.771 off track 8742.6 by 0.171
+  strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/6  VDD_SOC    y 8741.871 .. 8742.231  centre 8742.051 off track 8741.88 by 0.171
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/VDD  VDD_SOC  -> strap 2: x 5643.367 .. 5643.777 (width 0.41), y 8741.871 .. 8745.831 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/VSS  VSS      -> strap 4: x 5644.983 .. 5645.393 (width 0.41), y 8741.871 .. 8745.831 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/A    SIGNAL   -> strap 5: x 5645.703 .. 5646.113 (width 0.41), y 8741.871 .. 8745.831 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/Y    SIGNAL   -> strap 3: x 5644.157 .. 5644.603 (width 0.446), y 8741.871 .. 8745.831 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A soc_clk_spine_ver_main_L4_inv2_Y, Y soc_clk_hor2_fwd_clk_soc_clk_hor2_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 8742.962 .. 8744.74): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_hor2_fwd_clk_soc_clk_hor2 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_hor2_fwd_clk_soc_clk_hor2 were lengthened by the routes of soc_clk_hor2_fwd_clk_soc_clk_hor2_Y: route them again (route_net -net {soc_clk_hor2_fwd_clk_soc_clk_hor2_Y})
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: 2 crossing box(es) made the full crossing of their two wires, 0 wire(s) lengthened to it: the vias in the middle
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 1 via(s)
+strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/1 strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/2 strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/3 strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/4 strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/5 strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/6 pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/VDD pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/VSS pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/A pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/Y
+htree> route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  soc_clk_spine_ver_main_L4_inv2_Y: 9 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 7 open net(s) not routed, not in -net: mgt_clk_spine_ver_main_mirror_L4_inv1_Y soc_clk_spine_ver_main_mirror_L4_inv1_Y mgt_spine_connect_bot_mid_buffer_1_Y spine_connect_bot_soc_clk_bot_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_spine_ver_main_L4_inv2/Y strap 5: its spine spec track x 5646.6 is over the strap; soc_clk_hor2_fwd_clk_soc_clk_hor2/A strap 5: 2.7 left to x 5640.84, 0.66 right to x 5646.6
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3431.88 (1 stub(s)); IB x 5557.32 (3 stub(s)); IB x 5646.6 (6 stub(s))
+  soc_clk_spine_ver_main_L4_inv2_Y: 0 wires, track length 0 um + 1.07 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver soc_clk_spine_ver_main_L4_inv2/Y (strap 5): connected across the strap at {5646.6 8676.36}
+    load stub stub2 (tap, on its wire): ends on the stub wire at {5646.6 8676.36}
+    load soc_clk_hor2_fwd_clk_soc_clk_hor2/A (strap 5): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5646.6 8742.6}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv2_Y/1: kept; the route joins it at {5646.6 8676.36}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv2_Y/1: kept; the route joins it at {5646.6 8676.36}
+    -eco: 3 shape(s) added, its 2 wire(s) kept: to soc_clk_hor2_fwd_clk_soc_clk_hor2/A (strap 5)
+    now net soc_clk_spine_ver_main_L4_inv2_Y: strap:soc_clk_hor2_fwd_clk_soc_clk_hor2/5 pin_wire:soc_clk_hor2_fwd_clk_soc_clk_hor2/A
+  power pins connected to shields: 1 of 1
+route_net: -eco: the 1 net(s) are whole now, no short
+spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_L4_inv2_Y
 htree> 
 htree> 
-htree> copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor3 -x_shift 0 -y_shift 0
-Copied spine:mgt_clk_hor1 to spine:mgt_clk_hor3 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: mgt_clk_hor3_L1_inv1 mgt_clk_hor3_L2_inv1 mgt_clk_hor3_L3_inv1 mgt_clk_hor3_L3_inv2 mgt_clk_hor3_mirror_L1_inv1 mgt_clk_hor3_mirror_L2_inv1 mgt_clk_hor3_mirror_L3_inv1 mgt_clk_hor3_mirror_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor3_L1_inv1 overlaps instance mgt_clk_hor1_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor3_L2_inv1 overlaps instance mgt_clk_hor1_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor3_L3_inv1 overlaps instance mgt_clk_hor1_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor3_L3_inv2 overlaps instance mgt_clk_hor1_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor3_mirror_L1_inv1 overlaps instance mgt_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor3_mirror_L2_inv1 overlaps instance mgt_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor3_mirror_L3_inv1 overlaps instance mgt_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor3_mirror_L3_inv2 overlaps instance mgt_clk_hor1_mirror_L3_inv2
-spine:mgt_clk_hor3
-htree> move_obj [get_db spine mgt_clk_hor3 ] -direction -y -distance 3863 -legal
-Moved spine:mgt_clk_hor3 3863 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.211 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of mgt_clk_hor3_mirror_L1_inv1 mgt_clk_hor3_mirror_L2_inv1 mgt_clk_hor3_mirror_L3_inv1 mgt_clk_hor3_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine mgt_clk_hor3: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {mgt_clk_hor3_L1_inv1_Y mgt_clk_hor3_L2_inv1_Y mgt_clk_hor3_L3_inv1_Y mgt_clk_hor3_L3_inv2_Y} -rule <rule>
-spine:mgt_clk_hor3
-htree> 
-htree> copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor3 -x_shift 0 -y_shift 0
-Copied spine:soc_clk_hor1 to spine:soc_clk_hor3 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: soc_clk_hor3_L1_inv1 soc_clk_hor3_L2_inv1 soc_clk_hor3_L3_inv1 soc_clk_hor3_L3_inv2 soc_clk_hor3_mirror_L1_inv1 soc_clk_hor3_mirror_L2_inv1 soc_clk_hor3_mirror_L3_inv1 soc_clk_hor3_mirror_L3_inv2
-**WARN: (HT4-204): soc_clk_hor3_L1_inv1 overlaps instance soc_clk_hor1_L1_inv1
-**WARN: (HT4-204): soc_clk_hor3_L2_inv1 overlaps instance soc_clk_hor1_L2_inv1
-**WARN: (HT4-204): soc_clk_hor3_L3_inv1 overlaps instance soc_clk_hor1_L3_inv1
-**WARN: (HT4-204): soc_clk_hor3_L3_inv2 overlaps instance soc_clk_hor1_L3_inv2
-**WARN: (HT4-204): soc_clk_hor3_mirror_L1_inv1 overlaps instance soc_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): soc_clk_hor3_mirror_L2_inv1 overlaps instance soc_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): soc_clk_hor3_mirror_L3_inv1 overlaps instance soc_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): soc_clk_hor3_mirror_L3_inv2 overlaps instance soc_clk_hor1_mirror_L3_inv2
+htree> load_full_dump -name soc_clk_hor3 -dump_file completed_spines/soc_hor1.dump -y_shift -3857
+**WARN: (HT4-344): load_full_dump: -y_shift -3857 rounded to -3859.2, the nearest whole number of the track step 5.76 (move_obj -legal): signal wires on signal tracks, shields on their nets' tracks
+load_full_dump: spine soc_clk_hor1 of 'completed_spines/soc_hor1.dump' as spine soc_clk_hor3, moved x 0, y -3859.2
+load_full_dump: spine soc_clk_hor3 loaded: 10 instance(s), 10 net(s), 6 strap(s), 40 pin wire(s), 170 routed shape(s) (wires, crossing boxes, shields, stubs), 2 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) soc_clk_hor3_mid_buffer_2 soc_clk_hor3_fwd_clk_soc_clk_hor3; 2 net(s) soc_clk_hor3_mid_buffer_2_Y soc_clk_hor3_fwd_clk_soc_clk_hor3_Y; open, to connect: soc_clk_hor3_fwd_clk_soc_clk_hor3/A
+  -legal: 10 instance(s) snapped to sites (up to 0.076 um), with their pin routes
 spine:soc_clk_hor3
-htree> move_obj [get_db spine soc_clk_hor3 ] -direction -y -distance 3851 -legal
-Moved spine:soc_clk_hor3 3851 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.219 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of soc_clk_hor3_mirror_L1_inv1 soc_clk_hor3_mirror_L2_inv1 soc_clk_hor3_mirror_L3_inv1 soc_clk_hor3_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine soc_clk_hor3: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {soc_clk_hor3_L1_inv1_Y soc_clk_hor3_L2_inv1_Y soc_clk_hor3_L3_inv1_Y soc_clk_hor3_L3_inv2_Y} -rule <rule>
-spine:soc_clk_hor3
+htree> set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor3_fwd_clk_soc_clk_hor3/A]
+connect_spine: spine soc_clk_spine_ver_main (8 stub(s)) -> 1 of -to, 1 pin(s) connected
+  To                                       Stub   Net                               Distance  Pins
+  pin soc_clk_hor3_fwd_clk_soc_clk_hor3/A  stub4  soc_clk_spine_ver_main_L4_inv4_Y     5.012  soc_clk_hor3_fwd_clk_soc_clk_hor3/A
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept)
+pin:soc_clk_hor3_fwd_clk_soc_clk_hor3/A
+htree> route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+Straps over inst:soc_clk_hor3_fwd_clk_soc_clk_hor3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5643.18 .. 5646.3); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 6196.866 .. 6198.644)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by 0.005 puts every strap on a track
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/1  VSS        y 6199.375 .. 6199.735  centre 6199.555 off track 6199.56 by -0.005
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/2  VDD_SOC    y 6198.655 .. 6199.015  centre 6198.835 off track 6198.84 by -0.005
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/3  SIGNAL     y 6197.935 .. 6198.295  centre 6198.115 off track 6198.12 by -0.005
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/4  VSS        y 6197.215 .. 6197.575  centre 6197.395 off track 6197.4 by -0.005
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/5  SIGNAL     y 6196.495 .. 6196.855  centre 6196.675 off track 6196.68 by -0.005
+  strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/6  VDD_SOC    y 6195.775 .. 6196.135  centre 6195.955 off track 6195.96 by -0.005
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/VDD  VDD_SOC  -> strap 2: x 5643.367 .. 5643.777 (width 0.41), y 6195.775 .. 6199.735 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/VSS  VSS      -> strap 4: x 5644.983 .. 5645.393 (width 0.41), y 6195.775 .. 6199.735 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/A    SIGNAL   -> strap 5: x 5645.703 .. 5646.113 (width 0.41), y 6195.775 .. 6199.735 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/Y    SIGNAL   -> strap 3: x 5644.157 .. 5644.603 (width 0.446), y 6195.775 .. 6199.735 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A soc_clk_spine_ver_main_L4_inv4_Y, Y soc_clk_hor3_fwd_clk_soc_clk_hor3_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 6196.866 .. 6198.644): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_hor3_fwd_clk_soc_clk_hor3 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_hor3_fwd_clk_soc_clk_hor3 were lengthened by the routes of soc_clk_hor3_fwd_clk_soc_clk_hor3_Y: route them again (route_net -net {soc_clk_hor3_fwd_clk_soc_clk_hor3_Y})
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: 2 crossing box(es) made the full crossing of their two wires, 1 wire(s) lengthened to it: the vias in the middle
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 1 via(s)
+strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/1 strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/2 strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/3 strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/4 strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/5 strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/6 pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/VDD pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/VSS pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/A pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/Y
+htree> route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  soc_clk_spine_ver_main_L4_inv4_Y: 9 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 7 open net(s) not routed, not in -net: mgt_clk_spine_ver_main_mirror_L4_inv1_Y soc_clk_spine_ver_main_mirror_L4_inv1_Y mgt_spine_connect_bot_mid_buffer_1_Y spine_connect_bot_soc_clk_bot_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_spine_ver_main_L4_inv4/Y strap 5: its spine spec track x 5646.6 is over the strap; soc_clk_hor3_fwd_clk_soc_clk_hor3/A strap 5: 2.7 left to x 5640.84, 0.66 right to x 5646.6
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3431.88 (1 stub(s)); IB x 5557.32 (3 stub(s)); IB x 5646.6 (6 stub(s))
+  soc_clk_spine_ver_main_L4_inv4_Y: 0 wires, track length 0 um + 0.726 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver soc_clk_spine_ver_main_L4_inv4/Y (strap 5): connected across the strap at {5646.6 6274.44}
+    load stub stub4 (tap, on its wire): ends on the stub wire at {5646.6 6277.32}
+    load soc_clk_hor3_fwd_clk_soc_clk_hor3/A (strap 5): connected across the strap (its pin route, extended 2.7 left and 0.66 right) at {5646.6 6196.68}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv4_Y/1: kept; the route joins it at {5646.6 6274.44}
+    fixed wire net_wire:soc_clk_spine_ver_main_L4_inv4_Y/1: kept; the route joins it at {5646.6 6274.44}
+    -eco: 3 shape(s) added, its 2 wire(s) kept: to soc_clk_hor3_fwd_clk_soc_clk_hor3/A (strap 5)
+    now net soc_clk_spine_ver_main_L4_inv4_Y: strap:soc_clk_hor3_fwd_clk_soc_clk_hor3/5 pin_wire:soc_clk_hor3_fwd_clk_soc_clk_hor3/A
+  power pins connected to shields: 1 of 1
+route_net: -eco: the 1 net(s) are whole now, no short
+spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_L4_inv4_Y
 htree> 
 htree> 
-htree> copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor4 -x_shift 0 -y_shift 0
-Copied spine:mgt_clk_hor1 to spine:mgt_clk_hor4 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: mgt_clk_hor4_L1_inv1 mgt_clk_hor4_L2_inv1 mgt_clk_hor4_L3_inv1 mgt_clk_hor4_L3_inv2 mgt_clk_hor4_mirror_L1_inv1 mgt_clk_hor4_mirror_L2_inv1 mgt_clk_hor4_mirror_L3_inv1 mgt_clk_hor4_mirror_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor4_L1_inv1 overlaps instance mgt_clk_hor1_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor4_L2_inv1 overlaps instance mgt_clk_hor1_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor4_L3_inv1 overlaps instance mgt_clk_hor1_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor4_L3_inv2 overlaps instance mgt_clk_hor1_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor4_mirror_L1_inv1 overlaps instance mgt_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor4_mirror_L2_inv1 overlaps instance mgt_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor4_mirror_L3_inv1 overlaps instance mgt_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor4_mirror_L3_inv2 overlaps instance mgt_clk_hor1_mirror_L3_inv2
-spine:mgt_clk_hor4
-htree> move_obj [get_db spine mgt_clk_hor4 ] -direction -y -distance 6640 -legal
-Moved spine:mgt_clk_hor4 6640 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.249 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of mgt_clk_hor4_mirror_L1_inv1 mgt_clk_hor4_mirror_L2_inv1 mgt_clk_hor4_mirror_L3_inv1 mgt_clk_hor4_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine mgt_clk_hor4: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {mgt_clk_hor4_L1_inv1_Y mgt_clk_hor4_L2_inv1_Y mgt_clk_hor4_L3_inv1_Y mgt_clk_hor4_L3_inv2_Y} -rule <rule>
-spine:mgt_clk_hor4
 htree> 
-htree> copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor4 -x_shift 0 -y_shift 0
-Copied spine:soc_clk_hor1 to spine:soc_clk_hor4 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: soc_clk_hor4_L1_inv1 soc_clk_hor4_L2_inv1 soc_clk_hor4_L3_inv1 soc_clk_hor4_L3_inv2 soc_clk_hor4_mirror_L1_inv1 soc_clk_hor4_mirror_L2_inv1 soc_clk_hor4_mirror_L3_inv1 soc_clk_hor4_mirror_L3_inv2
-**WARN: (HT4-204): soc_clk_hor4_L1_inv1 overlaps instance soc_clk_hor1_L1_inv1
-**WARN: (HT4-204): soc_clk_hor4_L2_inv1 overlaps instance soc_clk_hor1_L2_inv1
-**WARN: (HT4-204): soc_clk_hor4_L3_inv1 overlaps instance soc_clk_hor1_L3_inv1
-**WARN: (HT4-204): soc_clk_hor4_L3_inv2 overlaps instance soc_clk_hor1_L3_inv2
-**WARN: (HT4-204): soc_clk_hor4_mirror_L1_inv1 overlaps instance soc_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): soc_clk_hor4_mirror_L2_inv1 overlaps instance soc_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): soc_clk_hor4_mirror_L3_inv1 overlaps instance soc_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): soc_clk_hor4_mirror_L3_inv2 overlaps instance soc_clk_hor1_mirror_L3_inv2
+htree> source completed_spines/soc_hor4.dump
+load_spine_info: spine soc_clk_hor4 loaded: 10 instance(s), 10 net(s), 6 strap(s), 40 pin wire(s), 174 routed shape(s) (wires, crossing boxes, shields, stubs), 2 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) soc_clk_hor4_mid_buffer_2 soc_clk_hor4_fwd_clk_soc_clk_hor4; 2 net(s) soc_clk_hor4_mid_buffer_2_Y soc_clk_hor4_fwd_clk_soc_clk_hor4_Y; open, to connect: soc_clk_hor4_fwd_clk_soc_clk_hor4/A
 spine:soc_clk_hor4
-htree> move_obj [get_db spine soc_clk_hor4 ] -direction -y -distance 6628 -legal
-Moved spine:soc_clk_hor4 6628 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.261 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of soc_clk_hor4_mirror_L1_inv1 soc_clk_hor4_mirror_L2_inv1 soc_clk_hor4_mirror_L3_inv1 soc_clk_hor4_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine soc_clk_hor4: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {soc_clk_hor4_L1_inv1_Y soc_clk_hor4_L2_inv1_Y soc_clk_hor4_L3_inv1_Y soc_clk_hor4_L3_inv2_Y} -rule <rule>
-spine:soc_clk_hor4
+htree> set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor4_fwd_clk_soc_clk_hor4/A] 
+connect_spine: spine soc_clk_spine_ver_main (8 stub(s)) -> 1 of -to, 1 pin(s) connected
+  To                                       Stub          Net                                      Distance  Pins
+  pin soc_clk_hor4_fwd_clk_soc_clk_hor4/A  stub3_mirror  soc_clk_spine_ver_main_mirror_L4_inv3_Y    11.196  soc_clk_hor4_fwd_clk_soc_clk_hor4/A
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept)
+pin:soc_clk_hor4_fwd_clk_soc_clk_hor4/A
+htree> route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+Straps over inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on IA: 6 nets, width 0.36, spacing 0.36, pitch 0.72 (spec vertical_routing)
+  length 3.12 (instance width, x 5643.42 .. 5646.54); height 3.96 edge to edge, 4.32 tileable; centred on the instance (y 3414.042 .. 3415.82)
+  tech: IA min width 0.36, spacing for width 0.36 is 0.36 (SPACINGTABLE TWOWIDTHS row for width 0.36, minimum-width neighbour): OK
+**WARN: (HT4-165): 6 of 6 strap centres are not on IA tracks; moving the stack by 0.029 puts every strap on a track
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/1  VSS        y 3416.551 .. 3416.911  centre 3416.731 off track 3416.76 by -0.029
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/2  VDD_SOC    y 3415.831 .. 3416.191  centre 3416.011 off track 3416.04 by -0.029
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3  SIGNAL     y 3415.111 .. 3415.471  centre 3415.291 off track 3415.32 by -0.029
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/4  VSS        y 3414.391 .. 3414.751  centre 3414.571 off track 3414.6 by -0.029
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/5  SIGNAL     y 3413.671 .. 3414.031  centre 3413.851 off track 3413.88 by -0.029
+  strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/6  VDD_SOC    y 3412.951 .. 3413.311  centre 3413.131 off track 3413.16 by -0.029
+  pin wires on H2 from the D12 pins (VNW, VPW not connected):
+    pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/VDD  VDD_SOC  -> strap 2: x 5643.607 .. 5644.017 (width 0.41), y 3412.951 .. 3416.911 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/VSS  VSS      -> strap 4: x 5645.223 .. 5645.633 (width 0.41), y 3412.951 .. 3416.911 (length 3.96), 2 pin shape(s)
+    pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/A    SIGNAL   -> strap 5: x 5645.943 .. 5646.353 (width 0.41), y 3412.951 .. 3416.911 (length 3.96), 1 pin shape(s)
+    pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/Y    SIGNAL   -> strap 3: x 5644.397 .. 5644.843 (width 0.446), y 3412.951 .. 3416.911 (length 3.96), 2 pin shape(s)
+  route_net may extend each strap up to 3 past each instance edge (max_strap_extension) to reach its route
+  on their nets (netlist): A soc_clk_spine_ver_main_mirror_L4_inv3_Y, Y soc_clk_hor4_fwd_clk_soc_clk_hor4_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 3414.042 .. 3415.82): H1 between D12 and H2
+**WARN: (HT4-162): replaced the 6 straps soc_clk_hor4_fwd_clk_soc_clk_hor4 had, and its pin wires
+**WARN: (HT4-162): the old straps of soc_clk_hor4_fwd_clk_soc_clk_hor4 were lengthened by the routes of soc_clk_hor4_fwd_clk_soc_clk_hor4_Y: route them again (route_net -net {soc_clk_hor4_fwd_clk_soc_clk_hor4_Y})
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 0 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  1 net(s), 1 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  1 net(s), 1 via(s)
+strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/1 strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/2 strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3 strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/4 strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/5 strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/6 pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/VDD pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/VSS pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/A pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/Y
+htree> route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  soc_clk_spine_ver_main_mirror_L4_inv3_Y: 9 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 7 open net(s) not routed, not in -net: mgt_clk_spine_ver_main_mirror_L4_inv1_Y soc_clk_spine_ver_main_mirror_L4_inv1_Y mgt_spine_connect_bot_mid_buffer_1_Y spine_connect_bot_soc_clk_bot_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y mgt_clk_hor3_fwd_clk_mgt_clk_hor3_Y mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_spine_ver_main_mirror_L4_inv3/Y strap 5: its spine spec track x 5646.6 is over the strap; soc_clk_hor4_fwd_clk_soc_clk_hor4/A strap 5: 0.06 left to x 5643.72, 0.42 right to x 5646.6
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3431.88 (1 stub(s)); IB x 5557.32 (3 stub(s)); IB x 5646.6 (6 stub(s))
+  soc_clk_spine_ver_main_mirror_L4_inv3_Y: 1 wires, track length 17.28 um + 1.066 um from the tracks to the strap centres, 2 layer change(s), 4 crossing box(es)
+    driver soc_clk_spine_ver_main_mirror_L4_inv3/Y (strap 5): connected across the strap at {5646.6 3855.24}
+    load stub stub3_mirror (tap, on its wire): ends on the stub wire at {5646.6 3855.24}
+    load soc_clk_hor4_fwd_clk_soc_clk_hor4/A (strap 5): connected across the strap (its pin route, extended 0.06 left and 0.42 right) at {5646.6 3414.6}
+    fixed wire net_wire:soc_clk_spine_ver_main_mirror_L4_inv3_Y/1: kept; the route joins it at {5646.6 3855.24}
+    fixed wire net_wire:soc_clk_spine_ver_main_mirror_L4_inv3_Y/1: kept; the route joins it at {5557.32 3431.88}
+    fixed wire net_wire:soc_clk_spine_ver_main_mirror_L4_inv3_Y/2: kept; the route joins it at {5646.6 3431.88}
+    fixed wire net_wire:soc_clk_spine_ver_main_mirror_L4_inv3_Y/3: kept; the route joins it at {5646.6 3855.24}
+    shield VDD_SOC: 1 wire(s), 19.289 um
+    shield VSS: 1 wire(s), 19.289 um
+    power straps to shields: strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/1 VSS, extended 1.86 right to the shield at x 5648.04; strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/4 VSS, extended 1.86 right to the shield at x 5648.04; strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/2 VDD_SOC (shield x 5645.16 over it); strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/6 VDD_SOC (shield x 5645.16 over it)
+    -eco: 14 shape(s) added, its 4 wire(s) kept: to soc_clk_hor4_fwd_clk_soc_clk_hor4/A (strap 5)
+    now net soc_clk_spine_ver_main_mirror_L4_inv3_Y: strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/5 pin_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4/A
+  power pins connected to shields: 1 of 1
+route_net: -eco: the 1 net(s) are whole now, no short
+route_net: 1 IA/IB via(s) given a definition of their own: the one of their net does not fit them, another does
+spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_mirror_L4_inv3_Y
 htree> 
-htree> ### spine 5 horizontal (y = 916)
 htree> 
 htree> 
-htree> copy_obj -from [get_db spine mgt_clk_hor1] -name mgt_clk_hor5 -x_shift 0 -y_shift 0
-Copied spine:mgt_clk_hor1 to spine:mgt_clk_hor5 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: mgt_clk_hor5_L1_inv1 mgt_clk_hor5_L2_inv1 mgt_clk_hor5_L3_inv1 mgt_clk_hor5_L3_inv2 mgt_clk_hor5_mirror_L1_inv1 mgt_clk_hor5_mirror_L2_inv1 mgt_clk_hor5_mirror_L3_inv1 mgt_clk_hor5_mirror_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor5_L1_inv1 overlaps instance mgt_clk_hor1_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor5_L2_inv1 overlaps instance mgt_clk_hor1_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor5_L3_inv1 overlaps instance mgt_clk_hor1_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor5_L3_inv2 overlaps instance mgt_clk_hor1_L3_inv2
-**WARN: (HT4-204): mgt_clk_hor5_mirror_L1_inv1 overlaps instance mgt_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): mgt_clk_hor5_mirror_L2_inv1 overlaps instance mgt_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): mgt_clk_hor5_mirror_L3_inv1 overlaps instance mgt_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): mgt_clk_hor5_mirror_L3_inv2 overlaps instance mgt_clk_hor1_mirror_L3_inv2
-spine:mgt_clk_hor5
-htree> move_obj [get_db spine mgt_clk_hor5 ] -direction -y -distance 9185 -legal
-Moved spine:mgt_clk_hor5 9185 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.211 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of mgt_clk_hor5_mirror_L1_inv1 mgt_clk_hor5_mirror_L2_inv1 mgt_clk_hor5_mirror_L3_inv1 mgt_clk_hor5_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine mgt_clk_hor5: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {mgt_clk_hor5_L1_inv1_Y mgt_clk_hor5_L2_inv1_Y mgt_clk_hor5_L3_inv1_Y mgt_clk_hor5_L3_inv2_Y} -rule <rule>
-spine:mgt_clk_hor5
-htree> 
-htree> copy_obj -from [get_db spine soc_clk_hor1] -name soc_clk_hor5 -x_shift 0 -y_shift 0
-Copied spine:soc_clk_hor1 to spine:soc_clk_hor5 (x 0, y 0): 8 instance(s), 8 net(s), 0 strap(s), 0 pin wire(s), 0 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es)
-**WARN: (HT4-283): copy_obj: 8 copied instance(s) not on a placement site of their orientation, left where the shift put them (their routes go with them); 8 of them because the original is not on one either: soc_clk_hor5_L1_inv1 soc_clk_hor5_L2_inv1 soc_clk_hor5_L3_inv1 soc_clk_hor5_L3_inv2 soc_clk_hor5_mirror_L1_inv1 soc_clk_hor5_mirror_L2_inv1 soc_clk_hor5_mirror_L3_inv1 soc_clk_hor5_mirror_L3_inv2
-**WARN: (HT4-204): soc_clk_hor5_L1_inv1 overlaps instance soc_clk_hor1_L1_inv1
-**WARN: (HT4-204): soc_clk_hor5_L2_inv1 overlaps instance soc_clk_hor1_L2_inv1
-**WARN: (HT4-204): soc_clk_hor5_L3_inv1 overlaps instance soc_clk_hor1_L3_inv1
-**WARN: (HT4-204): soc_clk_hor5_L3_inv2 overlaps instance soc_clk_hor1_L3_inv2
-**WARN: (HT4-204): soc_clk_hor5_mirror_L1_inv1 overlaps instance soc_clk_hor1_mirror_L1_inv1
-**WARN: (HT4-204): soc_clk_hor5_mirror_L2_inv1 overlaps instance soc_clk_hor1_mirror_L2_inv1
-**WARN: (HT4-204): soc_clk_hor5_mirror_L3_inv1 overlaps instance soc_clk_hor1_mirror_L3_inv1
-**WARN: (HT4-204): soc_clk_hor5_mirror_L3_inv2 overlaps instance soc_clk_hor1_mirror_L3_inv2
+htree> source completed_spines/soc_hor5.dump
+load_spine_info: spine soc_clk_hor5 loaded: 10 instance(s), 10 net(s), 0 strap(s), 40 pin wire(s), 183 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) soc_clk_hor5_mid_buffer_2 soc_clk_hor5_fwd_clk_soc_clk_hor5; 2 net(s) soc_clk_hor5_mid_buffer_2_Y soc_clk_hor5_fwd_clk_soc_clk_hor5_Y; open, to connect: soc_clk_hor5_fwd_clk_soc_clk_hor5/A
 spine:soc_clk_hor5
-htree> move_obj [get_db spine soc_clk_hor5 ] -direction -y -distance 9173 -legal
-Moved spine:soc_clk_hor5 9173 -y: 8 instances, 8 nets with their routing, stubs and pin routes
-  -legal: 4 instance(s) snapped to sites (up to 0.181 um), with their pin routes
-**WARN: (HT4-205): no site of their cell's site and orientation within one cell width + height of soc_clk_hor5_mirror_L1_inv1 soc_clk_hor5_mirror_L2_inv1 soc_clk_hor5_mirror_L3_inv1 soc_clk_hor5_mirror_L3_inv2 (outside the rows?); left where the move put them
-**WARN: (HT4-206): spine soc_clk_hor5: 4 instance(s) moved onto sites with their pin routes, off the routes of 4 net(s) by up to the site and row pitch; route them again: route_net -net {soc_clk_hor5_L1_inv1_Y soc_clk_hor5_L2_inv1_Y soc_clk_hor5_L3_inv1_Y soc_clk_hor5_L3_inv2_Y} -rule <rule>
-spine:soc_clk_hor5
+htree> #load_full_dump -name soc_clk_hor5 -dump_file completed_spines/soc_hor1.dump -y_shift -9179
+htree> set full_route_net  [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor5_fwd_clk_soc_clk_hor5/A]
+connect_spine: spine soc_clk_spine_ver_main (8 stub(s)) -> 1 of -to, 1 pin(s) connected
+  To                                       Stub          Net                                      Distance  Pins
+  pin soc_clk_hor5_fwd_clk_soc_clk_hor5/A  stub1_mirror  soc_clk_spine_ver_main_mirror_L4_inv1_Y     73.44  soc_clk_hor5_fwd_clk_soc_clk_hor5/A
+  netlist only: no wire is made; route_net routes the stub's net to these pins (route_net -force on a fixed net: to them only, its wires kept)
+pin:soc_clk_hor5_fwd_clk_soc_clk_hor5/A
+htree> 
+htree> move_obj -direction down -distance 16 -legal -pin_routes spine_connect_bot_soc_clk_bot
+Moved 1 instance(s) 16 down with their pin routes: spine_connect_bot_soc_clk_bot
+  -legal: 1 instance(s) snapped to sites (up to 0.252 um), with their pin routes
+inst:spine_connect_bot_soc_clk_bot
+htree> move_obj -direction left -distance 1.2 -legal -pin_routes soc_clk_hor5_fwd_clk_soc_clk_hor5
+Moved 1 instance(s) 1.2 left with their pin routes: soc_clk_hor5_fwd_clk_soc_clk_hor5
+**WARN: (HT4-202): the instances moved with their pin routes; the routes of their nets stay where they were: soc_clk_hor5_fwd_clk_soc_clk_hor5_Y (route_net -eco, or route_net them again)
+inst:soc_clk_hor5_fwd_clk_soc_clk_hor5
+htree> delete_route -nets soc_clk_hor5_fwd_clk_soc_clk_hor5_Y 
+  soc_clk_hor5_fwd_clk_soc_clk_hor5_Y: 21 wire(s), extension(s), crossing box(es) and shield(s) removed
+delete_route: routing removed from 1 of 1 net(s); the nets stay
+net:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y
+htree> route_net -net soc_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -force -shield -shield_nets {VDD_SOC VSS}
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): soc_clk_spine_ver_main_mirror_L4_inv1/Y strap 5: 3 left to x 5557.32; spine_connect_bot_soc_clk_bot/A strap 3: 2.76 left to x 5557.32, 0.6 right to x 5563.08
+  compact: tracks kept free for the stubs (route_final_stub): IA y 3431.88 (1 stub(s)); IB x 5557.32 (3 stub(s)); IB x 5646.6 (6 stub(s))
+  soc_clk_spine_ver_main_mirror_L4_inv1_Y: 2 wires, track length 1261.44 um + 0.554 um from the tracks to the strap centres, 1 layer change(s), 4 crossing box(es)
+    driver soc_clk_spine_ver_main_mirror_L4_inv1/Y (strap 5): connected across the strap (its pin route, extended 3 left) at {5557.32 1542.6}
+    load stub stub1_mirror (tap, on its wire): ends on the stub wire at {5557.32 1545.48}
+    load spine_connect_bot_soc_clk_bot/A (strap 3): connected across the strap (its pin route, extended 2.76 left and 0.6 right) at {5557.32 2135.88}
+    load soc_clk_hor5_fwd_clk_soc_clk_hor5/A (pin wire, from the side): connected on its pin wire, along the track at {5560.2 877.32}
+    not shielded: 1 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 5.693
+    shield VSS: 1 wire(s), 1259.28 um
+    shield VDD_SOC: 1 wire(s), 1260.553 um
+    power straps to shields: strap:spine_connect_bot_soc_clk_bot/2 VDD_SOC, extended 1.32 left to the shield at x 5558.76; strap:spine_connect_bot_soc_clk_bot/6 VDD_SOC, extended 1.32 left to the shield at x 5558.76
+    power straps already joined by another net: strap:soc_clk_spine_ver_main_mirror_L4_inv1/1 (soc_clk_spine_ver_main_mirror_L3_inv1_Y); strap:soc_clk_spine_ver_main_mirror_L4_inv1/2 (soc_clk_spine_ver_main_mirror_L3_inv1_Y); strap:soc_clk_spine_ver_main_mirror_L4_inv1/4 (soc_clk_spine_ver_main_mirror_L3_inv1_Y); strap:soc_clk_spine_ver_main_mirror_L4_inv1/6 (soc_clk_spine_ver_main_mirror_L3_inv1_Y)
+    power straps not reaching a shield of their net: strap:spine_connect_bot_soc_clk_bot/1 VSS; strap:spine_connect_bot_soc_clk_bot/4 VSS
+    now net soc_clk_spine_ver_main_mirror_L4_inv1_Y: strap:soc_clk_spine_ver_main_mirror_L4_inv1/5 pin_wire:soc_clk_spine_ver_main_mirror_L4_inv1/Y  strap:spine_connect_bot_soc_clk_bot/3 pin_wire:spine_connect_bot_soc_clk_bot/A  pin_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5/A
+  power pins connected to shields: 2 of 2
+route_net: 1 G2/IA via(s) given a definition of their own: the one of their net does not fit them, another does
+spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_mirror_L4_inv1_Y
+htree> route_net -net spine_connect_bot_soc_clk_bot_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  pin routes extended to the signal tracks (IB): spine_connect_bot_soc_clk_bot/Y strap 5: 2.76 left to x 5557.32, 0.6 right to x 5563.08
+**WARN: (HT4-172): spine_connect_bot_soc_clk_bot_Y: route_pin is not done on spine_connect_bot_soc_clk_bot_mid_buffer1 (pin A); the route ends at the track crossing nearest the pin, not connected
+  spine_connect_bot_soc_clk_bot_Y: 3 wires, track length 455.04 um + 1.427 um from the tracks to the strap centres, 2 layer change(s), 3 crossing box(es)
+    driver spine_connect_bot_soc_clk_bot/Y (strap 5): connected across the strap (its pin route, extended 2.76 left and 0.6 right) at {5563.08 2135.88}
+    load spine_connect_bot_soc_clk_bot_mid_buffer1/A: ends near the pin, not connected at {5554.44 2582.28}
+    not shielded: 2 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 9.36, IB 4.847
+    shield VDD_SOC: 1 wire(s), 444.24 um
+    shield VSS: 1 wire(s), 444.24 um
+    power straps already joined by another net: strap:spine_connect_bot_soc_clk_bot/2 (soc_clk_spine_ver_main_mirror_L4_inv1_Y); strap:spine_connect_bot_soc_clk_bot/6 (soc_clk_spine_ver_main_mirror_L4_inv1_Y)
+    power straps not reaching a shield of their net: strap:spine_connect_bot_soc_clk_bot/1 VSS; strap:spine_connect_bot_soc_clk_bot/4 VSS
+    now net spine_connect_bot_soc_clk_bot_Y: strap:spine_connect_bot_soc_clk_bot/5 pin_wire:spine_connect_bot_soc_clk_bot/Y
+  power pins connected to shields: 1 of 2
+**WARN: (HT4-177): power pins not connected to a shield (their strap reaches no shield of its net within max_strap_extension): spine_connect_bot_soc_clk_bot/VSS (strap 4)
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  IA/IB  II_HH_18_72_18_72_II  1 net(s), 3 via(s)
+net:spine_connect_bot_soc_clk_bot_Y
+htree> route_net -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS} -min_routing_distance 2973 -max_routing_distance 2980
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  route length: the wire from the driver to its nearest load 2973 .. 2980 um (-min_routing_distance, -max_routing_distance), a hard limit; a shorter route is made longer (a hairpin, a meander, or through a waypoint), else the net is not routed and route_net fails
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+    route length 2975.04 um (asked 2973 .. 2980): through a waypoint at {5571.72 105.48} (780.48 um from the driver), 4 turn(s); to each load: soc_clk_hor5_mid_buffer_2/A (pin wire, from the side) 2975.04 um
+  soc_clk_hor5_fwd_clk_soc_clk_hor5_Y: 5 wires, track length 2975.04 um + 0 um from the tracks to the strap centres, 4 layer change(s), 6 crossing box(es)
+    driver soc_clk_hor5_fwd_clk_soc_clk_hor5/Y (pin wire, from the side): connected on its pin wire, along the track at {5560.2 874.44}
+    load soc_clk_hor5_mid_buffer_2/A (pin wire, from the side): connected on its pin wire, along the track at {4151.88 880.2}
+    shield VSS: 5 wire(s), 2981.217 um
+    shield VDD_SOC: 5 wire(s), 2981.217 um
+    now net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y: pin_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5/Y  pin_wire:soc_clk_hor5_mid_buffer_2/A
+  power pins connected to shields: 0 of 0
+route_net: 1 G2/IA via(s) given a definition of their own: the one of their net does not fit them, another does
+net:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y
+htree> 
+htree> write_db dbs/spine_connection_to_port.enc -overwrite
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/spine_connection_to_port.enc'
+htree> get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock
+port:cf999/soc_clk_ione_ctm4_clk_out_31_4_clock
 htree> 
 htree> 
-[KRuler: 412.56173 um  from (443.02783, 10064.60212) to (30.4661, 10064.60212)
-[KSelection cleared
+htree> 
+htree> all_fanout -from [get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock]
+path 1: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub1
+  number of buffers: 0  number of inverters: 12
+path 2: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_top_soc_clk_top (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_top/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 3: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_top_soc_clk_top (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_top/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 4: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_top_soc_clk_top (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_top/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 5: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_top_soc_clk_top (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_top_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_top/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 6: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_fwd_clk_soc_clk_hor1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor1/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 7: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_fwd_clk_soc_clk_hor1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor1/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 8: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_fwd_clk_soc_clk_hor1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor1/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 9: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_fwd_clk_soc_clk_hor1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor1_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor1/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 10: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub2
+  number of buffers: 0  number of inverters: 12
+path 11: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_fwd_clk_soc_clk_hor2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor2/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 12: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_fwd_clk_soc_clk_hor2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor2/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 13: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_fwd_clk_soc_clk_hor2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor2/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 14: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_fwd_clk_soc_clk_hor2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor2_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor2/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 15: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub3
+  number of buffers: 0  number of inverters: 12
+path 16: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub4
+  number of buffers: 0  number of inverters: 12
+path 17: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_fwd_clk_soc_clk_hor3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor3/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 18: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_fwd_clk_soc_clk_hor3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor3/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 19: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_fwd_clk_soc_clk_hor3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor3/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 20: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_fwd_clk_soc_clk_hor3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor3_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor3/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 21: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub1_mirror
+  number of buffers: 0  number of inverters: 12
+path 22: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot_mid_buffer1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_bot/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 23: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot_mid_buffer1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_bot/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 24: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot_mid_buffer1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_bot/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 25: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> spine_connect_bot_soc_clk_bot_mid_buffer1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_bot_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_bot/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 26: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_fwd_clk_soc_clk_hor5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor5/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 27: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_fwd_clk_soc_clk_hor5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor5/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 28: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_fwd_clk_soc_clk_hor5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor5/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 29: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_fwd_clk_soc_clk_hor5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor5_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor5/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 30: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub2_mirror
+  number of buffers: 0  number of inverters: 12
+path 31: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub3_mirror
+  number of buffers: 0  number of inverters: 12
+path 32: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_fwd_clk_soc_clk_hor4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor4/stub1
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 33: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_fwd_clk_soc_clk_hor4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor4/stub2
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 34: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_fwd_clk_soc_clk_hor4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L3_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor4/stub1_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 35: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_fwd_clk_soc_clk_hor4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_hor4_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_hor4/stub2_mirror
+  number of buffers: 0  number of inverters: 17  (polarity inverted)
+path 36: port soc_clk_ione_ctm4_clk_out_31_4_clock -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_5 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_6 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_ione_ctm4_clk_out_31_4_clock_buf_7 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L1_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L2_inv1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L3_inv2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> soc_clk_spine_ver_main_mirror_L4_inv4 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) -> stub soc_clk_spine_ver_main/stub4_mirror
+  number of buffers: 0  number of inverters: 12
+36 path(s); buffers 0 .. 0, inverters 12 .. 17
+{{stub soc_clk_spine_ver_main/stub1} 0 12} {{stub soc_clk_top/stub1} 0 17} {{stub soc_clk_top/stub2} 0 17} {{stub soc_clk_top/stub1_mirror} 0 17} {{stub soc_clk_top/stub2_mirror} 0 17} {{stub soc_clk_hor1/stub1} 0 17} {{stub soc_clk_hor1/stub2} 0 17} {{stub soc_clk_hor1/stub1_mirror} 0 17} {{stub soc_clk_hor1/stub2_mirror} 0 17} {{stub soc_clk_spine_ver_main/stub2} 0 12} {{stub soc_clk_hor2/stub1} 0 17} {{stub soc_clk_hor2/stub2} 0 17} {{stub soc_clk_hor2/stub1_mirror} 0 17} {{stub soc_clk_hor2/stub2_mirror} 0 17} {{stub soc_clk_spine_ver_main/stub3} 0 12} {{stub soc_clk_spine_ver_main/stub4} 0 12} {{stub soc_clk_hor3/stub1} 0 17} {{stub soc_clk_hor3/stub2} 0 17} {{stub soc_clk_hor3/stub1_mirror} 0 17} {{stub soc_clk_hor3/stub2_mirror} 0 17} {{stub soc_clk_spine_ver_main/stub1_mirror} 0 12} {{stub soc_clk_bot/stub1} 0 17} {{stub soc_clk_bot/stub2} 0 17} {{stub soc_clk_bot/stub1_mirror} 0 17} {{stub soc_clk_bot/stub2_mirror} 0 17} {{stub soc_clk_hor5/stub1} 0 17} {{stub soc_clk_hor5/stub2} 0 17} {{stub soc_clk_hor5/stub1_mirror} 0 17} {{stub soc_clk_hor5/stub2_mirror} 0 17} {{stub soc_clk_spine_ver_main/stub2_mirror} 0 12} {{stub soc_clk_spine_ver_main/stub3_mirror} 0 12} {{stub soc_clk_hor4/stub1} 0 17} {{stub soc_clk_hor4/stub2} 0 17} {{stub soc_clk_hor4/stub1_mirror} 0 17} {{stub soc_clk_hor4/stub2_mirror} 0 17} {{stub soc_clk_spine_ver_main/stub4_mirror} 0 12}
+htree> 
+htree> 
+htree> 
+htree> #all_fanout -from [get_db ports soc_clk_ione_ctm4_clk_out_31_4_clock]
+htree> write_db -overwrite remove/incorrect_route_pin.db 
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/remove/incorrect_route_pin.db'
 htree> exit
-# ended 2026-11-24 00:18:20
+# ended 2026-12-08 12:26:01

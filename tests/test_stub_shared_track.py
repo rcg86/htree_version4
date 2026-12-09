@@ -78,12 +78,14 @@ def test_a_few_stubs_take_the_tracks_of_the_whole_spine(tech_session, write_lef)
     # the wire gone, stub1 again: it moves, and the three left behind are named
     s.db.set_net_wires("other", [])
     out_of(s)
+    s.eval("set_db [get_db stubs] .route_status routed")   # route_final_stub fixed them
     s.eval("route_final_stub -rule r -stub stub1")
     text = out_of(s)
     assert tracks(s) == {"stub1": {79.56}, **{stub: {76.68} for stub in list(NETS)[1:]}}
     assert ("HT4-193): spine sp: the wires of stub(s) stub2 stub1_mirror stub2_mirror, of an "
             "earlier route_final_stub, are not on the tracks its stubs share now: route them "
             "again (route_final_stub -stub {stub2 stub1_mirror stub2_mirror})") in text
+    s.eval("set_db [get_db stubs] .route_status routed")   # route_final_stub fixed them
     s.eval("route_final_stub -rule r -stub {stub2 stub1_mirror stub2_mirror}")
     assert tracks(s) == {stub: {79.56} for stub in NETS} and "HT4-193" not in out_of(s)
 
@@ -100,6 +102,7 @@ def test_a_spine_with_two_bends_has_three_tracks(tech_session, write_lef):
                          "stub2_mirror": {73.8, 79.56}}
     assert tracks(s, "IA") == {"stub2_mirror": {1.8}}
     s.db.set_net_wires("other", [("wire", "IB", "79.38 60 79.74 70")])       # beside stub2
+    s.eval("set_db [get_db stubs] .route_status routed")   # route_final_stub fixed them
     s.eval("route_final_stub -rule r")
     out_of(s)
     assert tracks(s) == {"stub1": {76.68}, "stub2": {76.68}, "stub1_mirror": {76.68},
@@ -150,6 +153,7 @@ def test_leaf_routes_end_on_the_shared_track(tech_session, write_lef, stubs_firs
     assert ("load stub stub1 (tap, on its wire): ends on the stub wire at {76.68 " if stubs_first
             else "load stub stub1 (tap): ends at the stub (the stub is not routed) at {76.68 ") \
         in text
+    s.eval("set_db [get_db stubs] .route_status routed")   # route_final_stub fixed them
     s.eval("route_final_stub -rule r")
     text = out_of(s)
     assert tracks(s) == {stub: {76.68} for stub in NETS}

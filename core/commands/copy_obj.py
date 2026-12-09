@@ -6,7 +6,9 @@ y_shift.
     copy_obj -from sp -name sp_low -y_shift -400
 
 The copy is a spine like one create_spine builds: its instances, their
-route_pin straps and pin wires, its stubs, the centre lines and routed wires
+route_pin straps and pin wires and the pin routing spec route_pin routed
+each with (.pin_spec, so legalize_placement and route_pin remake them the
+same way), its stubs, the centre lines and routed wires
 of its nets (wires, extensions, crossing boxes, shields, stub wires) and the
 vias they give, all shifted. Names: <from>_<rest> becomes <name>_<rest>
 (sp_L1_inv1 -> sp2_L1_inv1, net sp_L1_inv1_Y -> sp2_L1_inv1_Y); a name that
@@ -177,7 +179,13 @@ def _site_step(db, insts, axis, unit):
     the least common multiple over the sites of their cells (those with DEF
     rows) of the site width step (x), or of the row pitch, doubled when the
     neighbouring rows have other orientations (y). 1 without rows."""
-    sites = {db.lib_cell_row(db.inst_row(n)["ref_cell"])["site"] for n in insts}
+    return cells_site_step(db, {db.inst_row(n)["ref_cell"] for n in insts}, axis, unit)
+
+
+def cells_site_step(db, cells, axis, unit):
+    """_site_step for the sites of these lib cells (load_full_dump: no
+    instances yet)."""
+    sites = {db.lib_cell_row(c)["site"] for c in cells}
     step = 1
     for site in sorted(s for s in sites if db.site_rows_of(s)):
         if axis == 0:

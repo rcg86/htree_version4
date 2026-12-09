@@ -1,5 +1,6 @@
-"""delete_route -nets <nets>: remove the physical routing of nets; the nets
-themselves (instances, connections, route rules) stay.
+"""delete_route -nets <nets> [-global]: remove the physical routing of nets;
+the nets themselves (instances, connections, route rules) stay. -global:
+remove their global routes (route_global) instead, and nothing else.
 
     delete_route -nets [get_db stubs]
     delete_route -nets {temp_L1_inv1_Y temp_L2*}
@@ -21,7 +22,7 @@ from core.options import parse_options
 NAME = "delete_route"
 SUMMARY = "Remove the physical routing of nets (the nets stay)"
 # Options and their kind (value | flag), also used by <tab> completion.
-OPTIONS = {"-nets": "value"}
+OPTIONS = {"-nets": "value", "-net": "value", "-global": "flag"}
 
 USAGE = 1
 NO_NET = 195
@@ -31,6 +32,15 @@ SIGNAL = "SIGNAL"
 
 def run(session, argv):
     opts, _ = parse_options(NAME, argv, OPTIONS)
+    if "-net" in opts:                   # -net: the same option
+        if "-nets" in opts:
+            raise HtreeError(USAGE, "delete_route: give -nets or -net, not both")
+        opts["-nets"] = opts["-net"]
+    if opts["-global"]:
+        if "-nets" not in opts:
+            raise HtreeError(USAGE, "delete_route: -nets is required. Usage: delete_route "
+                             "-global -nets <nets>")
+        return _global(session, opts["-nets"])
     if "-nets" not in opts:
         raise HtreeError(USAGE, "delete_route: -nets is required. Usage: delete_route -nets "
                          "<nets>  (names, patterns, spine_net:, net: or stub: handles)")
@@ -70,6 +80,30 @@ def run(session, argv):
     info(f"delete_route: routing removed from {len(done)} of {given} net(s); the nets stay",
          out)
     return tuple(done)
+
+
+def _global(session, text):
+    """delete_route -global: the global routes of the nets named (names,
+    patterns, spine_net: and net: handles) go; nothing else changes."""
+    db, out = session.db, session.out
+    have = db.global_route_nets()
+    found = []
+    for word in session.split_list(text):
+        kind, _, rest = word.partition(":") if ":" in word else ("", "", word)
+        name = rest.rpartition("/")[2] if kind == "spine_net" else rest
+        if kind not in ("", "spine_net", "net"):
+            raise HtreeError(NO_NET, f"delete_route: -global takes nets, not '{word}'")
+        hits = [n for n in have if (n == name if kind else fnmatch.fnmatchcase(n, name))]
+        found += [n for n in hits if n not in found]
+    if not found:
+        warn(NOTHING, "delete_route: -global: the nets given have no global route; nothing "
+             "removed", out)
+        return ()
+    for name in found:
+        info(f"  {name}: {db.delete_global_route(name)} global route segment(s) removed", out)
+    info(f"delete_route: global routes removed from {len(found)} net(s); their routing, if "
+         f"any, stays", out)
+    return tuple(found)
 
 
 def _targets(session, text):

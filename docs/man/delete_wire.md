@@ -44,6 +44,12 @@ DESCRIPTION
     The GUI's Tools > Delete runs this command on the selected wires;
     Tools > Undo Edit runs delete_wire -undo.
 
+GLOBAL ROUTE SEGMENTS
+    global_route:<net>/<seq> handles (route_global) are deleted on their
+    own, not with route wires in one command; the rest of the global route
+    stays. -undo puts them back. delete_route -global removes a net's whole
+    global route.
+
 OPTIONS
     -wires <wires>
         Wire handles as a Tcl list, e.g. [get_db selected].

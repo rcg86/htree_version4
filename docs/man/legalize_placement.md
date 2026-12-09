@@ -2,7 +2,7 @@ NAME
     legalize_placement - put instances on the free legal sites of their cells
 
 SYNOPSIS
-    legalize_placement -inst <insts> [-keep_orientation]
+    legalize_placement -inst <insts> [-keep_orientation] [-strict]
 
 DESCRIPTION
     Moves each instance to the nearest free legal site of its cell:
@@ -88,6 +88,30 @@ DESCRIPTION
     reaching as far as other cells' straps do. With no track assignment
     numbered in x the check is not made (said so).
 
+    Clear of the routing (-strict). A cell that is not of a spine (a
+    port's buffer from connect_spine, a buffer of add_buffer_on_net, any
+    cell made by hand) also keeps clear of the routing already there, by
+    two pitches (width + spacing) of the widest route rule layer (2.88 um
+    for 0.72 wide, 0.72 spaced): its box grown by that much must touch
+      - no stub wire, stub shield or stub crossing (of any net, its own
+        input net's too: stubs are never routed again, and route_pin's
+        straps over a stub short it),
+      - no wire, crossing box, shield or via of another net (the routes
+        of its own nets are not counted: they are routed again), and
+      - no strap or pin wire of another instance,
+      - no port (a port net ends on the track crossings next to its
+        port: a cell there takes them), and
+      - nothing outside the design boundary (so its pins reach tracks
+        inside the die).
+    A site clear of all of it comes before a nearer one that is not; the
+    search looks two, four ... up to 32 cell widths + heights away for
+    one, and the spacing moves (set_place_constraint) take a clear site
+    first too. A cell with no clear site that near goes on the nearest
+    site free of cells, and is listed (HT4-352). A cell of a spine
+    (create_spine) keeps clear of nothing: it drives its stub from under
+    it, and its place is set by the spine spec tracks. Without -strict no
+    routing is looked at.
+
     Spacing (set_place_constraint). After the instances are on sites, two
     instances closer than their constraint (gap less than space_x in x and
     less than space_y in y) are moved apart, each along its spine: a cell
@@ -112,6 +136,10 @@ OPTIONS
         must match an instance. Required.
     -keep_orientation
         Keep every instance's orientation (no turning for pin access).
+    -strict
+        Cells not of a spine also keep clear of the routing already there
+        (stubs, other nets' routes, other cells' pin routes, ports, the
+        design boundary) by two route pitches; see Clear of the routing.
     -help
         Print the definition, usage, options and an example of the command.
 
@@ -119,6 +147,8 @@ RETURN VALUE
     The handles of the instances moved.
 
 EXAMPLES
+    htree> legalize_placement -inst mgt_clk_hor3__mgt_clk_ctm2_txp1_local_clk_16 -strict
+
     htree> legalize_placement -inst [get_db inst]
     legalize_placement: 33 instance(s) moved onto sites (up to 0.259 um), 0 already legal, 0 fixed (not moved)
     **WARN: (HT4-212): no free site of the cell's site and orientation within 32 cell widths + heights of temp_mirror_L7_inv6; left where they are
@@ -132,6 +162,8 @@ ERRORS
     HT4-288  WARN: signal pins with no track route_net can reach them on,
              each with the tracks in reach and why
     HT4-289  WARN: a cell cannot reach the tracks the spine spec gives it
+    HT4-352  WARN: -strict: no site clear of the routing near a cell; it
+             goes on the nearest site free of cells
     HT4-214  WARN: instances still closer than set_place_constraint (both
              fixed, or no free site far enough away)
 

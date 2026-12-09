@@ -125,6 +125,9 @@ OPTIONS
         The most that length may be; with -min_routing_distance. Default
         -min_routing_distance + 10. A wider window (e.g. 2600 .. 2700)
         leaves the router more ways to make it.
+    -guide_weight <times>
+        How many times its length a step off a net's global route
+        (route_global) costs, as route_net (default 10; 1: not followed).
     -force
         Route the fixed nets given too (see route_net;
         without it they are left, HT4-286), keeping every shape they have:

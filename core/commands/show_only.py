@@ -6,11 +6,12 @@ spines in the GUI, for debugging; -show_all draws everything again.
     show_only -object [get_db selected]
     show_only -show_all
 
-A filter on the display, over the boxes of the View panel: the other
-instances and the routing of the other nets are not drawn (and cannot be
-picked). The database does not change. What is shown of each object:
+A filter on the display, over the boxes of the View panel: the routing of
+the other nets is not drawn (and cannot be picked). Every instance stays
+drawn, its outline and its pins, whatever is given: only routing is
+filtered. The database does not change. What is shown of each object:
 
-    instance  its outline, pins, route_pin straps and pin wires, the power
+    instance  its route_pin straps and pin wires, the power
               connections optimize_pg_connection made for it, and their vias
     net       its wires with their shields, crossing boxes and vias, every
               other route shape on the net (a power net: straps, shields),
@@ -63,9 +64,9 @@ class Scope:
         if kind == "via":
             return bool(source) and self.shows(source)
         owner = name.rpartition("/")[0]
-        if kind == "inst":
-            return name in self.insts
-        if kind in ("pin", "pin_wire"):
+        if kind in ("inst", "pin"):      # every instance stays drawn, with its pins:
+            return True                  # only the routing is filtered
+        if kind == "pin_wire":
             return owner in self.insts or name in self.pins
         if kind == "strap":
             return owner in self.insts
@@ -211,7 +212,7 @@ def run(session, argv):
     if opts["-show_all"]:
         was = len(db.show_only)
         db.show_only = []
-        info("show_only: every instance and all net routing are shown again" if was else
+        info("show_only: all net routing is shown again" if was else
              "show_only: nothing was hidden", out)
         return None
     handles = resolve(session, opts["-object"])
@@ -219,8 +220,8 @@ def run(session, argv):
         raise HtreeError(1, f"show_only: -object is empty: nets, instances or spines. "
                          f"Usage: {USAGE}")
     db.show_only = handles
-    info(f"show_only: showing only {len(handles)} object(s); the other instances and net "
-         f"routing are hidden", out)
+    info(f"show_only: showing only {len(handles)} object(s); the routing of the rest is "
+         f"hidden, every instance stays shown", out)
     for title, kinds in (("Spines", ("spine",)), ("Instances", ("inst",)),
                          ("Nets", ("spine_net", "net")), ("Stubs", ("stub",))):
         n, text = _names(handles, kinds)

@@ -28,6 +28,11 @@ and pin vias, with the spec route_pin last routed the instance with. One
 routed before specs were kept (an older database) is said: run route_pin
 on it.
 
+-strict: a cell not of a spine also keeps clear of the routing there (stub
+wires and shields, other nets' routes, other cells' straps and pin wires)
+by two pitches of the widest route rule layer (class Routing); a clear site
+comes before a nearer one, and one with none is listed (HT4-352).
+
 Then the spacing of set_place_constraint: two instances closer than their
 space_x in x and space_y in y at the same time are moved apart, each along
 its spine (a cell of a vertical spine moves in y, of a horizontal one in x,
@@ -49,7 +54,7 @@ from core.placement import placed_bbox, rect_in_polygon, row_orient
 NAME = "legalize_placement"
 SUMMARY = "Place instances on the free legal sites of their cells (DEF rows, LEF SITE)"
 # Options and their kind (value | flag), also used by <tab> completion.
-OPTIONS = {"-inst": "value", "-keep_orientation": "flag"}
+OPTIONS = {"-inst": "value", "-keep_orientation": "flag", "-strict": "flag"}
 
 USAGE = 1
 NO_INST = 210
@@ -59,9 +64,16 @@ RECONNECT = 213
 TOO_CLOSE = 214
 NO_ACCESS = 288
 OFF_TRACKS = 289
+ON_ROUTES = 352
 PASSES = 20                  # spacing passes: each moves every pair still too close
 SEARCH = 200                 # sites / rows tried in a direction for a spaced-out place
 TOL = 1e-6
+# the routing a cell keeps clear of (net_wire kinds); of the cell's own nets only the
+# stubs (never routed again): their wires, crossings and shields are routed again
+ROUTE_KINDS = ("wire", "extension", "cross", "shield", "shield_ext", "stub", "stub_cross",
+               "stub_shield", "via")
+OWN_KINDS = {"wire", "extension", "cross", "shield", "shield_ext", "via"}
+BUCKET = 50.0                # um: the grid the routing shapes are looked up on
 
 
 def run(session, argv):
@@ -80,8 +92,13 @@ def run(session, argv):
                          "with ROW statements first")
     out = session.out
     boxes = {r["name"]: objects.inst_bbox(db, r) for r in db.inst_rows()}
+    keep = Routing(db, bool(opts.get("-strict")))
     moved, kept, fixed, missed, flipped, worst = [], [], [], [], [], 0.0
     had = set()                          # turned instances that had pin routes
+    # an instance with a pin on a routed net is not turned: its new pin routes would be
+    # off the route that reaches the old ones (opens, and vias on the wrong strap)
+    routed = set() if opts["-keep_orientation"] else _on_routed_nets(db, names)
+    held = []                            # of those, the ones pin access would have turned
     for name in names:
         r = db.inst_row(name)
         if (r["status"] or "placed").lower() in ("fixed", "cover"):
@@ -95,9 +112,13 @@ def run(session, argv):
         others = [b for n, b in boxes.items() if n != name and b is not None]
         orient = r["orient"] or "N"
         want = None if opts["-keep_orientation"] else _access_orient(db, name, cell, orient)
+        if want is not None and want != orient and name in routed:
+            held.append(f"{name} {orient} (would be {want})")
+            want = None
         spot = None
+        clear = keep.clear_for(name)
         if want is not None and want != orient:
-            spot = _free_site(db, r, cell, site, others, want)
+            spot = _free_site(db, r, cell, site, others, want, clear=clear)
             if spot is not None:                  # flipped: its pin routes are upside down
                 db.set_inst_orient(name, want)
                 if db.strap_rows(name):           # made again once all are placed
@@ -105,11 +126,15 @@ def run(session, argv):
                 db.set_straps(name, [])
                 flipped.append(f"{name} {orient} -> {want}")
         if spot is None:
-            spot = _free_site(db, r, cell, site, others, wide=True)
+            spot = _free_site(db, r, cell, site, others, wide=True, clear=clear)
         if spot is None:
             missed.append(name)
             continue
         x, y = spot
+        if clear is not None and not clear(placed_bbox(cell["size_x"], cell["size_y"],
+                                                       db.inst_row(name)["orient"] or "N",
+                                                       x, y)):
+            keep.left.append(name)
         dx, dy = round(x - r["x"], 6), round(y - r["y"], 6)
         if dx or dy:
             db.move_insts([name], dx, dy, pin_routes=True)
@@ -123,6 +148,7 @@ def run(session, argv):
     if missed:
         warn(NO_SITE, f"no free site of the cell's site and orientation within {WIDE[-1]} "
              f"cell widths + heights of {' '.join(missed)}; left where they are", out)
+    keep.report(out)
     slid, far = _slide_to_tracks(db, names, boxes)
     moved += [n for n, _ in slid if n not in moved]
     if slid:
@@ -132,13 +158,17 @@ def run(session, argv):
     if far:
         warn(OFF_TRACKS, f"legalize_placement: {len(far)} instance(s) cannot reach the tracks "
              f"of the spine spec: " + "; ".join(far), out)
-    spread = _spread(db, names, boxes, out)
+    spread = _spread(db, names, boxes, out, keep)
     moved += [n for n in spread if n not in moved]
     if spread and not opts["-keep_orientation"]:   # moved apart: turned the way they face now
-        again = _turn(db, spread, boxes, flipped, had)
+        again = _turn(db, spread, boxes, flipped, had, routed, held, keep)
         if again:
             moved += [n for n in again if n not in moved]
-            moved += [n for n in _spread(db, names, boxes, out) if n not in moved]
+            moved += [n for n in _spread(db, names, boxes, out, keep) if n not in moved]
+    if held:
+        info(f"  {len(held)} instance(s) on routed nets not turned for pin access (their "
+             f"nets' routes reach the pins as they are): {', '.join(held[:10])}"
+             + (" ..." if len(held) > 10 else ""), out)
     if flipped:                  # their pin routes made again, the way route_pin made them
         turned = list(dict.fromkeys(f.split()[0] for f in flipped))
         info(f"  {len(flipped)} instance(s) turned so the input pin faces the incoming net: "
@@ -157,6 +187,8 @@ def run(session, argv):
         warn(RECONNECT, f"{len(touched)} routed net(s) lost their pin routes' positions; "
              f"route them again: route_net -net {{{' '.join(touched)}}} -rule <rule>", out)
     _pin_access(db, names, touched, out)
+    from core.commands.route_global import reroute      # their global routes follow
+    reroute(session, list(moved) + [f.split()[0] for f in flipped], out)
     return tuple(f"inst:{n}" for n in moved)
 
 
@@ -256,10 +288,11 @@ def _site_between(db, r, cell, lo, hi, others):
     return best
 
 
-def _turn(db, names, boxes, flipped, had):
+def _turn(db, names, boxes, flipped, had, routed=(), held=None, keep=None):
     """Turn those of names whose input no longer faces its net (after the
-    spacing moved them) onto the nearest free site of the new orientation.
-    Returns the names turned; appends to flipped."""
+    spacing moved them) onto the nearest free site of the new orientation,
+    but those in routed (on routed nets: appended to held). Returns the
+    names turned; appends to flipped."""
     done = []
     for name in names:
         r = db.inst_row(name)
@@ -270,9 +303,14 @@ def _turn(db, names, boxes, flipped, had):
         want = _access_orient(db, name, cell, orient)
         if want is None or want == orient:
             continue
+        if name in routed:
+            if held is not None:
+                held.append(f"{name} {orient} (would be {want})")
+            continue
         site = cell["site"] if db.site_rows_of(cell["site"]) else None
         others = [b for n, b in boxes.items() if n != name and b is not None]
-        spot = _free_site(db, r, cell, site, others, want)
+        spot = _free_site(db, r, cell, site, others, want,
+                          clear=keep.clear_for(name) if keep is not None else None)
         if spot is None:
             continue
         db.set_inst_orient(name, want)
@@ -316,6 +354,101 @@ def _access_orient(db, name, cell, orient):
     return None
 
 
+class Routing:
+    """-strict: the routing a cell keeps clear of, by the margin (two
+    pitches, width + spacing, of the widest route rule layer): stub wires,
+    stub shields and stub crossings (of any net, its own too: stubs are
+    never routed again); the wires, crossings, shields and vias of other
+    nets; and the straps and pin wires of other instances. A cell of a
+    spine (spine_member) keeps clear of nothing: it drives its stub from
+    under it. Without -strict (active False) nothing is kept clear of."""
+
+    def __init__(self, db, active=True):
+        self.db, self.active, self.left = db, active, []
+        self.margin, self.grid, self.spine, self.pins, self.boundary = 0.0, {}, set(), {}, []
+        if not active:
+            return
+        row = db.conn.execute("SELECT MAX(width + spacing) FROM route_rule").fetchone()
+        self.margin = 2 * row[0] if row and row[0] else 0.0
+        marks = ",".join("?" * len(ROUTE_KINDS))
+        for r in db.conn.execute(f"SELECT net, kind, rect FROM net_wire WHERE kind IN "
+                                 f"({marks}) AND rect IS NOT NULL", ROUTE_KINDS):
+            net = r["net"]
+            if net.startswith("auto_via:net_wire:"):          # a via: of the wire's net
+                net = net[len("auto_via:net_wire:"):].rpartition("/")[0]
+            _put(self.grid, _rect(r["rect"]), (net, r["kind"]))
+        for r in db.conn.execute("SELECT x, y FROM port WHERE x IS NOT NULL"):
+            _put(self.grid, (r["x"], r["y"], r["x"], r["y"]), ("", "port"))
+        self.boundary = [float(v) for v in (db.design_row()["boundary"] or "").split()] \
+            if db.has_design() else []
+        self.spine = {r[0] for r in db.conn.execute("SELECT DISTINCT inst FROM spine_member")}
+        from core import netlist
+        self.pins = netlist.pins(db)
+
+    def clear_for(self, name):
+        """A test of a box for instance name: True when the box, grown by
+        the margin, touches none of the routing it keeps clear of; None when
+        it keeps clear of nothing (no -strict, a spine cell)."""
+        if not self.active or name in self.spine:
+            return None
+        own = set(self.pins.get(name, {}).values())
+        cells = {}                       # the other instances' straps and pin wires, as now
+        for table in ("strap", "pin_wire"):
+            for r in self.db.conn.execute(f"SELECT rect FROM {table} WHERE inst != ? AND "
+                                          f"rect IS NOT NULL", (name,)):
+                _put(cells, _rect(r["rect"]), None)
+        m = self.margin
+
+        def clear(box):
+            g = (box[0] - m, box[1] - m, box[2] + m, box[3] + m)
+            if self.boundary and not rect_in_polygon(g, self.boundary):
+                return False             # its pins reach no track inside the die
+            for rect, what in _near(self.grid, g):
+                if what[1] in OWN_KINDS and what[0] in own:
+                    continue             # its own net's route: routed again
+                if _touch(g, rect):
+                    return False
+            return not any(_touch(g, rect) for rect, _ in _near(cells, g))
+        return clear
+
+    def report(self, out):
+        if not self.active:
+            return
+        info(f"  -strict: cells (not of a spine) kept {_num(self.margin)} um clear of the "
+             f"stubs, other nets' routes, other cells' pin routes, ports and the design "
+             f"boundary", out)
+        if self.left:
+            warn(ON_ROUTES, f"legalize_placement -strict: no free site clear of the routing "
+                 f"within {WIDE[-1]} cell widths + heights of {' '.join(self.left)}; placed "
+                 f"on the nearest free site (route_pin / route_net may short there: move it "
+                 f"with move_obj)", out)
+
+
+def _rect(text):
+    return tuple(float(v) for v in text.split())
+
+
+def _put(grid, rect, what):
+    for i in range(int(rect[0] // BUCKET), int(rect[2] // BUCKET) + 1):
+        for j in range(int(rect[1] // BUCKET), int(rect[3] // BUCKET) + 1):
+            grid.setdefault((i, j), []).append((rect, what))
+
+
+def _near(grid, box):
+    seen = set()
+    for i in range(int(box[0] // BUCKET), int(box[2] // BUCKET) + 1):
+        for j in range(int(box[1] // BUCKET), int(box[3] // BUCKET) + 1):
+            for item in grid.get((i, j), ()):
+                if id(item) not in seen:
+                    seen.add(id(item))
+                    yield item
+
+
+def _touch(a, b):
+    """Sharing area (the grown box reaching a shape by less than its margin)."""
+    return a[0] < b[2] - TOL and b[0] < a[2] - TOL and a[1] < b[3] - TOL and b[1] < a[3] - TOL
+
+
 def _centre(box):
     return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
@@ -323,7 +456,7 @@ def _centre(box):
 WIDE = (1, 2, 4, 8, 16, 32)  # how far a crowded cell looks, in cell widths + heights
 
 
-def _free_site(db, r, cell, site, others, orient=None, wide=False):
+def _free_site(db, r, cell, site, others, orient=None, wide=False, clear=None):
     """The nearest (x, y) site for instance row r that overlaps none of the
     boxes in others, within one cell width + height (wide: then two, four
     ... up to WIDE[-1] of them, until one is free: a cell on a crowded spot,
@@ -331,16 +464,25 @@ def _free_site(db, r, cell, site, others, orient=None, wide=False):
     orient: look in the rows of that orientation, not r's.
     A site with the cell inside the design boundary comes before a nearer
     one where it is not: a row can be lower than the cell, so a cell in a
-    row at the edge of the die may reach across it."""
+    row at the edge of the die may reach across it.
+    clear: a test of the cell's box (Routing.clear_for): a site it passes
+    (clear of the routing) comes before a nearer one it does not, looking
+    wider for one; with none, the nearest site free of cells (inside the
+    boundary first)."""
+    fallback = None
     for k in (WIDE if wide else WIDE[:1]):
-        spot = _free_site_within(db, r, cell, site, others, orient,
-                                 k * (cell["size_x"] + cell["size_y"]))
-        if spot is not None:
+        spot, good = _free_site_within(db, r, cell, site, others, orient,
+                                       k * (cell["size_x"] + cell["size_y"]), clear)
+        if spot is not None and good:
             return spot
-    return None
+        if fallback is None:
+            fallback = spot
+    return fallback
 
 
-def _free_site_within(db, r, cell, site, others, orient, reach):
+def _free_site_within(db, r, cell, site, others, orient, reach, clear=None):
+    """(site, good) of _free_site within reach; good: inside the boundary and
+    clear (or, with no clear, any site found)."""
     w, h = cell["size_x"], cell["size_y"]
     orient = orient or r["orient"] or "N"
     query = "SELECT * FROM site_row WHERE orient = ? AND y BETWEEN ? AND ?" + \
@@ -367,17 +509,24 @@ def _free_site_within(db, r, cell, site, others, orient, reach):
     boundary = [float(v) for v in (db.design_row()["boundary"] or "").split()] \
         if db.has_design() else []
     across = None                # the nearest free site, the cell not inside the boundary
+    routed = None                # the nearest inside, on the routing (clear fails)
     for d, x, y in sorted(set(candidates)):
         if d > reach + TOL:
             break
         box = placed_bbox(w, h, orient, x, y)
         if any(_overlap(box, o) for o in others):
             continue
-        if not boundary or rect_in_polygon(box, boundary):
-            return x, y
-        if across is None:
+        inside = not boundary or rect_in_polygon(box, boundary)
+        ok = clear is None or clear(box)
+        if inside and ok:
+            return (x, y), True
+        if inside and routed is None:
+            routed = x, y
+        if not inside and across is None and (ok or clear is None):
             across = x, y
-    return across
+    if clear is None:
+        return across, across is not None
+    return (routed or across), False
 
 
 def _gaps(a, b):
@@ -390,7 +539,7 @@ def _too_close(a, b, space):
     return gx < space[0] - TOL and gy < space[1] - TOL
 
 
-def _spread(db, names, boxes, out):
+def _spread(db, names, boxes, out, keep=None):
     """Move instances apart that are closer than their set_place_constraint
     spacing (see the module doc). Returns the names of those moved."""
     from core.commands.set_place_constraint import spacings
@@ -444,7 +593,8 @@ def _spread(db, names, boxes, out):
             for n in movers:                      # half each when both may move
                 other = b if n == a else a
                 share = 0.5 if len(movers) == 2 and n == movers[0] else 1.0
-                d = _shift(db, n, other, rows, boxes, axis_of, rules, space, share)
+                d = _shift(db, n, other, rows, boxes, axis_of, rules, space, share,
+                           keep.clear_for(n) if keep is not None else None)
                 if d is not None:
                     moved.append(n)
                     worst = max(worst, d)
@@ -473,10 +623,11 @@ def _spread(db, names, boxes, out):
     return moved
 
 
-def _shift(db, name, other, rows, boxes, axis_of, rules, space, share):
+def _shift(db, name, other, rows, boxes, axis_of, rules, space, share, clear=None):
     """Move instance name away from other along its axis to the nearest free
     site that is share of the needed distance away or more and too close to
-    no third instance. Returns the distance moved, or None."""
+    no third instance (and clear of the routing, clear, when there is such a
+    site). Returns the distance moved, or None."""
     r = rows[name] = db.inst_row(name)
     cell = db.lib_cell_row(r["ref_cell"])
     a, b = boxes[name], boxes[other]
@@ -491,13 +642,24 @@ def _shift(db, name, other, rows, boxes, axis_of, rules, space, share):
     sign, dist = need[axis]
     site = cell["site"] if db.site_rows_of(cell["site"]) else None
     others = {n: bx for n, bx in boxes.items() if n != name and bx is not None}
-    for x, y in _along(db, r, cell, site, axis, sign, dist * share):
+    spots = _along(db, r, cell, site, axis, sign, dist * share)
+    found = None
+    for x, y in spots:
         box = placed_bbox(cell["size_x"], cell["size_y"], r["orient"], x, y)
         if any(_overlap(box, o) for o in others.values()):
             continue
         if any(n != other and space(name, n) and _too_close(box, o, space(name, n))
                for n, o in others.items()):
             continue
+        if clear is None or clear(box):
+            found = x, y
+            break
+        if found is None:
+            found = x, y                 # the nearest on the routing: when no site is clear
+            if clear is None:
+                break
+    if found is not None:
+        x, y = found
         dx, dy = round(x - r["x"], 6), round(y - r["y"], 6)
         db.move_insts([name], dx, dy, pin_routes=True)
         rows[name] = db.inst_row(name)
@@ -551,6 +713,19 @@ def _along(db, r, cell, site, axis, sign, least):
 def _overlap(a, b):
     """Sharing area; cells that abut (rounding included) do not overlap."""
     return a[0] < b[2] - TOL and b[0] < a[2] - TOL and a[1] < b[3] - TOL and b[1] < a[3] - TOL
+
+
+def _on_routed_nets(db, insts):
+    """The instances of insts with a pin on a net that has route wires
+    (route_net's, or its stub's: route_final_stub)."""
+    from core import netlist
+    routed = set()
+    for r in db.conn.execute("SELECT DISTINCT net FROM net_wire WHERE kind IN "
+                             "('wire', 'stub', 'extension')"):
+        net = r["net"]
+        routed.add(net[:-len("_stub")] if net.endswith("_stub") else net)
+    pins = netlist.pins(db)
+    return {n for n in insts if any(net in routed for net in pins.get(n, {}).values())}
 
 
 def _nets_of(db, insts):

@@ -37,6 +37,12 @@ DESCRIPTION
                               spec route_pin -inst (no -spec, no
                               -spec_name) routes the instance with next,
                               its old pin routes and pin vias removed
+      spine_net .route_guide, net .route_guide
+                              the route guides (create_route_guide) the
+                              net is routed in: names or route_guide:
+                              handles, a Tcl list; {} (empty): no guide.
+                              It replaces the net's guides. HT4-346 says
+                              when the net's routing now is outside them
 
     A net without a rule set uses route_rule:default. The rule is kept
     by net name, so a net rebuilt with the same name keeps it; write_db

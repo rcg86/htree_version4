@@ -410,3 +410,30 @@ def test_report_file(routed, tmp_path):
 
 def test_needs_tech(session):
     assert "HT4-025" in err(session, "check_drc")
+
+
+# -- -signal ---------------------------------------------------------------------
+
+def test_signal_only_leaves_out_power_against_power(rules):
+    s = rules
+    wires(s, "a", ("wire", "MA", "0 0 10 0.2"))
+    wires(s, "x", ("shield", "MA", "8 0.1 12 0.3", "VSS"),        # a against VSS: kept
+          ("shield", "MA", "20 0 30 0.2", "VDD"))
+    wires(s, "pg_grid:MA", ("pg_grid", "MA", "25 0.1 35 0.3", "VSS"))   # VDD against VSS
+    count, found, _ = check(s, "-check_shorts_only")
+    assert count == 2
+    count, found, text = check(s, "-check_shorts_only -signal")
+    assert found == {"Shorts": [
+        "MA {8 0.1 10 0.2}  net_wire:a/1 (a) and net_wire:x/1 (VSS) overlap 2 x 0.1"]}
+    assert "  Signal nets only (-signal)" in text
+
+
+def test_signal_only_leaves_out_power_opens(routed):
+    s = routed
+    wires(s, "extra", ("shield", "IB", "1.98 1.08 2.34 8.42", "VSS"))   # tied to nothing
+    s.eval("delete_wire -wires net_wire:sp_L2_inv1_Y/1")                # and a signal open
+    _, found, _ = check(s, "-check_open_only")
+    assert set(found) == {"Opens, signal nets", "Opens, power nets"}
+    count, found, text = check(s, "-check_open_only -signal")
+    assert list(found) == ["Opens, signal nets"] and count == 2
+    assert ("open", "power", "-") not in summary(text)

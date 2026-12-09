@@ -1,0 +1,210 @@
+# dump_spine_info: spine mgt_clk_hor1 of design cf999, 2026-11-25 21:47
+# Source it after read_tech, read_lef and read_def of that design.
+load_spine_info -version 1 -spine mgt_clk_hor1 -data {
+{"table": "spine", "name": "mgt_clk_hor1", "spec": "custom_spine_h5p2", "orientation": "horizontal", "build_direction": "+y", "x": 2700.0, "y": 10079.0, "origin": 10.0, "mirror": 1, "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "level_pitch": 2.88, "deviation": 10.0, "max_drive": 1300.0, "stub_length": 1290.0, "path": null, "root_net": null}
+{"table": "inst", "name": "mgt_clk_hor1_L1_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 2708.46, "y": 10078.24, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_L2_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 4008.42, "y": 10080.78, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_L3_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 4658.46, "y": 10083.828, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_L3_inv2", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 3358.44, "y": 10083.828, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_mirror_L1_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 2688.42, "y": 10078.24, "orient": "FN", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_mirror_L2_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 1388.46, "y": 10080.78, "orient": "FN", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_mirror_L3_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 738.42, "y": 10083.828, "orient": "FN", "status": "placed"}
+{"table": "inst", "name": "mgt_clk_hor1_mirror_L3_inv2", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 2038.44, "y": 10083.828, "orient": "FN", "status": "placed"}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L1_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "2708.647 10078.351 2709.057 10080.72", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L1_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2710.263 10077.12 2710.673 10079.858", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L1_inv1", "pin": "A", "net": "mgt_clk_hor1_primary_input", "layer": "H2", "rect": "2710.983 10078.588 2711.393 10082.16", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L1_inv1", "pin": "Y", "net": "mgt_clk_hor1_L1_inv1_Y", "layer": "H2", "rect": "2709.437 10078.428 2709.883 10085.04", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L2_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "4008.607 10080 4009.017 10082.193", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L2_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "4010.223 10081.131 4010.633 10083.6", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L2_inv1", "pin": "A", "net": "mgt_clk_hor1_L1_inv1_Y", "layer": "H2", "rect": "4010.943 10081.128 4011.353 10085.04", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L2_inv1", "pin": "Y", "net": "mgt_clk_hor1_L2_inv1_Y", "layer": "H2", "rect": "4009.397 10080.968 4009.843 10087.92", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "4658.647 10083.939 4659.057 10086.48", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "4660.263 10082.88 4660.673 10085.446", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv1", "pin": "A", "net": "mgt_clk_hor1_L2_inv1_Y", "layer": "H2", "rect": "4660.983 10084.176 4661.393 10087.0705", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv1", "pin": "Y", "net": "mgt_clk_hor1_L3_inv1_Y", "layer": "H2", "rect": "4659.437 10084.016 4659.883 10090.8", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv2", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "3358.627 10083.939 3359.037 10086.48", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv2", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "3360.243 10082.88 3360.653 10085.446", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv2", "pin": "A", "net": "mgt_clk_hor1_L2_inv1_Y", "layer": "H2", "rect": "3360.963 10081.44 3361.373 10085.606", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_L3_inv2", "pin": "Y", "net": "mgt_clk_hor1_L3_inv2_Y", "layer": "H2", "rect": "3359.417 10084.016 3359.863 10090.8", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L1_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "2690.943 10078.351 2691.353 10080.72", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L1_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2689.327 10077.12 2689.737 10079.858", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L1_inv1", "pin": "A", "net": "mgt_clk_hor1_primary_input", "layer": "H2", "rect": "2688.607 10078.588 2689.017 10082.16", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L1_inv1", "pin": "Y", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "layer": "H2", "rect": "2690.117 10078.428 2690.563 10085.04", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L2_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "1390.983 10080 1391.393 10082.193", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L2_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "1389.367 10081.131 1389.777 10083.6", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L2_inv1", "pin": "A", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "layer": "H2", "rect": "1388.647 10081.128 1389.057 10085.04", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L2_inv1", "pin": "Y", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "layer": "H2", "rect": "1390.157 10080.968 1390.603 10087.92", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "740.943 10083.939 741.353 10086.48", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "739.327 10082.88 739.737 10085.446", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv1", "pin": "A", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "layer": "H2", "rect": "738.607 10081.44 739.017 10085.606", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv1", "pin": "Y", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "layer": "H2", "rect": "740.117 10084.016 740.563 10090.8", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv2", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "2040.963 10083.939 2041.373 10086.48", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv2", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2039.347 10082.88 2039.757 10085.446", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv2", "pin": "A", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "layer": "H2", "rect": "2038.627 10081.44 2039.037 10085.606", "strap": null}
+{"table": "pin_wire", "inst": "mgt_clk_hor1_mirror_L3_inv2", "pin": "Y", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "layer": "H2", "rect": "2040.137 10084.016 2040.583 10090.8", "strap": null}
+{"table": "spine_member", "inst": "mgt_clk_hor1_L1_inv1", "level": "L1", "cell": "inv1", "driver": "", "along": 10.0, "across": 0.0}
+{"table": "spine_member", "inst": "mgt_clk_hor1_L2_inv1", "level": "L2", "cell": "inv1", "driver": "mgt_clk_hor1_L1_inv1", "along": 1310.0, "across": 2.88}
+{"table": "spine_member", "inst": "mgt_clk_hor1_L3_inv1", "level": "L3", "cell": "inv1", "driver": "mgt_clk_hor1_L2_inv1", "along": 1960.0, "across": 5.76}
+{"table": "spine_member", "inst": "mgt_clk_hor1_L3_inv2", "level": "L3", "cell": "inv2", "driver": "mgt_clk_hor1_L2_inv1", "along": 660.0, "across": 5.76}
+{"table": "spine_member", "inst": "mgt_clk_hor1_mirror_L1_inv1", "level": "L1", "cell": "inv1", "driver": "", "along": -10.0, "across": 0.0}
+{"table": "spine_member", "inst": "mgt_clk_hor1_mirror_L2_inv1", "level": "L2", "cell": "inv1", "driver": "mgt_clk_hor1_mirror_L1_inv1", "along": -1310.0, "across": 2.88}
+{"table": "spine_member", "inst": "mgt_clk_hor1_mirror_L3_inv1", "level": "L3", "cell": "inv1", "driver": "mgt_clk_hor1_mirror_L2_inv1", "along": -1960.0, "across": 5.76}
+{"table": "spine_member", "inst": "mgt_clk_hor1_mirror_L3_inv2", "level": "L3", "cell": "inv2", "driver": "mgt_clk_hor1_mirror_L2_inv1", "along": -660.0, "across": 5.76}
+{"table": "spine_stub", "name": "stub2", "driver": "mgt_clk_hor1_L3_inv2", "points": "2715 10087.64 4005 10087.64", "ref": "15 1305 8.64"}
+{"table": "spine_stub", "name": "stub1", "driver": "mgt_clk_hor1_L3_inv1", "points": "4015 10087.64 5305 10087.64", "ref": "1315 2605 8.64"}
+{"table": "spine_stub", "name": "stub2_mirror", "driver": "mgt_clk_hor1_mirror_L3_inv2", "points": "2685 10087.64 1395 10087.64", "ref": "-1305 -15 8.64"}
+{"table": "spine_stub", "name": "stub1_mirror", "driver": "mgt_clk_hor1_mirror_L3_inv1", "points": "1385 10087.64 95 10087.64", "ref": "-2605 -1315 8.64"}
+{"table": "spine_net", "name": "mgt_clk_hor1_L1_inv1_Y", "driver": "mgt_clk_hor1_L1_inv1", "loads": "mgt_clk_hor1_L2_inv1", "grp": "L1-L2", "length": 1302.88, "detour": 0.0, "route": "2710 10079 2710 10081.88;2710 10081.88 4010 10081.88", "ref_route": "10 0 10 2.88;10 2.88 1310 2.88"}
+{"table": "spine_net", "name": "mgt_clk_hor1_L2_inv1_Y", "driver": "mgt_clk_hor1_L2_inv1", "loads": "mgt_clk_hor1_L3_inv1 mgt_clk_hor1_L3_inv2", "grp": "L2-L3", "length": 1302.88, "detour": 0.0, "route": "4010 10081.88 4010 10084.76;3360 10084.76 4660 10084.76", "ref_route": "1310 2.88 1310 5.76;660 5.76 1960 5.76"}
+{"table": "spine_net", "name": "mgt_clk_hor1_L3_inv1_Y", "driver": "mgt_clk_hor1_L3_inv1", "loads": "stub1", "grp": "L3-stubs", "length": 1292.88, "detour": 0.0, "route": "4660 10084.76 4660 10087.64", "ref_route": "1960 5.76 1960 8.64"}
+{"table": "spine_net", "name": "mgt_clk_hor1_L3_inv2_Y", "driver": "mgt_clk_hor1_L3_inv2", "loads": "stub2", "grp": "L3-stubs", "length": 1292.88, "detour": 0.0, "route": "3360 10084.76 3360 10087.64", "ref_route": "660 5.76 660 8.64"}
+{"table": "spine_net", "name": "mgt_clk_hor1_mirror_L1_inv1_Y", "driver": "mgt_clk_hor1_mirror_L1_inv1", "loads": "mgt_clk_hor1_mirror_L2_inv1", "grp": "L1-L2", "length": 1302.88, "detour": 0.0, "route": "2690 10079 2690 10081.88;2690 10081.88 1390 10081.88", "ref_route": "-10 0 -10 2.88;-10 2.88 -1310 2.88"}
+{"table": "spine_net", "name": "mgt_clk_hor1_mirror_L2_inv1_Y", "driver": "mgt_clk_hor1_mirror_L2_inv1", "loads": "mgt_clk_hor1_mirror_L3_inv1 mgt_clk_hor1_mirror_L3_inv2", "grp": "L2-L3", "length": 1302.88, "detour": 0.0, "route": "1390 10081.88 1390 10084.76;2040 10084.76 740 10084.76", "ref_route": "-1310 2.88 -1310 5.76;-660 5.76 -1960 5.76"}
+{"table": "spine_net", "name": "mgt_clk_hor1_mirror_L3_inv1_Y", "driver": "mgt_clk_hor1_mirror_L3_inv1", "loads": "stub1_mirror", "grp": "L3-stubs", "length": 1292.88, "detour": 0.0, "route": "740 10084.76 740 10087.64", "ref_route": "-1960 5.76 -1960 8.64"}
+{"table": "spine_net", "name": "mgt_clk_hor1_mirror_L3_inv2_Y", "driver": "mgt_clk_hor1_mirror_L3_inv2", "loads": "stub2_mirror", "grp": "L3-stubs", "length": 1292.88, "detour": 0.0, "route": "2040 10084.76 2040 10087.64", "ref_route": "-660 5.76 -660 8.64"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_L1_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_L2_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_L3_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_L3_inv2_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "rule": "rule1"}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L1_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "2708.647 10078.24 2709.057 10080.018", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L1_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "2710.263 10078.24 2710.673 10080.018", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2710.983 10078.24 2711.393 10080.018", "shield_net": "mgt_clk_hor1_primary_input", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L1_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "2709.437 10078.24 2709.883 10080.018", "shield_net": "mgt_clk_hor1_L1_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L2_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "4008.607 10080.78 4009.017 10082.558", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L2_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "4010.223 10080.78 4010.633 10082.558", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L2_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "4010.943 10080.78 4011.353 10082.558", "shield_net": "mgt_clk_hor1_L1_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L2_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "4009.397 10080.78 4009.843 10082.558", "shield_net": "mgt_clk_hor1_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "4658.647 10083.828 4659.057 10085.606", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "4660.263 10083.828 4660.673 10085.606", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "4660.983 10083.828 4661.393 10085.606", "shield_net": "mgt_clk_hor1_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "4659.437 10083.828 4659.883 10085.606", "shield_net": "mgt_clk_hor1_L3_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv2", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "3358.627 10083.828 3359.037 10085.606", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv2", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "3360.243 10083.828 3360.653 10085.606", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv2", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "3360.963 10083.828 3361.373 10085.606", "shield_net": "mgt_clk_hor1_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_L3_inv2", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "3359.417 10083.828 3359.863 10085.606", "shield_net": "mgt_clk_hor1_L3_inv2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L1_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "2690.943 10078.24 2691.353 10080.018", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L1_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "2689.327 10078.24 2689.737 10080.018", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2688.607 10078.24 2689.017 10080.018", "shield_net": "mgt_clk_hor1_primary_input", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L1_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "2690.117 10078.24 2690.563 10080.018", "shield_net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L2_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "1390.983 10080.78 1391.393 10082.558", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L2_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "1389.367 10080.78 1389.777 10082.558", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L2_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "1388.647 10080.78 1389.057 10082.558", "shield_net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L2_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "1390.157 10080.78 1390.603 10082.558", "shield_net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "740.943 10083.828 741.353 10085.606", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "739.327 10083.828 739.737 10085.606", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "738.607 10083.828 739.017 10085.606", "shield_net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "740.117 10083.828 740.563 10085.606", "shield_net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv2", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "2040.963 10083.828 2041.373 10085.606", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv2", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "2039.347 10083.828 2039.757 10085.606", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv2", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2038.627 10083.828 2039.037 10085.606", "shield_net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:mgt_clk_hor1_mirror_L3_inv2", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "2040.137 10083.828 2040.583 10085.606", "shield_net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L1_inv1_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "2709.437 10084.32 4011.353 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L1_inv1_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "2709.437 10084.32 2709.883 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L1_inv1_Y", "seq": 3, "kind": "cross", "layer": "H2/IA", "rect": "4010.943 10084.32 4011.353 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L1_inv1_Y", "seq": 4, "kind": "shield", "layer": "IA", "rect": "2709.437 10085.76 4011.353 10086.48", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L1_inv1_Y", "seq": 5, "kind": "shield", "layer": "IA", "rect": "2709.437 10082.88 4011.353 10083.6", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "3365.28 10087.2 4656.24 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 2, "kind": "wire", "layer": "IA", "rect": "3360.963 10081.44 3366 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 3, "kind": "wire", "layer": "IA", "rect": "4655.52 10084.32 4661.393 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 4, "kind": "wire", "layer": "IB", "rect": "3365.28 10081.44 3366 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 5, "kind": "wire", "layer": "IB", "rect": "4655.52 10084.32 4656.24 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 6, "kind": "cross", "layer": "IA/IB", "rect": "4655.52 10084.32 4656.24 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 7, "kind": "cross", "layer": "IA/IB", "rect": "3365.28 10087.2 3366 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 8, "kind": "cross", "layer": "IA/IB", "rect": "4655.52 10087.2 4656.24 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 9, "kind": "cross", "layer": "IA/IB", "rect": "3365.28 10081.44 3366 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 10, "kind": "cross", "layer": "H2/IA", "rect": "4009.397 10087.2 4009.843 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 11, "kind": "cross", "layer": "H2/IA", "rect": "4660.983 10084.32 4661.393 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 12, "kind": "cross", "layer": "H2/IA", "rect": "3360.963 10081.44 3361.373 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L2_inv1_Y", "seq": 13, "kind": "shield", "layer": "IA", "rect": "3365.28 10088.64 4656.24 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv1_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "4659.437 10090.08 4659.883 10090.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv2_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "3359.417 10090.08 3359.863 10090.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "1388.647 10084.32 2690.563 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "2690.117 10084.32 2690.563 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "seq": 3, "kind": "cross", "layer": "H2/IA", "rect": "1388.647 10084.32 1389.057 10085.04", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "seq": 4, "kind": "shield", "layer": "IA", "rect": "1388.647 10085.76 2690.563 10086.48", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "seq": 5, "kind": "shield", "layer": "IA", "rect": "1388.647 10082.88 2690.563 10083.6", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "741.6 10087.2 2035.44 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 2, "kind": "wire", "layer": "IA", "rect": "738.607 10081.44 742.32 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 3, "kind": "wire", "layer": "IA", "rect": "2034.72 10081.44 2039.037 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 4, "kind": "wire", "layer": "IB", "rect": "741.6 10081.44 742.32 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 5, "kind": "wire", "layer": "IB", "rect": "2034.72 10081.44 2035.44 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 6, "kind": "cross", "layer": "IA/IB", "rect": "741.6 10087.2 742.32 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 7, "kind": "cross", "layer": "IA/IB", "rect": "2034.72 10087.2 2035.44 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 8, "kind": "cross", "layer": "IA/IB", "rect": "741.6 10081.44 742.32 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 9, "kind": "cross", "layer": "IA/IB", "rect": "2034.72 10081.44 2035.44 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 10, "kind": "cross", "layer": "H2/IA", "rect": "1390.157 10087.2 1390.603 10087.92", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 11, "kind": "cross", "layer": "H2/IA", "rect": "738.607 10081.44 739.017 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 12, "kind": "cross", "layer": "H2/IA", "rect": "2038.627 10081.44 2039.037 10082.16", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "seq": 13, "kind": "shield", "layer": "IA", "rect": "741.6 10088.64 2035.44 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "740.117 10090.08 740.563 10090.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "seq": 2, "kind": "cross", "layer": "H2/IA", "rect": "2040.137 10090.08 2040.583 10090.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv2_Y_stub", "seq": 1, "kind": "stub", "layer": "IA", "rect": "2715 10090.08 4005 10090.8", "shield_net": "mgt_clk_hor1_L3_inv2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv2_Y_stub", "seq": 2, "kind": "stub_shield", "layer": "IA", "rect": "2715 10088.64 4005 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv2_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "2715 10091.52 4005 10092.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv1_Y_stub", "seq": 1, "kind": "stub", "layer": "IA", "rect": "4015 10090.08 5305 10090.8", "shield_net": "mgt_clk_hor1_L3_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv1_Y_stub", "seq": 2, "kind": "stub_shield", "layer": "IA", "rect": "4015 10088.64 5305 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_L3_inv1_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "4015 10091.52 5305 10092.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv2_Y_stub", "seq": 1, "kind": "stub", "layer": "IA", "rect": "1395 10090.08 2685 10090.8", "shield_net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv2_Y_stub", "seq": 2, "kind": "stub_shield", "layer": "IA", "rect": "1395 10088.64 2685 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv2_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "1395 10091.52 2685 10092.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv1_Y_stub", "seq": 1, "kind": "stub", "layer": "IA", "rect": "95 10090.08 1385 10090.8", "shield_net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv1_Y_stub", "seq": 2, "kind": "stub_shield", "layer": "IA", "rect": "95 10088.64 1385 10089.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "mgt_clk_hor1_mirror_L3_inv1_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "95 10091.52 1385 10092.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "spine_spec", "name": "custom_spine_h5p2", "file": "/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/custom_spine.yaml", "yaml_text": "spine_spec:\n  name: custom_spine_h5p2\n  type: spine\n  units: um\n  point: center\n  root_net: net\n\n  constraints:\n    max_drive_length: 1300       # um of wire per driver\n    count_stub_in_drive: true    # an L7 cell's drive includes its full stub length\n\n  placement:\n    level_pitch: 2.88            # Y step between levels, and from L7 to the stubs\n    deviation: 10                # a net may exceed max_drive_length by up to 10 um\n    origin: 10                   # root (L1) this far from -location along the spine;\n                                 # with -mirror, the mirrored root as far the other way\n\n  spine:\n    orientation: horizontal\n    span: 2600                   # total X covered by the stubs (6 x 991.667 + 5 x 10)\n\n  stubs:\n    gap: 10\n    tap: center                  # driven at the midpoint\n\n  levels:\n    L1:\n      cells:\n        inv1: {input: net,track: {input : 1, output : 2}}\n    L2:\n      cells:\n              inv1: {input: L1/inv1/Y,location: 1300,track: {input : 2, output : 3} }\n    L3:\n      cells:\n              inv1: {input: L2/inv1/Y,location: 650, output: stub1,track: {input : 4, output : 5}}\n              inv2: {input: L2/inv1/Y,location: -650, output: stub2,track: {input : 4, output : 5}}"}
+{"table": "route_rule", "name": "rule1", "layer": "IA", "width": 0.72, "spacing": 0.72, "spacing_given": "true"}
+{"table": "route_rule", "name": "rule1", "layer": "IB", "width": 0.72, "spacing": 0.72, "spacing_given": "true"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "VDD_SOC", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "VDD_SOC", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "VSS", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "VSS", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_primary_input", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_primary_input", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_L1_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_L1_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_L3_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_L3_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_L3_inv2_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_L3_inv2_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_L1_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_L1_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_L1_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "II_HV_18_72_72_18_II"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_L2_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_L3_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_L3_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_L3_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_L3_inv2_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_L3_inv2_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_L3_inv2_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_mirror_L1_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "II_HV_18_72_72_18_II"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_mirror_L2_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_mirror_L3_inv1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "mgt_clk_hor1_mirror_L3_inv2_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "track_assignment", "layer": "IA", "direction": "y", "pattern": "VDD_SOC NA - NA VSS NA - NA"}
+{"table": "track_assignment", "layer": "IB", "direction": "x", "pattern": "VDD_SOC NA - NA VSS NA - NA"}
+}

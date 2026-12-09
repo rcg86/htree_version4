@@ -45,17 +45,20 @@ def test_long_enough_already_and_too_long(spine):
     s = spine
     s.eval(f"route_net -net {NET} -rule r -min_routing_distance 1")
     assert "the shortest way is long enough" in out_of(s)
-    s.eval(f"route_net -net {NET} -rule r -min_routing_distance 1 -max_routing_distance 2")
-    text = out_of(s)
-    assert "HT4-300" in text and "longer than -max_routing_distance 2" in text
+    msg = err(s, f"route_net -net {NET} -rule r -min_routing_distance 1 "
+                 f"-max_routing_distance 2")
+    assert "HT4-300" in msg and "routing is not possible" in msg
+    assert "longer than -max_routing_distance 2" in msg
+    assert not [r for r in s.db.net_wire_rows(NET) if r["kind"] == "wire"]   # not routed
 
 
-def test_no_room_says_so(spine):
+def test_no_room_is_an_error(spine):
     s = spine
-    s.eval(f"route_net -net {NET} -rule r -min_routing_distance 100000")
-    text = out_of(s)
-    assert "HT4-300" in text and "no way out and back on free tracks" in text
-    assert s.db.net_wire_rows(NET)                         # the shortest way, routed
+    msg = err(s, f"route_net -net {NET} -rule r -min_routing_distance 100000")
+    assert "HT4-300" in msg and "routing is not possible" in msg and NET in msg
+    assert "no hairpin" in msg and "no meander" in msg and "no route through a waypoint" in msg
+    assert "NOT ROUTED" in out_of(s)
+    assert not [r for r in s.db.net_wire_rows(NET) if r["kind"] == "wire"]   # left unrouted
 
 
 def test_options(spine):
@@ -70,3 +73,74 @@ def test_options(spine):
     assert route_net.DEVIATION == 10.0                     # without -max_routing_distance
     s.eval(f"route_net -net {NET} -rule r -min_routing_distance 60")
     assert "60 .. 70 um (-min_routing_distance, -max_routing_distance)" in out_of(s)
+
+
+def _want(s):
+    """A length 40 um over the net's shortest route, routed plain first."""
+    s.eval(f"route_net -net {NET} -rule r")
+    text = out_of(s)
+    short = float(text.split(f"{NET}: ")[1].split("track length ")[1].split(" um")[0])
+    return round(short + 40, 2)
+
+
+def _no_violations(s):
+    s.eval("check_drc")
+    drc = out_of(s)
+    assert not [l for l in drc.splitlines() if NET in l and "{" in l]
+
+
+def test_a_meander_where_no_hairpin_fits(spine, monkeypatch):
+    s = spine
+    want = _want(s)
+    real = route_net._detour_folds
+    # no hairpin (as in a narrow channel): the meander of 2 legs or more makes it
+    monkeypatch.setattr(route_net, "_detour_folds", lambda *a: None if a[-1] == 1 else real(*a))
+    s.eval(f"route_net -net {NET} -rule r -min_routing_distance {want} "
+           f"-max_routing_distance {want + 10}")
+    got, text = lengths(s)
+    assert want <= got <= want + 10
+    assert "a meander of 2 legs" in text and "HT4-300" not in text
+    _no_violations(s)
+
+
+def test_a_waypoint_where_no_meander_fits(spine, monkeypatch):
+    s = spine
+    want = _want(s)
+    monkeypatch.setattr(route_net, "_detour_folds", lambda *a: None)
+    s.eval(f"route_net -net {NET} -rule r -min_routing_distance {want} "
+           f"-max_routing_distance {want + 10}")
+    got, text = lengths(s)
+    assert want <= got <= want + 10
+    assert "through a waypoint at {" in text and "HT4-300" not in text
+    _no_violations(s)
+
+
+def test_the_hairpin_is_still_taken_first(spine):
+    s = spine
+    want = _want(s)
+    s.eval(f"route_net -net {NET} -rule r -min_routing_distance {want} "
+           f"-max_routing_distance {want + 10}")
+    _, text = lengths(s)
+    line = next(l for l in text.splitlines() if "route length" in l and "asked" in l)
+    assert "and back, 2 turn(s)" in line and "meander" not in line and "waypoint" not in line
+
+
+def test_a_window_narrower_than_the_step_says_so(spine):
+    s = spine
+    want = _want(s)
+    msg = err(s, f"route_net -net {NET} -rule r -min_routing_distance {want + 0.1} "
+                 f"-max_routing_distance {want + 0.2}")
+    assert "HT4-300" in msg and ("um a detour changes the length by" in msg
+                                 or "give a window at least" in msg)
+
+
+def test_obeys_directions():
+    from types import SimpleNamespace as NS
+    from core.commands.route_net import H, V, _obeys_directions
+    terms = [NS(direction="horizontal"), NS(direction=None)]
+    driver = (H, 0, 0)
+    along = NS(reached={0: driver, 1: (V, 5, 5)}, edges={(driver, (H, 1, 0))})
+    up = NS(reached={0: driver, 1: (V, 5, 5)}, edges={(driver, (V, 0, 0))})
+    assert _obeys_directions(along, terms) and not _obeys_directions(up, terms)
+    terms[0].direction = "vertical"            # on the H layer: only a via leaves it
+    assert _obeys_directions(up, terms) and not _obeys_directions(along, terms)

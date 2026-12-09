@@ -553,7 +553,7 @@ def test_read_db_of_schema_22(stacked, tmp_path):
     assert len(found) == 3 and [r[1] for r in table(other, "n")] == ["V_H2_G1", None, None]
     other.eval(f"write_db {tmp_path}/new.db")
     con = sqlite3.connect(tmp_path / "new.db")
-    assert con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "27"
+    assert con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "28"
     assert con.execute("SELECT via_def FROM net_wire WHERE kind = 'insert_via'").fetchall() == \
         [("V_H2_G1",)]
 

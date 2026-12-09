@@ -6,7 +6,7 @@ SYNOPSIS
     route_net -net <nets> -rule <route_rule> [-via_weight <um>]
               [-shield] [-shield_nets {<left/above> <right/below>}]
               [-min_routing_distance <um> [-max_routing_distance <um>]]
-              [-force] [-eco]
+              [-force] [-eco] [-guide_weight <times>]
 
 DESCRIPTION
     Routes each net on two layers of the route rule: its first horizontal
@@ -226,7 +226,10 @@ DESCRIPTION
     are removed before any of them is routed, so none of the old routing
     blocks the new (after move_obj -legal, for example). Their stub wires
     stay (route_final_stub's). The
-    net's .route_rule is set to -rule. Wires and boxes are drawn in the
+    net's .route_rule is set to -rule, and -shield and the -shield_nets
+    given are kept with the net: the GUI's right-click "Route ECO this
+    net" (on a wire of the net, or a selected net) runs route_net -eco
+    -net <net> -rule <rule> [-shield] [-shield_nets {..}] with them. Wires and boxes are drawn in the
     GUI under "Routes (route_pin, route_net)": wires in their layer colour,
     crossing boxes as white outlines. The via of a crossing box is drawn
     under "Vias", with the via_<bottom>_<top> row of the layer list
@@ -271,14 +274,41 @@ DESCRIPTION
     the one whose length is in -min_routing_distance ..
     -max_routing_distance, then with the fewest turns (layer changes:
     the way where the tracks are free, so the route needs no more jogs),
-    then the length nearest -min_routing_distance. The report gives the
-    length, the way and leg, the turns and the length to each load. A
-    route the shortest way already long enough is kept; one longer than
-    -max_routing_distance, or one no hairpin on free tracks can make long
-    enough, is routed the shortest way with a warning (HT4-300). A
-    length a little over -max_routing_distance (the leg steps a whole
-    track) is said too. Shields, power links and vias follow the route
-    as made.
+    then the length nearest -min_routing_distance. A leg whose jog is
+    blocked where it would end ends earlier, where the jog is free.
+    Where no hairpin is long enough (a narrow channel: the straight free
+    run from the driver is short), a meander: 2, 3 or 4 legs along the
+    same axis, each back the other way one track over, all as long as the
+    first where they are free, then the shortest way to the loads; fewer
+    legs first. Where no meander is long enough either (the tracks beside
+    the route are taken), a way through a waypoint: the free crossing,
+    within reach, whose wire from the driver plus its wire on to the
+    nearest load is nearest the asked length; the driver's crossing to it
+    the cheapest way, then on to the loads the cheapest way not back over
+    the first part, bending round what is in the way. The report gives
+    the length, the way (out and back, a meander of n legs, or through a
+    waypoint at {x y}), the turns and the length to each load. A route
+    the shortest way already long enough is kept.
+
+    The window is a hard constraint. A net whose shortest route is
+    already longer than -max_routing_distance, or that none of the three
+    (hairpin, meander, waypoint) can make -min_routing_distance ..
+    -max_routing_distance long (nor one the whole track steps of a leg
+    take past -max_routing_distance), is NOT routed: its old routing is
+    gone and it gets no wires. The other nets of the command are routed,
+    then route_net fails with HT4-300 naming each such net and why.
+    Shields, power links and vias follow the route as made.
+
+GLOBAL ROUTE
+    A net with a global route (route_global) is routed along it as a soft
+    corridor: a step along a track off the global route costs
+    -guide_weight times its length, a step on it its length. The run's grid
+    covers the whole global route. Spine spec tracks, pin routing
+    directions and the design boundary stay hard limits, so the route
+    leaves the global route where they, pin access or a blockage make it,
+    and where leaving saves more than -guide_weight times the wire. The
+    report says how much of the route is on the global route and where it
+    leaves it. The global route stays (delete_route -global removes it).
 
 OPTIONS
     -net <nets>
@@ -292,6 +322,9 @@ OPTIONS
     -rule <route_rule>
         A rule from create_route_rule with at least one horizontal and one
         vertical layer. Not 'default'. Required.
+    -guide_weight <times>
+        How many times its length a step off the net's global route costs
+        (default 10, at least 1; 1: the global route is not followed).
     -via_weight <um>
         Cost of one layer change, in um of wire. Default 5; 0 counts wire
         length only.
@@ -318,7 +351,8 @@ OPTIONS
         connect_pin or connect_spine put on the net, a strap still on
         SIGNAL) are routed, from the nearest point of the existing wires;
         only those new wires, their crossing boxes, shields and power links
-        are added. The net stays fixed.
+        are added. The net stays fixed. See also Stubs with -eco and
+        -force below.
     -eco
         Mend the nets that are open or shorted, keep the rest. Of the nets
         of -net (without -net: every net), those check_drc finds a signal
@@ -337,6 +371,18 @@ OPTIONS
         shapes stay, and they stay fixed; only a wire fixed on its own is
         not taken out of a short. -net is optional with -eco: every net,
         the stubs left to route_final_stub (an open one is said).
+
+        Stubs with -eco and -force. The stubs routed before stay exactly
+        as they are, also when they lie on another track than the one
+        route_net keeps free for them (as after load_full_dump or
+        copy_obj; a plain route_net takes those out, HT4-279): they are
+        said ("left as they are") and are the net's own wires, which a
+        new load is routed to. A pin already on the kept route needs no
+        crossing of its own (a leaf whose spine spec track is taken by
+        its stub is not in the way). When every pin routed to is a cell
+        that is not the spine's (the buffer connect_spine puts toward a
+        port, a load of connect_pin), the branch to it is not held to
+        the spine spec tracks: only real shapes block it.
     -help
         Print the definition, usage, options and an example of the command.
 
@@ -465,9 +511,14 @@ ERRORS
              connected to it (left to the top level)
     HT4-287  WARN: a fixed wire is not on a signal track (or every
              crossing on it is blocked): the route does not join it
-    HT4-300  WARN: a route cannot be made -min_routing_distance ..
-             -max_routing_distance long (routed the shortest way), or
-             is a little longer than -max_routing_distance
+    HT4-300  routing is not possible within -min_routing_distance ..
+             -max_routing_distance: no hairpin, meander or waypoint
+             route is that long, or the shortest is longer than
+             -max_routing_distance; those nets are left unrouted (the
+             other nets of the command are routed)
+    HT4-345  routing is not possible inside a net's route guides
+             (or out of its exclude areas): those nets are left
+             unrouted (the other nets of the command are routed)
     HT4-312  WARN: -eco: a short it does not mend (a strap, pin route,
              stub wire, shield or fixed wire of the net), a stub with no
              wire, or an open or short left after routing
@@ -476,5 +527,5 @@ ERRORS
     HT4-297  WARN: vias that no definition of their layer pair fits
 
 SEE ALSO
-    route_track, create_route_rule, route_pin, assign_track_for_route,
+    route_track, create_route_guide, create_route_rule, route_pin, assign_track_for_route,
     create_spine, set_db, get_db, gui_show, assign_via_for_route

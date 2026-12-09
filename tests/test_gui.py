@@ -282,6 +282,7 @@ def test_menu_and_toolbar(loaded):
     assert menus == {"File": ["Close Window"],
                      "Edit": ["Select", "Stretch", "Move", "Snap (tracks, edges, grid)", "Delete",
                               "Undo Edit", "Move Spine...", "Swap Spine Head", "Highlight...",
+                              "Manual Route...",
                               "Shortcuts..."],
                      "View": ["Fit", "Zoom In", "Zoom Out", "Zoom Selected", "Blink Selected",
                               "Ruler", "Clear Rulers", "Show View Panel",
@@ -328,7 +329,7 @@ def test_shortcuts_list_and_create(loaded, tmp_path, monkeypatch):
         ["Fit", "Zoom In", "Zoom Out", "Zoom Selected", "Blink Selected", "Ruler",
          "Clear Rulers", "Select", "Stretch", "Move", "Snap (tracks, edges, grid)",
          "Delete", "Undo Edit", "Move Spine...", "Swap Spine Head", "Highlight...",
-         "Clear Selection", "Shortcuts..."]                                       # all but Close Window
+         "Manual Route...", "Clear Selection", "Shortcuts..."]                                       # all but Close Window
     assert w.act_delete.shortcut().isEmpty()                  # Delete: none until created
     assert w.set_user_shortcut("delete", "Del") is None
     assert w.act_delete.shortcut() == QKeySequence("Del")
@@ -605,10 +606,12 @@ def test_right_drag_selects_touching(loaded):
     assert loaded.eval("get_db selected") == "port:top/a"
     assert abs(w.canvas.transform().m11()) == before            # no zoom
     assert not w.canvas._rband.isVisible()
-    # a right click alone keeps the selection
+    # a right click alone keeps the selection, and opens the menu
     p = w.canvas.mapFromScene(scene(10.4, -0.4))
     _drag(w, p, p, button=Qt.RightButton)
     assert loaded.eval("get_db selected") == "port:top/a"
+    assert [a.text() for a in w.open_menu.actions()] == ["Show all", "Deselect all"]
+    w.open_menu.close()
     # Ctrl+right drag adds; a box touching nothing with plain right drag clears
     w.canvas.fit()
     _drag(w, w.canvas.mapFromScene(scene(19.95, 0.1)), w.canvas.mapFromScene(scene(25, -1)),

@@ -25,7 +25,7 @@ their preferred direction (a horizontal layer: DEF TRACKS Y).
 import bisect
 import math
 
-from PySide6.QtCore import QLineF, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QLineF, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF, QTransform
 from PySide6.QtWidgets import (QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem,
                                QGraphicsPolygonItem, QGraphicsRectItem, QGraphicsScene,
@@ -55,7 +55,12 @@ LAYER_KEY = 4             # ... and, for a route shape, its layer
 NET_KEY = 5               # ... and the net a route shape or a via is on
 SOURCE_KEY = 6            # ... and, for a via, the wire it is derived from
 # Route shapes the Tools > Stretch and Move edit modes change (move_wire, stretch_wire).
-EDITABLE = ("net_wire:", "strap:", "pin_wire:")
+EDITABLE = ("net_wire:", "strap:", "pin_wire:", "global_route:")
+GLOBAL = "global_route:"      # route_global segments: thick lines, moved onto signal tracks
+GLOBAL_PIXELS = 4             # their pen, at every zoom
+GUIDE_INCLUDE = "#4caf50"     # route_guide: an area a net is routed inside
+GUIDE_EXCLUDE = "#ef5350"     # route_guide -exclude: an area kept free
+END_PIXELS = 12               # a global route's end: driver a filled square, load a ring
 EDGE_PIXELS = 5           # Stretch: an edge this close to the cursor is picked
 MAX_LABELS = 2000         # more pins than this in view: no labels until zoomed in
 SELECT_COLOR = "#ffff00"
@@ -70,6 +75,8 @@ BLINK_MIN_PIXELS = 30     # the blink marker is at least this big on screen
 ZOOM_MIN_UM = 5.0         # zoom selected shows at least this much of the layout
 RULER_COLOR = "#00e5ff"
 FLY_COLOR = "#ff80ab"         # flylines of the selection (Objects > Flyline)
+STUB_COLOR = "#76ff03"        # Objects > Show stub: every stub, over the layout
+STUB_ALPHA = 110              # ... the fill of a stub wire
 MOVE_COLOR = "#ffb300"        # Move Spine: the preview of the moved spine
 HEAD_COLOR = "#ff5252"        # ... and the arrow at its head
 HEAD_PIXELS = 16              # the arrow's length on screen
@@ -78,6 +85,16 @@ MARKER_MIN_PIXELS = 12        # a marker is at least this big on screen
 MARKER_WIDE = 3               # pen of the marker of the violation being debugged (others 1)
 ARROWS = {Qt.Key_Left: "left", Qt.Key_Right: "right", Qt.Key_Up: "up", Qt.Key_Down: "down"}
 SNAP_PIXELS = 10          # the ruler snaps to a drawn edge this close to the cursor
+
+
+def _global_look(color):
+    """(pen, brush) of a global route box: its net's colour, filled."""
+    c = QColor(color)
+    pen = QPen(c, 2)
+    pen.setCosmetic(True)
+    fill = QColor(c)
+    fill.setAlpha(150)
+    return pen, QBrush(fill)
 
 
 def scene(x, y):
@@ -157,7 +174,11 @@ class LayoutCanvas(QGraphicsView):
     # dragged from one coordinate to another (handle, edge, to, from).
     wiresMoved = Signal(list, float, float)
     wireStretched = Signal(str, str, float, float)
+    instsMoved = Signal(list, float, float)      # Move tool: inst handles, dx, dy (um)
     trackStep = Signal(str)                  # Move tool, Shift+arrow: up|down|left|right
+    # A right click without a drag: the object under the cursor ("" for none) and
+    # the global position, for the wire menu (select net, show only, check_drc).
+    contextRequested = Signal(str, QPoint)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -177,8 +198,8 @@ class LayoutCanvas(QGraphicsView):
         self.visible_layers = set()
         self.show = {"boundary": True, "ports": True, "tracks": False, "cells": True,
                      "pins": True, "labels": False, "spine": True, "routes": True,
-                     "vias": True, "rows": False, "flylines": False,
-                     "violation_marker": True}
+                     "vias": True, "rows": False, "flylines": False, "stubs": False, "global": True,
+                     "guides": True, "violation_marker": True}
         self.rows_hidden = set()             # sites whose rows are not drawn
         self.assign_hidden = set()           # (layer, net) of assigned tracks not drawn
         self.class_hidden = set()            # (layer, signal|power|ground) not drawn
@@ -213,6 +234,10 @@ class LayoutCanvas(QGraphicsView):
         self.shift_arrow = None
         self.move_items = []
         self.fly_items = []                  # flylines of the selection
+        self.stub_items = []                 # Show stub: the stubs drawn over all
+        # Edit > Manual Route while Draw is on: gets the left clicks (click(p)),
+        # the mouse moves (move(p)) and right click / Esc (cancel()), model points.
+        self.click_tool = None
         # Violation markers: the box of each violation of the last check_drc (model
         # coordinates), and the one being debugged. Painted, not scene items.
         self.markers = []
@@ -237,8 +262,11 @@ class LayoutCanvas(QGraphicsView):
         self.spine_items = []
         self.move_items = []                 # deleted by clear(); Move Spine draws it again
         self.fly_items = []                  # ... and the window its flylines
+        self.stub_items = []                 # ... and its stubs (show_stubs)
         self.strap_items = {}                # layer -> route_pin strap items
         self.via_items = {}                  # via row of the layer list -> cut and pad items
+        self.global_marks = []               # global routes' driver / load end markers
+        self.guide_items = []                # route_guide areas
         self.visible_layers = set(visible_layers)
         if layout.boundary:
             poly = QPolygonF([scene(x, y) for x, y in
@@ -268,6 +296,8 @@ class LayoutCanvas(QGraphicsView):
         self._add_spines(layout)
         self._add_straps(layout, colors)
         self._add_vias(layout.vias, colors)
+        self._add_global_ends(layout)
+        self._add_route_guides(layout)
         self.content = self._content_rect()
         if not self.content.isEmpty():
             pad = PAN_MARGIN * max(self.content.width(), self.content.height())
@@ -383,6 +413,49 @@ class LayoutCanvas(QGraphicsView):
             item.setZValue(15)
             item.setVisible(self.show["flylines"])
 
+    def set_stubs(self, rects, lines):
+        """Objects > Show stub: the stubs of the design drawn over the layout
+        and the highlight in STUB_COLOR (not selectable), on every layer:
+        rects (x1, y1, x2, y2), the stub wires route_final_stub made; lines
+        [(x, y), ...], the centre line of each stub (create_spine), so a stub
+        shows before it is routed. Visible only while show['stubs'] is on."""
+        for item in self.stub_items:
+            self.scene().removeItem(item)
+        pen = QPen(QColor(STUB_COLOR), 2)
+        pen.setCosmetic(True)
+        fill = QColor(STUB_COLOR)
+        fill.setAlpha(STUB_ALPHA)
+        items = []
+        for x1, y1, x2, y2 in rects:
+            items.append(self.scene().addRect(
+                QRectF(scene(x1, y1), scene(x2, y2)).normalized(), pen, QBrush(fill)))
+        line_pen = QPen(QColor(STUB_COLOR), 3, Qt.DashLine)
+        line_pen.setCosmetic(True)
+        for pts in lines:
+            for a, b in zip(pts, pts[1:]):
+                items.append(self.scene().addLine(QLineF(scene(*a), scene(*b)), line_pen))
+        for item in items:
+            item.setZValue(14)                # under the flylines, over the rest
+            item.setVisible(self.show["stubs"])
+        self.stub_items = items
+
+    def wire_preview(self, a, b, rect):
+        """Items of the wire Manual Route is drawing: its shape rect (x1, y1,
+        x2, y2) and its centre line a -> b, model coordinates."""
+        pen = QPen(QColor(RULER_COLOR), 1)
+        pen.setCosmetic(True)
+        fill = QColor(RULER_COLOR)
+        fill.setAlpha(90)
+        x1, y1, x2, y2 = rect
+        box = self.scene().addRect(QRectF(scene(x1, y1), scene(x2, y2)).normalized(), pen,
+                                   QBrush(fill))
+        line_pen = QPen(QColor(RULER_COLOR), 2, Qt.DashLine)
+        line_pen.setCosmetic(True)
+        line = self.scene().addLine(QLineF(scene(*a), scene(*b)), line_pen)
+        for item in (box, line):
+            item.setZValue(30)
+        return [box, line]
+
     def clear_move_preview(self):
         for item in self.move_items:
             self.scene().removeItem(item)
@@ -401,7 +474,8 @@ class LayoutCanvas(QGraphicsView):
         """route_pin straps and pin wires: the layer colour, see-through so the
         cell and its pins show beneath. Straps are labelled with the net, pin
         wires with the pin; pin wires are drawn over the straps."""
-        self.add_route_shapes(layout.straps + layout.pin_wires + layout.net_wires, colors)
+        self.add_route_shapes(layout.straps + layout.pin_wires + layout.net_wires
+                              + layout.global_routes, colors)
 
     def add_route_shapes(self, shapes, colors):
         sc = self.scene()
@@ -411,7 +485,9 @@ class LayoutCanvas(QGraphicsView):
             fill.setAlpha(110)
             x1, y1, x2, y2 = st.rect
             rect = QRectF(scene(x1, y2), scene(x2, y1))
-            if st.outline:                # route_net crossing box, over the wires
+            if st.thick:                  # a global route: a box in its net's colour
+                item = sc.addRect(rect, *_global_look(st.color or color.name()))
+            elif st.outline:              # route_net crossing box, over the wires
                 item = sc.addRect(rect, QPen(QColor("#ffffff"), 0), QBrush(Qt.NoBrush))
             else:
                 item = sc.addRect(rect, QPen(color, 0), QBrush(fill))
@@ -421,10 +497,72 @@ class LayoutCanvas(QGraphicsView):
             item.setData(CLASS_KEY, st.cls)
             item.setData(LAYER_KEY, st.layer)
             item.setData(NET_KEY, st.net)
-            item.setZValue(7 if st.outline else 3.5 if st.under else
+            item.setZValue(8 if st.thick else 7 if st.outline else 3.5 if st.under else
                            6 if st.handle.startswith("net_wire:") else 5 if st.label else 4)
             self.strap_items.setdefault(st.layer, []).append(item)
             self.owner_items.setdefault(st.handle, []).append(item)
+
+    def _add_global_ends(self, layout):
+        """The ends of the global routes, at their pins (the pin pieces lead
+        there): a marker END_PIXELS at every zoom in the net's colour, a
+        filled square at the driver (an output), a ring at a load (an input).
+        Not selectable."""
+        sc = self.scene()
+        half = END_PIXELS / 2
+        for e in layout.global_ends:
+            color = QColor(e.color)
+            pin = e.pin or e.point
+            if e.driver:
+                item = sc.addRect(QRectF(-half, -half, END_PIXELS, END_PIXELS),
+                                  QPen(QColor("#ffffff"), 1), QBrush(color))
+            else:
+                item = sc.addEllipse(QRectF(-half, -half, END_PIXELS, END_PIXELS),
+                                     QPen(color, 3), QBrush(Qt.NoBrush))
+            item.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
+            item.setPos(scene(*pin))
+            item.setZValue(9)
+            item.setData(NET_KEY, e.net)
+            item.setToolTip(f"{e.net}: {'driver (output)' if e.driver else 'load (input)'}")
+            self.global_marks.append(item)
+
+    def _add_route_guides(self, layout):
+        """Route guide areas (create_route_guide): an area nets are routed
+        inside, a dashed green outline with a faint fill; an area kept free,
+        a red outline, hatched. The guide's name at the top left corner; the
+        tooltip gives its nets. Over the routes, not selectable (clicks go to
+        what is under them)."""
+        sc = self.scene()
+        for g in layout.route_guides:
+            x1, y1, x2, y2 = g.rect
+            color = QColor(GUIDE_EXCLUDE if g.exclude else GUIDE_INCLUDE)
+            pen = QPen(color, 2)
+            pen.setCosmetic(True)
+            if g.exclude:
+                brush = QBrush(color, Qt.BDiagPattern)
+                brush.setTransform(QTransform())
+            else:
+                pen.setStyle(Qt.DashLine)
+                fill = QColor(color)
+                fill.setAlpha(28)
+                brush = QBrush(fill)
+            item = sc.addRect(QRectF(scene(x1, y2), scene(x2, y1)), pen, brush)
+            item.setZValue(8)
+            item.setAcceptedMouseButtons(Qt.NoButton)
+            item.setAcceptHoverEvents(False)
+            who = "every net" if g.all_nets else " ".join(g.nets) or "no net assigned"
+            what = "kept out of (-exclude)" if g.exclude else "routed only inside"
+            item.setToolTip(f"route guide {g.name} {{{' '.join(f'{c:g}' for c in g.rect)}}}: "
+                            f"{who}: {what}")
+            nets = "*" if g.all_nets or not g.nets else " ".join(g.nets)
+            item.setData(NET_KEY, nets)
+            label = sc.addSimpleText(g.name + (" (exclude)" if g.exclude else ""))
+            label.setBrush(QBrush(color))
+            label.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
+            label.setPos(scene(x1, y2))
+            label.setZValue(8)
+            label.setAcceptedMouseButtons(Qt.NoButton)
+            label.setData(NET_KEY, nets)
+            self.guide_items += [item, label]
 
     def _add_vias(self, shapes, colors):
         """The vias (ViaShape), over the wires and under the crossing boxes,
@@ -504,13 +642,30 @@ class LayoutCanvas(QGraphicsView):
             for item in items:
                 item.setVisible(on and self._class_shown(layer, item) and self._only(item))
         for layer, items in self.strap_items.items():
-            on = self.show["routes"] and layer in self.visible_layers
             for item in items:
-                item.setVisible(on and self._class_shown(layer, item) and self._only(item))
+                item.setVisible(self._route_shown(layer, item))
         self._show_vias()
+        for item in self.global_marks:
+            net = item.data(NET_KEY)
+            item.setVisible(self.show["global"] and (
+                self.only is None or self.only.shows(f"global_route:{net}/0", net)))
+        for item in self.guide_items:         # shown with any of its nets
+            nets = (item.data(NET_KEY) or "*").split()
+            item.setVisible(self.show["guides"] and (
+                self.only is None or nets == ["*"]
+                or any(self.only.shows(f"net_wire:{n}/0", n) for n in nets)))
         for item in self.fly_items:
             item.setVisible(self.show["flylines"])
+        for item in self.stub_items:
+            item.setVisible(self.show["stubs"])
         self.viewport().update()
+
+    def _route_shown(self, layer, item):
+        """Is a route shape drawn: Routes on (Global route for a global route
+        segment), its layer ticked, its class shown, within show_only."""
+        key = "global" if (item.data(HANDLE_KEY) or "").startswith(GLOBAL) else "routes"
+        return self.show[key] and layer in self.visible_layers and \
+            self._class_shown(layer, item) and self._only(item)
 
     def _class_shown(self, layer, item):
         return (layer, item.data(CLASS_KEY) or "signal") not in self.class_hidden
@@ -1040,7 +1195,7 @@ class LayoutCanvas(QGraphicsView):
         drag, self._edit_drag = self._edit_drag, None
         if drag is None:
             return
-        if drag["kind"] == "move":
+        if drag["kind"] in ("move", "inst"):
             for item in drag["items"]:
                 item.setPos(0, 0)
         else:
@@ -1077,9 +1232,8 @@ class LayoutCanvas(QGraphicsView):
         drawn = {layer: len(items) for layer, items in self.strap_items.items()}
         self.add_route_shapes(shapes, {l.name: l.color for l in self.layout.layers})
         for layer, items in self.strap_items.items():     # the new ones only: as apply_visibility
-            on = self.show["routes"] and layer in self.visible_layers
             for item in items[drawn.get(layer, 0):]:
-                item.setVisible(on and self._class_shown(layer, item) and self._only(item))
+                item.setVisible(self._route_shown(layer, item))
         self._apply_paint()
 
     def _drop_route_items(self, gone):
@@ -1101,9 +1255,14 @@ class LayoutCanvas(QGraphicsView):
     @staticmethod
     def _editable(item):
         h = item.data(HANDLE_KEY) or ""
-        return h.startswith(EDITABLE) and isinstance(item, QGraphicsRectItem)
+        return h.startswith(EDITABLE) and (isinstance(item, QGraphicsRectItem) or
+                                           (h.startswith(GLOBAL)
+                                            and isinstance(item, QGraphicsLineItem)))
 
     def _rect_of(self, item):
+        if isinstance(item, QGraphicsLineItem):   # a global route: its centre line
+            (ax, ay), (bx, by) = model(item.line().p1()), model(item.line().p2())
+            return min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)
         r = item.rect()
         (x1, y2), (x2, y1) = model(r.topLeft()), model(r.bottomRight())
         return x1, y1, x2, y2
@@ -1117,8 +1276,9 @@ class LayoutCanvas(QGraphicsView):
         box = QRect(view_point.x() - r, view_point.y() - r, 2 * r + 1, 2 * r + 1)
         best = None
         for item in self.items(box):
-            if not (item.isVisible() and self._editable(item)):
-                continue
+            if not (item.isVisible() and self._editable(item)) or \
+                    (item.data(HANDLE_KEY) or "").startswith(GLOBAL):
+                continue                  # a global route is moved, not stretched
             x1, y1, x2, y2 = self._rect_of(item)
             inside_y = y1 - tol <= py <= y2 + tol
             inside_x = x1 - tol <= px <= x2 + tol
@@ -1143,22 +1303,90 @@ class LayoutCanvas(QGraphicsView):
                                "scene_rect": item.rect(), "to": r[EDGE_INDEX[edge]],
                                "from": r[EDGE_INDEX[edge]]}
             return True
-        item = self._item_at(view_point, accept=self._editable)
+        # a selected wire under the cursor, then a selected instance holding it (its
+        # straps cover it), then any wire, then the instance under the cursor
+        item = self._item_at(view_point, accept=lambda i: self._editable(i) and
+                             i.data(HANDLE_KEY) in self.selected)
         if item is None:
-            return False
+            inst = self._inst_drag_at(view_point, selected=True)
+            if inst is not None:
+                return self._start_inst_drag(inst, p)
+            item = self._item_at(view_point, accept=self._editable)
+        if item is None:
+            inst = self._inst_drag_at(view_point, selected=False)
+            if inst is None:
+                return False
+            under = self._item_at(view_point, accept=lambda i: (i.data(OWNER_KEY) or "")
+                                  .startswith(("inst:", "pin:")))
+            return self._start_inst_drag(inst, p, under.data(OWNER_KEY) if under else inst)
         handle = item.data(HANDLE_KEY)
-        handles = [h for h in self.selected if h.startswith(EDITABLE)] \
+        same = (lambda h: h.startswith(GLOBAL)) if handle.startswith(GLOBAL) else \
+            (lambda h: h.startswith(EDITABLE) and not h.startswith(GLOBAL))
+        handles = [h for h in self.selected if same(h)] \
             if handle in self.selected else [handle]
         items = [i for h in handles for i in self.owner_items.get(h, [])]
         r = self._rect_of(item)
         horizontal = r[2] - r[0] >= r[3] - r[1]
         layer = item.data(LAYER_KEY) or ""
+        if handle.startswith(GLOBAL):     # across its layer's direction, signal tracks only
+            horizontal = self.layout.layer_direction(layer) == "y"
+            tracks = self.layout.signal_tracks.get(layer, [])
+        else:
+            tracks = track_coords(self.layout, layer, "y" if horizontal else "x") \
+                if "/" not in layer else []
         self._edit_drag = {"kind": "move", "item": item, "handles": sorted(handles),
                            "items": items, "start": p, "rect": r, "horizontal": horizontal,
-                           "tracks": track_coords(self.layout, layer, "y" if horizontal else "x")
-                           if "/" not in layer else [], "delta": (0.0, 0.0)}
+                           "tracks": tracks, "delta": (0.0, 0.0),
+                           "across": handle.startswith(GLOBAL)}
         self.viewport().setCursor(Qt.ClosedHandCursor)
         return True
+
+    def _inst_drag_at(self, view_point, selected):
+        """The instance handle the Move tool drags from view_point: one of the
+        selected instances whose outline holds the point (selected), or the
+        instance of the outline or pin under the cursor (not selected)."""
+        if selected:
+            p = self.mapToScene(view_point)
+            for item in self.inst_items:
+                h = item.data(HANDLE_KEY)
+                if h in self.selected and item.isVisible() and \
+                        item.sceneBoundingRect().contains(p):
+                    return h
+            return None
+        item = self._item_at(view_point, accept=lambda i: (i.data(OWNER_KEY) or "").startswith(
+            ("inst:", "pin:")))
+        if item is None:
+            return None
+        owner = item.data(OWNER_KEY)
+        return owner if owner.startswith("inst:") else \
+            "inst:" + owner[len("pin:"):].rpartition("/")[0]
+
+    def _start_inst_drag(self, inst, start, click=None):
+        """A Move drag of the instance (all the selected instances when it is
+        one of them): its outline, pins and pin routes follow the cursor."""
+        insts = sorted(h for h in self.selected if h.startswith("inst:")) \
+            if inst in self.selected else [inst]
+        names = [h[len("inst:"):] for h in insts]
+        prefixes = tuple(f"{k}:{n}/" for n in names for k in ("strap", "pin_wire"))
+        items = [i for h in insts for i in self.owner_items.get(h, [])] + \
+            [i for h, its in self.owner_items.items() if h.startswith(prefixes) for i in its]
+        self._edit_drag = {"kind": "inst", "insts": insts, "items": list(dict.fromkeys(items)),
+                           "start": start, "delta": (0.0, 0.0), "click": click or inst}
+        self.viewport().setCursor(Qt.ClosedHandCursor)
+        return True
+
+    @staticmethod
+    def _drag_owner(drag):
+        """The object a click (no drag) of the Move tool selects."""
+        return drag["click"] if drag["kind"] == "inst" else drag["item"].data(OWNER_KEY)
+
+    def _inst_move(self, view_point):
+        drag = self._edit_drag
+        x, y = model(self.mapToScene(view_point))
+        dx, dy = self._grid(x - drag["start"][0]), self._grid(y - drag["start"][1])
+        drag["delta"] = (dx, dy)
+        for item in drag["items"]:
+            item.setPos(dx, -dy)              # scene y is model -y
 
     def _grid(self, v):
         g = (self.layout.grid if self.layout is not None else 0) or 0.001
@@ -1179,6 +1407,8 @@ class LayoutCanvas(QGraphicsView):
                 c = (x1 + x2) / 2
                 dx = (_nearest(tracks, c + dx) - c) if tracks else self._grid(dx)
                 dy = self._grid(dy)
+        if drag.get("across"):               # a global route: across its length only
+            dx, dy = (0.0, dy) if drag["horizontal"] else (dx, 0.0)
         drag["delta"] = (round(dx, 6), round(dy, 6))
         for item in drag["items"]:
             item.setPos(dx, -dy)              # scene y is model -y
@@ -1229,7 +1459,11 @@ class LayoutCanvas(QGraphicsView):
             self.viewport().setCursor(Qt.OpenHandCursor)
         else:
             self.viewport().unsetCursor()
-        if drag["kind"] == "move":
+        if drag["kind"] == "inst":
+            if drag["delta"] != (0.0, 0.0):
+                self.instsMoved.emit(drag["insts"], *drag["delta"])
+                return True
+        elif drag["kind"] == "move":
             if drag["delta"] != (0.0, 0.0):
                 self.wiresMoved.emit(drag["handles"], *drag["delta"])
                 return True
@@ -1251,10 +1485,18 @@ class LayoutCanvas(QGraphicsView):
                 ev.accept()
                 return
             # no edit: a Ctrl+click still picks the wire the tool would take
-            self._report_owner = self._edit_drag["item"].data(OWNER_KEY)
+            self._report_owner = self._drag_owner(self._edit_drag)
             self.cancel_edit()
             if self.edit["mode"] == "move":
                 self.viewport().setCursor(Qt.OpenHandCursor)
+        if self.click_tool is not None and ev.button() in (Qt.LeftButton, Qt.RightButton):
+            if ev.button() == Qt.LeftButton:      # Manual Route: click start, click end
+                self.click_tool.click(model(self.mapToScene(self._press)))
+            else:
+                self.click_tool.cancel()          # right click drops the wire started
+            self._press = None
+            ev.accept()
+            return
         if self.ruler["on"] and ev.button() in (Qt.LeftButton, Qt.RightButton):
             if ev.button() == Qt.LeftButton:      # ruler: click start, click end
                 self._ruler_click(self.mapToScene(self._press))
@@ -1291,7 +1533,7 @@ class LayoutCanvas(QGraphicsView):
                 ev.accept()
                 return
             self.cancel_edit()               # a click on a wire: select it
-            owner = drag["item"].data(OWNER_KEY)
+            owner = self._drag_owner(drag)
             self.selectRequested.emit([owner], "toggle" if ev.modifiers() & Qt.ControlModifier
                                       else "replace")
             ev.accept()
@@ -1301,18 +1543,21 @@ class LayoutCanvas(QGraphicsView):
             self.viewport().unsetCursor()
             ev.accept()
             return
-        if self.ruler["on"] and ev.button() in (Qt.LeftButton, Qt.RightButton):
+        if (self.ruler["on"] or self.click_tool is not None) and \
+                ev.button() in (Qt.LeftButton, Qt.RightButton):
             ev.accept()
             return
         if ev.button() == Qt.RightButton and self._rband_from is not None:
             start, self._rband_from, self._press = self._rband_from, None, None
             self._rband.hide()
             end = ev.position().toPoint()
-            if (end - start).manhattanLength() >= 4:      # a right click alone does nothing
+            if (end - start).manhattanLength() >= 4:
                 box = QRectF(self.mapToScene(start), self.mapToScene(end)).normalized()
                 self.selectRequested.emit(self.owners_in(box, touching=True),
                                           "add" if ev.modifiers() & Qt.ControlModifier
                                           else "replace")
+            else:                                         # a right click alone: the menu
+                self.contextRequested.emit(self.owner_at(end), self.viewport().mapToGlobal(end))
             ev.accept()
             return
         super().mouseReleaseEvent(ev)
@@ -1407,7 +1652,9 @@ class LayoutCanvas(QGraphicsView):
         elif self._rband_from is not None:
             self._rband.setGeometry(QRect(self._rband_from, point).normalized())
         elif self._edit_drag is not None:
-            if self._edit_drag["kind"] == "move":
+            if self._edit_drag["kind"] == "inst":
+                self._inst_move(point)
+            elif self._edit_drag["kind"] == "move":
                 self._edit_move(point)
             else:
                 self._edit_stretch(point)
@@ -1418,6 +1665,8 @@ class LayoutCanvas(QGraphicsView):
             else:
                 self.viewport().setCursor(Qt.SizeHorCursor if hit[1] in ("left", "right")
                                           else Qt.SizeVerCursor)
+        elif self.click_tool is not None:
+            self.click_tool.move(model(self.mapToScene(point)))
         elif self.ruler["on"]:
             self._ruler_move(self.mapToScene(point))
         else:

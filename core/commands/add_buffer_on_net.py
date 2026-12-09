@@ -76,6 +76,14 @@ TOL = 1e-6
 
 
 def run(session, argv):
+    from core.commands import route_global       # a net it changes loses its global route
+    before = route_global.pins_now(session.db)
+    result = _run(session, argv)
+    route_global.drop_changed(session.db, before, NAME, session.out)
+    return result
+
+
+def _run(session, argv):
     opts, _ = parse_options(NAME, argv, OPTIONS)
     spread = opts["-spread"]
     missing = [o for o in ("-net", "-ref_cell") + (() if spread else ("-distance",))
@@ -307,7 +315,9 @@ def _on_route(session, net, cell, ref, pin_in, pin_out, first, step, prefix, spe
                            x + w / 2 + mr + gap_um, y + h / 2 + mt + gap_um)
     strap_layer = next((s["layer"] for r in db.inst_rows() if r["ref_cell"] == ref
                         for s in db.strap_rows(r["name"])), grid.h.name)
-    wires = [(r, br._rect(r)) for r in db.net_wire_rows() if r["layer"] == strap_layer]
+    # not the net's own shields: route_net removes them and shields the pieces again
+    wires = [(r, br._rect(r)) for r in db.net_wire_rows() if r["layer"] == strap_layer
+             and not (r["net"] == name and r["kind"] == "shield")]
     slid, stuck = [], []
     for b in list(bufs):                 # in order from the driver
         line = b.line                    # the wires on the straps' layer but its own

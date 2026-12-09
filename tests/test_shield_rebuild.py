@@ -180,3 +180,27 @@ def test_links_are_made_again_as_route_net_makes_them(shielded):
     s.eval(f"set_db {wire(s)} .route_status fixed")
     s.eval(f"route_net -net {L2} -rule w -shield")
     assert links(s) == moved
+
+
+def test_a_short_piece_on_a_long_wires_track_does_not_take_its_shields():
+    """A short wire overlapping the end of a long wire of its net on the same
+    track (equally near the shields) is not their owner: moving it must not
+    remove the long wire's shields (soc_clk_hor1_mirror_L2_inv1_Y, IA y
+    10050.12: wire 1 768.607 .. 774, wire 3 773.28 .. 2064.24)."""
+    from core.commands.move_wire import shields_of
+
+    def row(i, kind, rect, power=None):
+        return {"id": i, "seq": i, "net": "n", "kind": kind, "layer": "IA", "rect": rect,
+                "shield_net": power}
+
+    rows = [row(1, "wire", "768.607 10049.76 774 10050.48"),
+            row(3, "wire", "773.28 10049.76 2064.24 10050.48"),
+            row(13, "shield", "773.28 10051.2 2064.24 10051.92", "VDD_SOC"),
+            row(14, "shield", "773.28 10048.32 2064.24 10049.04", "VSS")]
+
+    class Db:
+        def net_wire_rows(self, net):
+            return rows
+
+    assert shields_of(Db(), rows[0]) == []
+    assert [r["seq"] for r in shields_of(Db(), rows[1])] == [13, 14]

@@ -316,6 +316,11 @@ def _route_strapless(session, row, spec, opts):
     wire there, insert_vias joins the two. Either extension keeps clear of
     other nets' shapes on the pin wire layer by its spacing; with no such
     track near (two cell heights + 10 um), the wire covers the pin only.
+    A cell on a horizontal stretch of a spine whose spec gives it tracks
+    (track: {input, output}, core/spine_tracks.py): its input pin goes on to
+    its input track and its output pin on to its output track, that track
+    only, however far (route_net keeps the net to those tracks); when it is
+    not free the wire covers the pin only and the line says why.
     Returns the handles."""
     from core import netlist
     from core.pin_access import _rule, _signal_tracks
@@ -351,6 +356,14 @@ def _route_strapless(session, row, spec, opts):
         for k, c in enumerate(db.track_positions(layer, "y")):
             power.setdefault(pattern[k % len(pattern)], []).append(c)
     reach = (box[3] - box[1]) * 2 + 10   # no long pin wire
+    want = _spec_pin_tracks(db, name)    # pin -> its spine spec track (y)
+    from core.placement import rect_in_polygon
+    die = [float(v) for v in ((db.design_row() or {"boundary": ""})["boundary"] or "").split()] \
+        if db.has_design() else []
+
+    def inside(y, w, x1, x2):
+        """A wire on the track at y over x1 .. x2 lies inside the design boundary."""
+        return len(die) < 6 or rect_in_polygon((x1, y - w / 2, x2, y + w / 2), die)
 
     def clear(rect, net):
         """No shape of another net on the pin wire layer within its spacing."""
@@ -381,6 +394,9 @@ def _route_strapless(session, row, spec, opts):
         real = netlist.pin_net(db, name, pin)
         own = _own_wire(db, real, layer, rect, reach, clear) or \
             _stub_track(db, name, real, rect, tracks, reach, clear, spec)
+        if own is not None and pin in want and \
+                abs((own[0][1] + own[0][3]) / 2 - want[pin]) > TOL:
+            own = None                   # not its spec track: on to that below
         if own is not None and not any(own[0][3] + TOL > r[1] and own[0][1] - TOL < r[3]
                                        for r in taken):
             targets[pin] = own
@@ -417,9 +433,12 @@ def _route_strapless(session, row, spec, opts):
                     continue
                 way = (max(past) - w / 2, at[0]) if side == "left" else \
                     (at[0], min(past) + w / 2)
-                for y in sorted(tracks, key=lambda c: abs(c - at[1])):
-                    if abs(y - at[1]) > reach:
+                for y in ([want[pin]] if pin in want else
+                          sorted(tracks, key=lambda c: abs(c - at[1]))):
+                    if pin not in want and abs(y - at[1]) > reach:
                         break                # no long pin wire
+                    if not inside(y, w, min(way[0], rect[0]), max(way[1], rect[2])):
+                        continue             # a track outside the die: route_net HT4-178
                     if not clear((rect[0], min(rect[1], y - w / 2), rect[2],
                                   max(rect[3], y + w / 2)), real):
                         continue
@@ -433,7 +452,12 @@ def _route_strapless(session, row, spec, opts):
                     if best is None or abs(y - at[1]) < abs(best[0] - at[1]):
                         best = (y, side)
                     break
-            if best is None:
+            if best is None and pin in want:
+                lines.append(f"{pin}: its spine spec track {layer} y "
+                             f"{_num(round(want[pin], 6))} is not free (another net's shape "
+                             f"or pin on it, or no way out past the cell's edge): its pin wire "
+                             f"covers the pin only, route_net cannot reach it")
+            elif best is None:
                 lines.append(f"{pin}: no {layer} signal track free out past the cell's edge: "
                              f"its pin wire covers the pin only, route_net cannot reach it")
             else:
@@ -441,7 +465,8 @@ def _route_strapless(session, row, spec, opts):
                 taken.append((rect[0], y - w / 2, rect[2], y + w / 2))
                 rect = (rect[0], min(rect[1], y - w / 2), rect[2], max(rect[3], y + w / 2))
                 lines.append(f"{pin} (from the {side}): pin wire on to {layer} y "
-                             f"{_num(round(y, 6))}")
+                             f"{_num(round(y, 6))}" + (" (its spine spec track)"
+                                                        if pin in want else ""))
         elif net != SIGNAL and layer is not None:    # on to a track of its power net
             at = (rect[1] + rect[3]) / 2
             w = _rule(db, net, layer)[0] or spec["width"]
@@ -557,6 +582,29 @@ def _planned(db, spine, stub, line):
         if not vertical and abs(centre - line) < TOL and k < len(found):
             return found[k]
     return None
+
+
+def _spec_pin_tracks(db, inst):
+    """{pin: y} of a cell on a horizontal stretch of a spine whose spec
+    gives it tracks (track: {input, output}): its input pin's track and its
+    output pin's; {} otherwise."""
+    from core import spine_tracks
+    from core.commands.write_def import cell_pin
+    row = db.inst_row(inst)
+    for spine in db.spine_names():
+        if inst not in {m["inst"] for m in db.spine_members(db.spine_row(spine)["id"])}:
+            continue
+        cells = spine_tracks.placed(db, spine)
+        if inst not in cells or cells[inst][0].vertical:
+            return {}
+        _, cin, cout, _, _ = cells[inst]
+        found = {}
+        for direction, c in (("in", cin), ("out", cout)):
+            pin = cell_pin(db, row["ref_cell"], direction)
+            if pin and c is not None:
+                found[pin] = c
+        return found
+    return {}
 
 
 def _stub_bands(db, box, tracks, reach, layer):
@@ -804,6 +852,9 @@ def _side_ways(db, skip, tracks, columns, layer):
     for w in db.pin_wire_rows():
         if w["strap"] is not None or w["inst"] == skip:
             continue
+        from core.commands.route_net import _signal_pin
+        if not _signal_pin(db, w["inst"], w["pin"]):
+            continue                     # a power pin lands on its power track
         row = db.inst_row(w["inst"])
         box = objects.inst_bbox(db, row) if row is not None else None
         at = objects.pin_centre(db, w["inst"], w["pin"])

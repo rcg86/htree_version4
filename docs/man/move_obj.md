@@ -3,7 +3,7 @@ NAME
 
 SYNOPSIS
     move_obj -direction <up|down|left|right> -distance <um> [-legal]
-             <objects>
+             [-pin_routes] <objects>
 
 DESCRIPTION
     Moves the objects given by -distance microns toward -direction (up and
@@ -53,6 +53,14 @@ OPTIONS
         Distance, microns, positive. Required.
     -legal
         Snap: nets to tracks, instances to sites (see above).
+    -pin_routes
+        Instances: take their route_pin straps and pin wires, their
+        pin-layer pieces (pg:<inst>) and the vias on them along, also in
+        the -legal snap to a site. The routes of their nets stay where
+        they were (a warning names the routed ones: route_net -eco or
+        route_net them again). Without it an instance moves alone. The
+        GUI's Move tool moves a dragged instance with -legal -pin_routes.
+        Spines always move with their pin routes.
     <objects>
         Spines and instances to move. Required.
     -help

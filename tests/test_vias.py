@@ -69,6 +69,7 @@ def _route(s, write_lef):
     s.eval("create_route_rule -name r -layer IB -width 0.36 -spacing 0.36 -append")
     s.eval("route_net -net [get_db nets .name] -rule r")
     s.eval("route_final_stub -rule r")
+    s.eval("set_db [get_db stubs] .route_status routed")      # route_final_stub fixes them: free, as before
     # the routing commands gave every net its definitions (vias.auto_assign); these
     # tests start from vias with none, assigned by hand (test_auto_assign has those)
     s.eval("assign_via_for_route -reset")

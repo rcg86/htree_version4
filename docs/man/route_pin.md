@@ -124,6 +124,17 @@ DESCRIPTION
     wire covers its pin only. nets and width do not apply; a key left out
     still means the built-in IA, so write none.
 
+    A cell on a horizontal spine whose spine spec gives it tracks (track:
+    {input: k, output: k}) does not take the nearest track: its input pin
+    goes on to its input track and its output pin on to its output track,
+    however far, as route_net keeps each net to those tracks. When that
+    track is not free the wire covers the pin only and the line says "its
+    spine spec track IA y ... is not free". A cell's input and output on
+    one track cannot both go on to it: give them two tracks.
+    Power pin wires get no landing spot or way out on a signal track (they
+    land on their power track): another cell's net may run along a signal
+    track over them.
+
     max_strap_extension (default 3, microns, >= 0) is how far route_net
     may extend a strap past each instance edge to meet the vertical wire of
     the net's route (see route_net). It is stored with each strap
@@ -201,7 +212,8 @@ DESCRIPTION
     the stubs it drives. From the side when that point is farther from
     the pin along x than along y. Its pin wire (H2) is extended to the
     nearest signal track of the strap layer (IA) within the strap stack's
-    height of the stack, clear of the cell's other straps by the route
+    height of the stack, inside the design boundary (a track whose wire
+    to the cell's edge would leave the DIEAREA is not taken), clear of the cell's other straps by the route
     rule's width and spacing (at least the straps' own), and with a free
     way out on that track to the first vertical signal track past the
     cell's edge on that side (other cells' straps and side pins, other
@@ -314,4 +326,17 @@ ERRORS
              follows); the pin routes are made
     HT4-166  WARN: a pin is missing from the cell, has no shape on the
              pin layer, or its net has no strap in the stack; more signal
-             pins than 
+             pins than SIGNAL straps; a pin shape not under its wire
+    HT4-167  the -spec file cannot be read, is not valid YAML, has no
+             'pin_routing:' section, or has an unknown key or a bad value;
+             the -dump file cannot be written
+    HT4-168  the -dump file exists (use -overwrite)
+    HT4-306  WARN: the cell of no instance of -inst matches the spec's
+             cell_pattern: nothing routed
+    HT4-286  WARN: an instance with straps or pin wires on a fixed
+             net is not routed again (set_db .route_status fixed)
+    HT4-297  WARN: vias that no definition of their layer pair fits
+
+SEE ALSO
+    create_inst, create_route_rule, assign_track_for_route, get_db,
+    gui_show, assign_via_for_route, insert_vias

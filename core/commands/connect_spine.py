@@ -1,6 +1,6 @@
 """connect_spine -from <spine | stubs> -to <spines | pins | ports> [-ref_cell
 <lib_cell> -distance <um> [-name <prefix>]] [-source_spine_stub_distance <um>]
-[-sink_spine_distance <um>]: connect the inputs of spines, input pins of
+[-sink_spine_distance <um>] [-location {x y}]: connect the inputs of spines, input pins of
 instances and output ports of the design to the nearest stub of a built
 spine.
 
@@ -9,6 +9,11 @@ spine.
     connect_spine -from sp -to q -ref_cell INV_RP -distance 10 -name out
     connect_spine -from sp -to sp2 -source_spine_stub_distance 5 \
         -sink_spine_distance 10 -ref_cell INV_RP
+    connect_spine -from sp -to sp2 -ref_cell INV_RP -location {120.5 40}
+
+-location {x y} puts the one buffer made (of a -to port, or between the stub
+and a -to spine) there, its lower-left corner as create_inst -location, in
+place of the distance options; then on the nearest site.
 
 A -to spine with -source_spine_stub_distance and/or -sink_spine_distance
 (and -ref_cell) is driven through buffers on the way from its stub to its
@@ -47,7 +52,7 @@ SUMMARY = "Connect the inputs of spines, input pins and ports to the nearest stu
 # Options and their kind (value | flag), also used by <tab> completion.
 OPTIONS = {"-from": "value", "-to": "value", "-ref_cell": "value",
            "-distance": "value", "-name": "value", "-sink_spine_distance": "value",
-           "-source_spine_stub_distance": "value"}
+           "-source_spine_stub_distance": "value", "-location": "value"}
 
 USAGE = 1
 BAD_DIRECTION = netlist.BAD_DIRECTION
@@ -64,7 +69,8 @@ def run(session, argv):
         raise HtreeError(USAGE, "connect_spine: -from and -to are required. Usage: "
                          "connect_spine -from <spine> -to <spines | pins | ports> "
                          "[-ref_cell <lib_cell> -distance <um> [-name <prefix>]] "
-                         "[-sink_spine_distance <um>] [-source_spine_stub_distance <um>]")
+                         "[-sink_spine_distance <um>] [-source_spine_stub_distance <um>] "
+                         "[-location {x y}]")
     sources = list(dict.fromkeys(session.split_list(opts["-from"])))
     words = list(dict.fromkeys(session.split_list(opts["-to"])))
     if not sources or not words:
@@ -79,6 +85,7 @@ def run(session, argv):
                          "-source_spine_stub_distance <um> (a buffer that far from the "
                          "stub), -sink_spine_distance <um> (a buffer that far from its "
                          "input)")
+    _check_location(session, opts, targets)
     inside = {m["inst"] for m in db.spine_members(spine["id"])}
     above = _upstream(db, inside)
     picks = []                           # (target, stub, distance)
@@ -309,11 +316,12 @@ def _buffers(session, opts, ports):
     # where the buffer goes: -distance from the port, else -source_spine_stub_distance from
     # the stub (the way from the stub to the port, as for a -to spine)
     dist, from_stub = _um(opts, "-distance"), _um(opts, "-source_spine_stub_distance")
-    if ref is None or (dist is None and from_stub is None):
+    at = opts.get("_location")           # -location: the cell's lower-left corner
+    if ref is None or (dist is None and from_stub is None and at is None):
         raise HtreeError(USAGE, f"connect_spine: -to {ports[0][0].text}: a port is driven "
                          f"through a buffer, give -ref_cell <lib_cell> and -distance <um> "
-                         f"(from the port) or -source_spine_stub_distance <um> (from the "
-                         f"stub), and -name <prefix>")
+                         f"(from the port), -source_spine_stub_distance <um> (from the "
+                         f"stub) or -location {{x y}}, and -name <prefix>")
     prefix = _prefix(opts)
     ref, cell, pin_in, pin_out = _cell(db, ref)
     snap, boundary = _snap(db), [float(v) for v in (db.design_row()["boundary"] or "").split()]
@@ -344,23 +352,74 @@ def _buffers(session, opts, ports):
         # port): the way that keeps the cell inside the boundary, else the one
         # that keeps the pin inside it (a way along the edge of the die:
         # legalize_placement takes the cell off the edge), else the first
+        if at is not None:
+            x, y = snap(at[0]), snap(at[1])
+            made.append(Buffer(t.port, name, ref, x, y, orient, pin_in, pin_out, None))
+            t.ends = [netlist.End("pin", name, pin_in, "in")]
+            continue
         if dist is not None:
-            off, way, d = _pin_offset(db, cell, pin_out, orient), _ways(t.at, to, dist), dist
+            off, d = _pin_offset(db, cell, pin_out, orient), dist
+            way = [p for k in _backs(d) for p in _ways(t.at, to, k)]
         else:
-            off, way, d = _pin_offset(db, cell, pin_in, orient), _ways(to, t.at, from_stub), \
-                from_stub
+            off, d = _pin_offset(db, cell, pin_in, orient), from_stub
+            way = [p for k in _backs(d) for p in _ways(to, t.at, k)]
+        # first choice: the cell with room around it inside the boundary (its pins
+        # reach a signal track inside: route_pin, route_net HT4-178), at the
+        # distance asked, else nearer the stub (or the port); then the cell inside;
+        # then its pin inside
+        room = _room(db)
         spots = []
         for px, py in way:
             x, y = snap(px - off[0] - w / 2), snap(py - off[1] - h / 2)
-            cell_in = not boundary or rect_in_polygon(placed_bbox(w, h, orient, x, y), boundary)
-            spots.append((not cell_in, not (boundary and point_in_polygon(px, py, boundary)),
+            box = placed_bbox(w, h, orient, x, y)
+            cell_in = not boundary or rect_in_polygon(box, boundary)
+            roomy = not boundary or rect_in_polygon(
+                (box[0] - room, box[1] - room, box[2] + room, box[3] + room), boundary)
+            spots.append((not roomy, not cell_in,
+                          not (boundary and point_in_polygon(px, py, boundary)),
                           len(spots), x, y))
-        x, y = min(spots)[3:]
+        x, y = min(spots)[4:]
         away = abs(to[0] - t.at[0]) + abs(to[1] - t.at[1])
         made.append(Buffer(t.port, name, ref, x, y, orient, pin_in, pin_out,
                            away if away < d else None))
         t.ends = [netlist.End("pin", name, pin_in, "in")]
     return made
+
+
+def _check_location(session, opts, targets):
+    """-location {x y}: the corner of the one buffer this run makes, kept in
+    opts["_location"]; with -ref_cell, not with the distance options, and
+    one -to port or spine (the one that gets the buffer)."""
+    if "-location" not in opts:
+        return
+    words = session.split_list(opts["-location"])
+    try:
+        x, y = (float(w) for w in words)
+    except ValueError:
+        raise HtreeError(USAGE, f"connect_spine: -location needs {{x y}} in microns (the "
+                         f"lower-left corner of the buffer), got '{opts['-location']}'") \
+            from None
+    clash = [o for o in ("-distance", "-source_spine_stub_distance", "-sink_spine_distance")
+             if o in opts]
+    if clash:
+        raise HtreeError(USAGE, f"connect_spine: -location places the buffer itself: not "
+                         f"with {' '.join(clash)}")
+    if "-ref_cell" not in opts:
+        raise HtreeError(USAGE, "connect_spine: -location needs -ref_cell <lib_cell>: the "
+                         "buffer or inverter to place there")
+    need = [t.text for t in targets if t.port or t.spine]
+    if len(need) != 1:
+        raise HtreeError(USAGE, f"connect_spine: -location is where the one buffer goes: give "
+                         f"one -to spine or port with it (-to has "
+                         + (f"{len(need)}: {' '.join(need)}" if need else
+                            "none; input pins are connected to the stub with no buffer")
+                         + ")")
+    opts["_location"] = (x, y)
+    boundary = [float(v) for v in (session.db.design_row()["boundary"] or "").split()] \
+        if session.db.has_design() else []
+    if boundary and not point_in_polygon(x, y, boundary):
+        warn(NOT_LEGAL, f"connect_spine: -location {{{_num(x)} {_num(y)}}} is outside the "
+             f"design boundary", session.out)
 
 
 def _prefix(opts):
@@ -417,6 +476,7 @@ class Link:
         self.target, self.stub, self.straight = target, stub, straight
         self.src_d, self.sink_d = src_d, sink_d
         self.src = self.sink = None
+        self.at = None                   # -location: the source buffer's corner
         self.new, self.old = True, []
 
     def buffers(self):
@@ -448,9 +508,12 @@ def _links(session, opts, spines, ports=False):
         raise HtreeError(USAGE, "connect_spine: -source_spine_stub_distance is for a -to spine "
                          "or port (a buffer that far from the stub) and -sink_spine_distance "
                          "for a -to spine (a buffer that far from its root input)")
-    if not spines or (src_d is None and sink_d is None):
+    at = opts.get("_location")           # -location: one buffer, its lower-left corner there
+    if not spines or (src_d is None and sink_d is None and at is None):
         return []
     links = [Link(t, s, d, src_d, sink_d) for t, s, d in spines]
+    for k in links:
+        k.at = at
     for k in links:
         need = (src_d or 0.0) + (sink_d or 0.0)
         if need >= k.straight - 1e-6:
@@ -461,9 +524,9 @@ def _links(session, opts, spines, ports=False):
                              f"um)")
     ref = opts.get("-ref_cell")
     if ref is None:
-        raise HtreeError(USAGE, "connect_spine: -source_spine_stub_distance and "
-                         "-sink_spine_distance need -ref_cell <lib_cell>: the cell of the "
-                         "buffers (and -name <prefix>)")
+        raise HtreeError(USAGE, "connect_spine: -source_spine_stub_distance, "
+                         "-sink_spine_distance and -location need -ref_cell <lib_cell>: the "
+                         "cell of the buffers (and -name <prefix>)")
     prefix = _prefix(opts)
     ref, cell, pin_in, pin_out = _cell(db, ref)
     snap, boundary = _snap(db), [float(v) for v in (db.design_row()["boundary"] or "").split()]
@@ -498,6 +561,9 @@ def _links(session, opts, spines, ports=False):
         base = f"{prefix}_" + re.sub(r"\W+", "_", k.target.spine).strip("_")
         orient = db.inst_row(k.stub.driver.inst)["orient"] or "N"
         start = _nearest(k.target.at, k.stub.points)
+        if at is not None:       # -location: the one buffer, there
+            k.src = Buffer(None, name_for(base), ref, snap(at[0]), snap(at[1]), orient,
+                           pin_in, pin_out, None)
         if src_d is not None:    # its input pin src_d from the stub, towards the root input
             x, y = place(orient, pin_in, start, k.target.at, src_d)
             k.src = Buffer(None, name_for(base), ref, x, y, orient, pin_in, pin_out, None)
@@ -517,8 +583,13 @@ def _keep(db, k, was):
         return False
     names = [n for n in (was["buffer"], was["sink_buffer"]) if n]
     there = [n for n in names if db.inst_row(n) is not None]
-    want = (k.src_d is not None, k.sink_d is not None)
-    if was["stub"] == k.stub.name and there == names and names and \
+    want = (k.src_d is not None or k.at is not None, k.sink_d is not None)
+    if k.at is not None:         # placed where asked: the buffer of before only if it is there
+        n = was["buffer"]
+        row = db.inst_row(n) if n else None
+        if row is None or abs(row["x"] - k.at[0]) > 0.5 or abs(row["y"] - k.at[1]) > 0.5:
+            want = None
+    if want is not None and was["stub"] == k.stub.name and there == names and names and \
             (bool(was["buffer"]), bool(was["sink_buffer"])) == want:
         for which, n in (("src", was["buffer"]), ("sink", was["sink_buffer"])):
             if n:
@@ -544,6 +615,11 @@ def _report_links(db, links, out):
                 cells.append("-")
                 continue
             px, py = objects.pin_centre(db, b.name, getattr(b, pin))
+            if frm == "stub" and k.at is not None:
+                box = objects.inst_bbox(db, db.inst_row(b.name))
+                cells.append(f"{b.name} ({'as before, ' if not k.new else ''}at -location, "
+                             f"placed {{{_num(round(box[0], 3))} {_num(round(box[1], 3))}}})")
+                continue
             if frm == "stub":
                 sx, sy = _nearest((px, py), k.stub.points)
             else:
@@ -583,7 +659,8 @@ def _legalize(session, bufs):
 
 
 def _report_buffers(db, bufs, opts, out):
-    where = f"the output pin {_num(float(opts['-distance']))} um from the port" \
+    where = "at -location" if "_location" in opts else \
+        f"the output pin {_num(float(opts['-distance']))} um from the port" \
         if "-distance" in opts else \
         f"the input pin {_num(float(opts['-source_spine_stub_distance']))} um from the stub"
     info(f"  buffers ({bufs[0].ref}, {where}, x + y; as placed):", out)
@@ -618,6 +695,24 @@ def _distance(at, points):
     points, whose pieces run along x or y."""
     px, py = _nearest(at, points)
     return abs(at[0] - px) + abs(at[1] - py)
+
+
+def _room(db):
+    """um a port's buffer keeps from the design boundary: two pitches and half
+    a wire of the widest route rule layer, so its pins reach a signal track
+    inside (0 with no route rule)."""
+    row = db.conn.execute("SELECT MAX(width + spacing), MAX(width) FROM route_rule").fetchone()
+    return 2 * row[0] + row[1] / 2 if row and row[0] else 0.0
+
+
+def _backs(d, step=0.5):
+    """d, then shorter distances down to 0 by step: where else a port's
+    buffer may go, nearest the distance asked first."""
+    found, k = [d], d - step
+    while k > 0:
+        found.append(round(k, 6))
+        k -= step
+    return found + [0.0]
 
 
 def _ways(at, to, dist):

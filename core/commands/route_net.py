@@ -71,7 +71,8 @@ SUMMARY = "Route nets on a route rule's tracks (Lee, weighted layer changes)"
 # Options and their kind (value | flag), also used by <tab> completion.
 OPTIONS = {"-net": "value", "-rule": "value", "-via_weight": "value", "-shield": "flag",
            "-shield_nets": "value", "-min_routing_distance": "value",
-           "-max_routing_distance": "value", "-force": "flag", "-eco": "flag"}
+           "-max_routing_distance": "value", "-force": "flag", "-eco": "flag",
+           "-guide_weight": "value"}
 
 USAGE = 1
 NO_NET = 170
@@ -91,11 +92,14 @@ OFF_PORT = 266
 PORT_STOP = 1.0
 STALE_STUBS = 279
 FIXED_APART = 287
-NO_LENGTH = 300       # WARN: the route cannot be made -min_routing_distance long
+NO_LENGTH = 300       # ERROR: no route of the net is -min_routing_distance ..
+                      # -max_routing_distance long: the net is left unrouted
+OFF_GUIDE = 345       # ERROR: a net cannot be routed inside its route guides
 ECO_LEFT = 312        # WARN: -eco: an open or a short it does not mend
 LISTED = 10           # -eco: nets named in a message
 
 VIA_WEIGHT = 5.0      # um of wire one layer change is worth
+GUIDE_WEIGHT = 10.0   # -guide_weight: a step off the net's global route costs this times more
 # Shield nets left of / above and right of / below the signal, for a layer
 # with no track assignment; with one, each shield takes its track's net.
 SHIELD_NETS = ("VDD_SOC", "VSS")
@@ -149,12 +153,23 @@ def _run(session, argv, cmd, options):
         raise HtreeError(USAGE, f"route_net: -via_weight must be a number >= 0 (um of wire "
                          f"a layer change costs), got '{opts['-via_weight']}'")
     shield = None
+    given_shield_nets = None         # kept per net: the GUI's route_net -eco uses them again
+    if "-shield_nets" in opts:
+        given_shield_nets = tuple(session.split_list(opts["-shield_nets"]))
     if opts["-shield"] or "-shield_nets" in opts:
         shield = tuple(session.split_list(opts.get("-shield_nets", " ".join(SHIELD_NETS))))
         if len(shield) != 2:
             raise HtreeError(USAGE, f"route_net: -shield_nets takes two nets, left of / above "
                              f"and right of / below the signal, got '{opts['-shield_nets']}'")
     want, most = _length_options(opts)
+    try:
+        guide_weight = float(opts.get("-guide_weight", GUIDE_WEIGHT))
+    except ValueError:
+        guide_weight = 0.0
+    if guide_weight < 1:
+        raise HtreeError(USAGE, f"route_net: -guide_weight must be a number >= 1 (how many "
+                         f"times its length a step off a net's global route costs; 1: not "
+                         f"followed), got '{opts['-guide_weight']}'")
     db = session.db
     objects.require_tech(db)
     # -eco: every net by default; the stubs are route_final_stub's, an open one is said
@@ -183,6 +198,10 @@ def _run(session, argv, cmd, options):
     grid.keep = set(held) if opts.get("-force") else set()      # -force: fixed, kept
     grid.keep |= set(cut)                # -eco: kept too, routed on from the pieces cut off
     grid.eco = cut
+    # -eco, -force: the stubs routed before stay as they are (never removed or
+    # moved to the track kept free for them); a new load is routed to them
+    grid.hold_stubs = bool(eco or opts.get("-force"))
+    grid.guide_weight = guide_weight
     out = session.out
     h, v = layers
     info(f"{cmd}: rule {layers.rule}: {h.name} horizontal (width {_num(h.width)}, "
@@ -190,8 +209,9 @@ def _run(session, argv, cmd, options):
          f"{_num(v.spacing)}); a layer change costs {_num(via_weight)} um", out)
     if want is not None:
         info(f"  route length: the wire from the driver to its nearest load {_num(want)} .. "
-             f"{_num(most)} um (-min_routing_distance, -max_routing_distance); a shorter "
-             f"route goes out and back (a hairpin) where the tracks are free", out)
+             f"{_num(most)} um (-min_routing_distance, -max_routing_distance), a hard limit; a "
+             f"shorter route is made longer (a hairpin, a meander, or through a waypoint), "
+             f"else the net is not routed and route_net fails", out)
     if compact:
         info(f"  compact: every net on the tracks nearest its pins (a wire on a track beyond "
              f"them costs {_num(OUT_WEIGHT)} of its length more for every track further out); "
@@ -222,9 +242,12 @@ def _run(session, argv, cmd, options):
     spec = [(s, r) for s, r in nets if s is not None and spine_tracks.cell_tracks(db, s["name"])]
     if compact or spec:
         pre["reserved"] = _stub_tracks(db, grid, nets if compact else spec, pre, out)
+    grid.too_short = []          # (net, why) no route of -min .. -max length was found for
+    grid.off_guide = []          # (net, why) no route inside its route_guide areas
     for spine, row in nets:
         if route(db, grid, spine, row, via_weight, out, shield, pre, compact):
             db.set_net_route_rule(row["name"], layers.rule)
+            db.set_net_route_shield(row["name"], bool(shield), given_shield_nets)
             done.append(f"spine_net:{spine['name']}/{row['name']}" if spine is not None
                         else f"net:{row['name']}")
     if shield:                   # every cell of these nets, after all of them are routed
@@ -240,6 +263,18 @@ def _run(session, argv, cmd, options):
         _report_tracks(db, grid, nets, pre.get("reserved", []), cmd, out)
     if eco:
         _eco_after(db, [row["name"] for _, row in nets], out, cmd)
+    if grid.off_guide:           # a hard constraint (route_guide): the command fails
+        raise HtreeError(OFF_GUIDE, f"{cmd}: routing is not possible inside the route guides "
+                         f"(create_route_guide) of {len(grid.off_guide)} net(s), left unrouted"
+                         + (f" ({len(done)} other net(s) routed)" if done else "") + ": "
+                         + "; ".join(f"{n}: {why}" for n, why in grid.off_guide
+                                     + [(n, f"(and its length) {w}") for n, w in grid.too_short]))
+    if grid.too_short:           # a hard constraint: the command fails
+        raise HtreeError(NO_LENGTH, f"{cmd}: routing is not possible within "
+                         f"-min_routing_distance {_num(want)} .. -max_routing_distance "
+                         f"{_num(most)} for {len(grid.too_short)} net(s), left unrouted"
+                         + (f" ({len(done)} other net(s) routed)" if done else "") + ": "
+                         + "; ".join(f"{n}: {why}" for n, why in grid.too_short))
     return tuple(done)
 
 
@@ -410,21 +445,28 @@ def _stub_tracks(db, grid, nets, pre, out):
     old wires of the nets are: they would take a second track, and
     route_final_stub routes the stub again."""
     key = lambda r: tuple(round(c, 6) for c in r)
-    shapes, said, stale, kept, gone = [], {}, [], [], 0
+    shapes, said, stale, kept, gone, held = [], {}, [], [], 0, []
     pre["anchor"] = {}               # spine id -> {(H | V, the track of a stub wire)}
     for spine in {s["id"]: s for s, _ in nets if s is not None}.values():
         plan = _stub_plan(db, grid, spine, pre)
         for stub in plan.tracks:
             net = plan.net[stub] or stub
             rects = plan.rects(grid, stub)
+            stored = {key(float(c) for c in r["rect"].split())
+                      for r in db.stub_wire_rows(net) if r["kind"] == "stub"}
+            if stored and stored != {key(r) for _, r in rects} and \
+                    getattr(grid, "hold_stubs", False):
+                # -eco, -force: the stub stays where it is (its wires are shapes
+                # of the net, a new load is routed to them); its planned track
+                # is not kept free
+                held.append(f"stub:{spine['name']}/{stub}")
+                continue
             for lay, r in rects:
                 shapes.append((net, lay.name, r))
                 at = (r[1] + r[3]) / 2 if lay is grid.h else (r[0] + r[2]) / 2
                 pre["anchor"].setdefault(spine["id"], set()).add((H if lay is grid.h else V, at))
                 said.setdefault((lay.name, "y" if lay is grid.h else "x", round(at, 6)),
                                 []).append(stub)
-            stored = {key(float(c) for c in r["rect"].split())
-                      for r in db.stub_wire_rows(net) if r["kind"] == "stub"}
             if stored and stored != {key(r) for _, r in rects}:
                 if route_status.is_fixed(db, route_status.stub_key(spine["name"], stub)):
                     kept.append(f"stub:{spine['name']}/{stub}")     # its wires block
@@ -441,6 +483,9 @@ def _stub_tracks(db, grid, nets, pre, out):
              f"free for them; route_final_stub routes them again: {' '.join(stale)}", out)
     route_status.skip(grid.cmd, "fixed stub(s) routed on another track than the one kept "
                       "free for them", kept, out)
+    if held:
+        info(f"  -eco/-force: {len(held)} stub(s) on another track than the one kept free "
+             f"for them left as they are (not routed again): {' '.join(held)}", out)
     return shapes
 
 
@@ -648,6 +693,8 @@ class Grid:
         self.raw_ys = db.track_positions(self.h.name, "y")   # shields may use any track
         self.raw_xs = db.track_positions(self.v.name, "x")
         self.patterns = {}       # layer -> assign_track_for_route pattern over raw tracks
+        self.too_short = []      # (net, why): no route of that length (HT4-300)
+        self.off_guide = []      # (net, why): no route inside its route_guide areas (HT4-345)
         for lay, direction in ((self.h, "y"), (self.v, "x")):
             row = db.track_assignment_row(lay.name)
             if row is not None and row["direction"] == direction:
@@ -659,6 +706,8 @@ class Grid:
         self.max_length = None
         self.keep = set()        # -force: fixed nets routed on to their pins, kept
         self.eco = {}            # -eco: net -> handles of its shapes cut off (drc)
+        self.guide_weight = 1.0  # -guide_weight: a step off a net's global route costs
+        #                          this times its length (1: the global route not used)
         if db.has_design() and db.design_row()["boundary"]:
             self.fence = Fence([float(c) for c in db.design_row()["boundary"].split()])
 
@@ -919,13 +968,13 @@ def _spec_pin_tracks(db, nets):
     return found
 
 
-def route(db, grid, spine, row, via_weight, out, shield=None, pre=None, compact=False):
-    """Route one net; store its wires. Returns True when it has wires.
-    compact (route_track -compact): on the tracks nearest its pins, see
-    _search."""
+def net_terms(db, grid, spine, row, pre, out):
+    """The terminals of a net as route() routes it (_net_terminals), with
+    the routing direction of their pin specs, a warning for a pin without
+    route_pin and for one beyond the signal tracks, and a port on no layer
+    of the rule given its stop."""
     name = row["name"]
     h, v = grid.h, grid.v
-    pre = pre or {"pins": {}, "shapes": []}
     terms = _net_terminals(db, spine, row, pre, grid)
     for t in terms:              # the way its cell's pin spec lets the net come
         kept = db.pin_spec(t.inst) if t.inst and t.kind in ("strap", "side") else None
@@ -947,6 +996,170 @@ def route(db, grid, spine, row, via_weight, out, shield=None, pre=None, compact=
     for t in terms:              # a port on no layer of the rule: left to the top level
         if t.kind == "port" and not any(layer in (h.name, v.name) for layer, _ in t.shapes):
             t.stop = PORT_STOP
+    return terms
+
+
+def search(db, grid, spine, row, terms, via_weight, pre, compact=False, guide=None):
+    """The obstacles of the net and one Lee run (_search) to its terminals,
+    on the spine spec's lanes, with guide (the nodes of its global route,
+    global_route.guide_nodes, made on the run's grid) when given. Returns
+    (shapes, lee)."""
+    name = row["name"]
+    shapes = _obstacles(db, name) + [(layer, r) for n, layer, r in
+                                     pre["shapes"] + pre.get("reserved", []) if n != name]
+    # the side pins of other nets (route_pin gave them no strap): the stretch of track
+    # over each one's pin wire kept free, so no other net runs over it on the track the
+    # pin is reached on (the rest of the way out stays free to use, as before)
+    shapes += pre.get("side_spots", {}).get("other", lambda n: [])(name)
+    anchor = pre.get("anchor", {}).get(spine["id"], ()) if spine is not None else ()
+    lanes = _spec_lanes(db, grid, spine, row, pre) if spine is not None else None
+    if lanes is not None and getattr(grid, "hold_stubs", False):
+        # -eco, -force: when every pin routed to now is a cell that is not the
+        # spine's (a port's buffer of connect_spine, a load of connect_pin),
+        # the branch to it is not held to the spine's tracks (only real shapes
+        # block it); the spine's own cells keep them
+        new = [t for t in terms if t.kind != "fixed" and not getattr(t, "optional", False)
+               and k_is_load(t, terms)]
+        if new and all(getattr(t, "inst", None) and t.inst not in lanes.cells for t in new):
+            lanes = None
+    lee = _search(grid, terms, shapes, via_weight, compact, anchor, lanes, guide)
+    return shapes, lee
+
+
+def k_is_load(t, terms):
+    """A terminal other than the driver (terms[0])."""
+    return t is not terms[0]
+
+
+def _report_guide(db, name, lee, grid, out):
+    """How much of the route lies on the net's global route, and where it
+    leaves it."""
+    from core import global_route
+    on, total, left = global_route.report(lee, lee.xs, lee.ys)
+    where = " ".join(f"{{{_num(round(x, 6))} {_num(round(y, 6))}}}" for x, y in left[:10])
+    more = f" and {len(left) - 10} more" if len(left) > 10 else ""
+    info(f"    global route followed: {_num(round(on, 3))} of {_num(round(total, 3))} um on it"
+         + (f"; leaves it at {where}{more}" if left else "")
+         + ("; none of it on the global route (blocked, its tracks not reached, or off "
+            "the net's spine spec tracks, which stay hard)" if total > TOL and on < TOL
+            else ""), out)
+
+
+def lee_warnings(name, terms, lee, grid, out):
+    """Warn about what lee did not reach. False when nothing is routed."""
+    h, v = grid.h, grid.v
+    for k in lee.apart:
+        warn(FIXED_APART, f"{name}: fixed wire {terms[k].label} is not on a signal track of {h.name} or "
+             f"{v.name} (or every track crossing on it is blocked): the route does not join "
+             f"it; it stays as it is", out)
+    if lee.stop is not None:
+        warn(lee.stop[0], f"{name}: {lee.stop[1]}", out)
+        return False
+    if lee.todo:
+        warn(NO_PATH, f"{name}: no path {'inside the design boundary ' if lee.fenced else ''}"
+             + ("in the routing direction of its pin specs (routing_direction) "
+                if getattr(lee, "direction", False) else "")
+             + f"to {', '.join(terms[k].label for k in lee.todo)}; they are not routed", out)
+    return lee.tree is not None
+
+
+def route(db, grid, spine, row, via_weight, out, shield=None, pre=None, compact=False):
+    """Route one net (_route); a net with route_guide areas inside them
+    (and out of its exclude areas) only: the fence of the grid is the
+    design boundary cut to them while it is routed."""
+    include, exclude = db.route_guides(row["name"])
+    if not include and not exclude:
+        return _route(db, grid, spine, row, via_weight, out, shield, pre, compact)
+    base = grid.fence
+    grid.fence = GuideFence(base, include, exclude)
+    grid.guided = True
+    info(f"    {row['name']}: route guides: " + "; ".join(
+        f"{g} {'out of' if d['exclude'] else 'inside'} {_rects(d['areas'])}"
+        + (" (every net)" if d["all_nets"] else "") for g, d in db.route_guide_bounds(row["name"])),
+        out)
+    try:
+        return _route(db, grid, spine, row, via_weight, out, shield, pre, compact)
+    finally:
+        grid.fence, grid.guided = base, False
+
+
+def _rects(rects):
+    return " ".join("{" + " ".join(_num(c) for c in r) + "}" for r in rects)
+
+
+class GuideFence:
+    """The fence of a net with route_guide areas: the design boundary (base,
+    a Fence, or None), only inside the union of the include rects when
+    there are any, and never over an exclude rect. As Fence: the stretches
+    of a band that a wire across the whole band may use."""
+
+    def __init__(self, base, include, exclude):
+        self.base, self.include, self.exclude = base, list(include), list(exclude)
+        self._bands = {}
+
+    def row(self, y1, y2):
+        return self._band(True, y1, y2)
+
+    def col(self, x1, x2):
+        return self._band(False, x1, x2)
+
+    def _band(self, horizontal, lo, hi):
+        key = (horizontal, round(lo, 6), round(hi, 6))
+        if key not in self._bands:
+            if self.base is not None:
+                found = (self.base.row if horizontal else self.base.col)(lo, hi)
+            else:
+                found = [(-math.inf, math.inf)]
+            # a rect as (its span across the band, its span along it)
+            cut = (lambda r: ((r[1], r[3]), (r[0], r[2]))) if horizontal else \
+                (lambda r: ((r[0], r[2]), (r[1], r[3])))
+            if self.include:         # the whole band inside a rect: its span along
+                found = _both(found, _merge([along for across, along in map(cut, self.include)
+                                             if across[0] <= lo + TOL and hi <= across[1] + TOL]))
+            if self.exclude:         # any of the band over a rect: none of its span
+                found = _minus(found, _merge([along for across, along in map(cut, self.exclude)
+                                              if across[0] < hi - TOL and lo < across[1] - TOL]))
+            self._bands[key] = found
+        return self._bands[key]
+
+    def holds(self, rect):
+        x1, y1, x2, y2 = rect
+        if y2 - y1 < 2 * TOL:
+            y1, y2 = y1 - TOL, y2 + TOL
+        return any(lo - TOL <= x1 and x2 <= hi + TOL for lo, hi in self.row(y1, y2))
+
+    def spans(self, lo, hi, a1, a2, horizontal):
+        inside = self.row(a1, a2) if horizontal else self.col(a1, a2)
+        return [(max(lo, p1), min(hi, p2)) for p1, p2 in inside
+                if min(hi, p2) - max(lo, p1) > TOL]
+
+
+def _minus(spans, cuts):
+    """The parts of sorted spans outside sorted, merged cuts (open: a span
+    may end on a cut's edge)."""
+    found = []
+    for lo, hi in spans:
+        for c1, c2 in cuts:
+            if c2 <= lo + TOL or c1 >= hi - TOL:
+                continue
+            if c1 - lo > TOL:
+                found.append((lo, c1))
+            lo = max(lo, c2)
+            if lo >= hi - TOL:
+                break
+        if hi - lo > TOL:
+            found.append((lo, hi))
+    return found
+
+
+def _route(db, grid, spine, row, via_weight, out, shield=None, pre=None, compact=False):
+    """Route one net; store its wires. Returns True when it has wires.
+    compact (route_track -compact): on the tracks nearest its pins, see
+    _search."""
+    name = row["name"]
+    h, v = grid.h, grid.v
+    pre = pre or {"pins": {}, "shapes": []}
+    terms = net_terms(db, grid, spine, row, pre, out)
     keep = name in grid.keep             # -force on a fixed net, -eco: all of it stays
     new = set(range(len(terms)))         # the terminals routed to (all, but with keep)
     cut = grid.eco.get(name)
@@ -969,35 +1182,33 @@ def route(db, grid, spine, row, via_weight, out, shield=None, pre=None, compact=
                  if r["kind"] in ("wire", "stub")]     # its stub's wire too: joined anywhere
     else:
         fixed = [r for r in db.fixed_wire_rows(name) if r["kind"] == "wire"]
+    if keep or cut is not None:  # -eco, -force: a pin on the kept route needs no crossing
+        for k, t in enumerate(terms):
+            if k not in new:
+                t.optional = True
     terms += [FixedWire(r, name) for r in fixed]     # kept; the rest of the net joins them
-    shapes = _obstacles(db, name) + [(layer, r) for n, layer, r in
-                                     pre["shapes"] + pre.get("reserved", []) if n != name]
-    # the side pins of other nets (route_pin gave them no strap): the stretch of track
-    # over each one's pin wire kept free, so no other net runs over it on the track the
-    # pin is reached on (the rest of the way out stays free to use, as before)
-    shapes += pre.get("side_spots", {}).get("other", lambda n: [])(name)
-    # the grid: signal tracks around every terminal, MARGIN tracks more each side
-    anchor = pre.get("anchor", {}).get(spine["id"], ()) if spine is not None else ()
-    lanes = _spec_lanes(db, grid, spine, row, pre) if spine is not None else None
-    lee = _search(grid, terms, shapes, via_weight, compact, anchor, lanes)
+    guide = None                 # its global route (route_global): steps off it cost more
+    if grid.guide_weight > 1 and db.global_route_rows(name):
+        from core.global_route import Guide
+        guide = Guide(db, name)
+    shapes, lee = search(db, grid, spine, row, terms, via_weight, pre, compact, guide)
     xs, ys = lee.xs, lee.ys
     tree, edges, reached, taps = lee.tree, lee.edges, lee.reached, lee.taps
-    for k in lee.apart:
-        warn(FIXED_APART, f"{name}: fixed wire {terms[k].label} is not on a signal track of {h.name} or "
-             f"{v.name} (or every track crossing on it is blocked): the route does not join "
-             f"it; it stays as it is", out)
-    if lee.stop is not None:
-        warn(lee.stop[0], f"{name}: {lee.stop[1]}", out)
+    if getattr(grid, "guided", False) and (lee.stop is not None or lee.todo):
+        why = lee.stop[1] if lee.stop is not None and not lee.todo else \
+            f"no path inside its areas to {', '.join(terms[k].label for k in lee.todo)} " \
+            f"(a pin outside them, or the way blocked)"
+        info(f"    {name}: NOT ROUTED (route guide): {why}", out)
+        grid.off_guide.append((name, why))
         return False
-    if lee.todo:
-        warn(NO_PATH, f"{name}: no path {'inside the design boundary ' if lee.fenced else ''}"
-             + ("in the routing direction of its pin specs (routing_direction) "
-                if getattr(lee, "direction", False) else "")
-             + f"to {', '.join(terms[k].label for k in lee.todo)}; they are not routed", out)
-    if tree is None:
+    if not lee_warnings(name, terms, lee, grid, out):
         return False
+    if guide is not None:
+        _report_guide(db, name, lee, grid, out)
     if grid.min_length is not None and not lee.todo and not keep:
         lee = _route_length(grid, terms, shapes, via_weight, lee, name, out)
+        if lee is None:          # no route the length asked: none written (HT4-300)
+            return False
         xs, ys = lee.xs, lee.ys
         tree, edges, reached, taps = lee.tree, lee.edges, lee.reached, lee.taps
 
@@ -1169,7 +1380,7 @@ def _spec_lanes(db, grid, spine, row, pre):
     own = {s.index: {c for c in (s.coord(k) for k in ks) if c is not None} for s in found}
     out = {s.index: s.coord(kout) for s in found} if kout else {}
     return SimpleNamespace(stretches=found, own=own, out=out, ks=sorted(ks), kout=kout,
-                           exits=[e for e in exits if e[3] != row["name"]])
+                           exits=[e for e in exits if e[3] != row["name"]], cells=set(cells))
 
 
 def _exits(db, grid, spine, cells):
@@ -1202,7 +1413,7 @@ def _exits(db, grid, spine, cells):
     return found
 
 
-def _search(grid, terms, shapes, via_weight, compact=False, anchor=(), lanes=None):
+def _search(grid, terms, shapes, via_weight, compact=False, anchor=(), lanes=None, guide=None):
     """One Lee run for a net, on the signal tracks around its terminals: the
     tree grown from the driver to the nearest unreached terminal, then the
     next. Returns xs, ys (the tracks of the run), tree, edges, reached
@@ -1219,22 +1430,33 @@ def _search(grid, terms, shapes, via_weight, compact=False, anchor=(), lanes=Non
     layer change (its crossing box), so it is taken only when it saves wire.
     anchor ({(H | V, track)}: the stub tracks of the net's spine): of tracks
     that are equal otherwise, the one nearest a stub track is taken, so the
-    nets lie against the stubs and the free tracks are the outer ones."""
+    nets lie against the stubs and the free tracks are the outer ones.
+    guide (global_route.Guide: the net's global route): the run's grid
+    covers it too, and a step along a track off it costs grid.guide_weight
+    times its length (a soft corridor)."""
     h, v = grid.h, grid.v
-    xs = _window(grid.all_xs, min(t.box[0] for t in terms), max(t.box[2] for t in terms))
-    ys = _window(grid.all_ys, min(t.box[1] for t in terms), max(t.box[3] for t in terms))
+    boxes = [t.box for t in terms] + ([guide.box] if guide is not None else [])
+    xs = _window(grid.all_xs, min(b[0] for b in boxes), max(b[2] for b in boxes))
+    ys = _window(grid.all_ys, min(b[1] for b in boxes), max(b[3] for b in boxes))
     blocked = _blocked(shapes, xs, ys, h, v)
     # the design boundary: a hard limit of every node, step and wire
     inside = Inside(grid.fence, xs, ys, h, v) if grid.fence is not None else None
     found = SimpleNamespace(xs=xs, ys=ys, tree=None, edges=set(),
                             reached={0: None}, taps={}, todo=set(range(1, len(terms))),
                             stop=None, fenced=False, fixed_nodes=set(), apart=[])
-    if lanes is not None:        # the spine spec's tracks: none other along the spine
-        blocked = set(blocked) | _off_lanes(lanes, xs, ys, h, v)
-        for x, y1, y2, _ in lanes.exits:     # another cell's way out on its own track
-            blocked |= {(V, i, j) for i, xi in enumerate(xs) if abs(xi - x) < TOL
-                        for j, yj in enumerate(ys) if y1 + TOL < yj <= y2 + TOL}
     targets = [t.nodes(xs, ys, h, v, shapes, inside) for t in terms]
+    if lanes is not None:        # the spine spec's tracks: none other along the spine
+        off = _off_lanes(lanes, xs, ys, h, v)
+        for x, y1, y2, _ in lanes.exits:     # another cell's way out on its own track
+            off |= {(V, i, j) for i, xi in enumerate(xs) if abs(xi - x) < TOL
+                    for j, yj in enumerate(ys) if y1 + TOL < yj <= y2 + TOL}
+        # reached where they are, not held to the spine's tracks: a cell that
+        # is not the spine's (a port's buffer of connect_spine, a load of
+        # connect_pin), and the net's kept wires and stub taps (-eco, -force)
+        free = {n for t, nodes in zip(terms, targets)
+                if t.kind == "fixed" or (t.kind == "stub" and getattr(t, "optional", False))
+                or (getattr(t, "inst", None) and t.inst not in lanes.cells) for n in nodes}
+        blocked = set(blocked) | (off - free)
     for k, (t, nodes) in enumerate(zip(terms, targets)):
         if t.kind == "fixed":            # a fixed wire off the tracks is left apart
             for n in [n for n in nodes if n in blocked]:
@@ -1243,12 +1465,31 @@ def _search(grid, terms, shapes, via_weight, compact=False, anchor=(), lanes=Non
                 found.apart.append(k)
                 found.todo.discard(k)
             continue
+        if not nodes and getattr(t, "optional", False):
+            found.todo.discard(k)        # on the kept route already (-eco, -force)
+            continue
         if not nodes and inside is not None:
-            found.stop = (OUTSIDE, f"{t.label} is outside the design boundary (no track "
-                          f"crossing at it holds a wire inside it); not routed")
+            if t.kind == "side" and not t.nodes(xs, ys, h, v, (), None):
+                y1, y2 = t.wire[1], t.wire[3]
+                found.stop = (NO_PATH, f"{t.label}: its pin wire (y {_num(y1)} .. {_num(y2)}) "
+                              f"does not cover a whole {h.name} signal-track wire (width "
+                              f"{_num(h.width)}): the cell moved off the track its pin routes "
+                              f"were made for; route_pin -inst {t.inst} makes them again; not "
+                              f"routed")
+                return found
+            if t.kind == "strap" and t.nodes(xs, ys, h, v, (), inside):
+                found.stop = (NO_PATH, f"every track over {t.label} has another net's wire "
+                              f"(or stub) too close to its drop to the strap; not routed: "
+                              f"free one of those tracks (move the cell or that wire)")
+            else:
+                found.stop = (OUTSIDE, f"{t.label} is outside the design boundary (no track "
+                              f"crossing at it holds a wire inside it); not routed")
             return found
         for n in [n for n in nodes if n in blocked]:
             del nodes[n]
+        if not nodes and getattr(t, "optional", False):
+            found.todo.discard(k)        # on the kept route already (-eco, -force)
+            continue
         if not nodes:
             what = f"every track crossing at {t.label} is blocked" if lanes is None else \
                 f"no track crossing at {t.label} on its spine spec track (track " \
@@ -1280,20 +1521,34 @@ def _search(grid, terms, shapes, via_weight, compact=False, anchor=(), lanes=Non
         weights = ([1.0] * len(ys), [1.0 if any(abs(x - c) < TOL for c in outs if c)
                                      else 1.01 for x in xs])
 
+    on = guide.nodes(xs, ys) if guide is not None else None
+    found.guide = on
+    lee = lambda sources, rest, inside_, weights_, rules_=None: _lee(
+        sources, rest, xs, ys, blocked, via_weight, inside_, weights_, rules_,
+        on, grid.guide_weight)
+
     # Lee: grow the tree from the driver to the nearest unreached terminal
     tree, reached, todo = None, found.reached, found.todo
+    if not targets[0]:           # the driver is on the kept route (-eco, -force): from it
+        start = [k for k in sorted(todo) if terms[k].kind == "fixed" and targets[k]][:1]
+        if start:                # one kept wire; the others are joined to it as usual
+            tree = found.tree = set()
+            for k in start:
+                tree.update(targets[k])
+                found.fixed_nodes.update(targets[k])
+                reached[k] = next(iter(targets[k]))
+                todo.discard(k)
     while todo:
         sources = tree if tree is not None else targets[0]
         if compact and tree is not None and terms[0].kind == "strap":
             sources = {n: 0.0 if n in tree else via_weight for n in tree.union(targets[0])}
         rest = {k: targets[k] for k in todo}
-        hit = _lee(sources, rest, xs, ys, blocked, via_weight, inside, weights, rules)
+        hit = lee(sources, rest, inside, weights, rules)
         if hit is None:
             found.fenced = inside is not None and \
-                _lee(sources, rest, xs, ys, blocked, via_weight, None, weights,
-                     rules) is not None
+                lee(sources, rest, None, weights, rules) is not None
             found.direction = bool(rules) and \
-                _lee(sources, rest, xs, ys, blocked, via_weight, inside, weights) is not None
+                lee(sources, rest, inside, weights) is not None
             break
         k, path, _ = hit
         todo.discard(k)
@@ -1320,40 +1575,91 @@ DEVIATION = 10.0      # um a route may be longer than -min_routing_distance with
 
 
 def _route_length(grid, terms, shapes, via_weight, lee, name, out):
-    """The route of lee, or a hairpin one (_detour) when the wire from the
-    driver to the nearest load is shorter than grid.min_length; reported."""
+    """The route of lee, or a longer one (_detour: hairpin, meander,
+    waypoint) when the wire from the driver to the nearest load is shorter
+    than grid.min_length; reported. None when no route is want .. most um
+    long (a hard constraint): the reason goes on grid.too_short and the net
+    is not routed (route_net fails with HT4-300 after its other nets)."""
     want, most = grid.min_length, grid.max_length
     lengths = load_lengths(lee, terms)
     if not lengths:
         return lee
     near = min(lengths.values())
     if near > most + TOL:
-        warn(NO_LENGTH, f"{name}: its shortest route is {_num(round(near, 3))} um, longer "
-             f"than -max_routing_distance {_num(most)}: routed the shortest way", out)
-        return lee
+        return _too_short(grid, name, f"its shortest route is {_num(round(near, 3))} um, "
+                          f"longer than -max_routing_distance {_num(most)}", out)
     if near >= want - TOL:
         info(f"    route length {_num(round(near, 3))} um: the shortest way is long enough",
              out)
         return lee
     got = _detour(grid, terms, shapes, via_weight, lee, want, most)
     if got is None:
-        warn(NO_LENGTH, f"{name}: no way out and back on free tracks makes its route "
-             f"{_num(want)} .. {_num(most)} um (its shortest is {_num(round(near, 3))} um): "
-             f"routed the shortest way", out)
-        return lee
+        return _too_short(grid, name, f"its shortest route is {_num(round(near, 3))} um and "
+                          f"none of the 3 longer routes reaches {_num(want)} .. {_num(most)} "
+                          f"um: no hairpin (out and back on free tracks), no meander of 2 to "
+                          f"{MAX_FOLDS} legs, no route through a waypoint"
+                          + (f"; the window is narrower than the {_num(_length_step(grid))} um "
+                             f"a detour changes the length by (out and back one signal-track "
+                             f"gap): widen it to at least that"
+                             if most - want < _length_step(grid) - TOL else ""), out)
     found, way = got
     lengths = load_lengths(found, terms)
     near = min(lengths.values())
     each = "; ".join(f"{terms[k].label} {_num(round(d, 3))} um" for k, d in lengths.items())
-    text = (f"route length {_num(round(near, 3))} um (asked {_num(want)} .. {_num(most)}): "
-            f"out {way} {_num(round(found.leg, 3))} um and back, {_turns(found.edges)} "
-            f"turn(s); to each load: {each}")
-    if near <= most + TOL:
-        info("    " + text, out)
+    folds = getattr(found, "folds", 1)
+    if folds == 0:
+        wx, wy = found.waypoint
+        shape = f"through a waypoint at {{{_num(wx)} {_num(wy)}}} ({_num(round(found.leg, 3))} " \
+                f"um from the driver)"
+    elif folds == 1:
+        shape = f"out {way} {_num(round(found.leg, 3))} um and back"
     else:
-        warn(NO_LENGTH, f"{name}: {text}: longer than -max_routing_distance (the nearest "
-             f"track steps)", out)
+        shape = f"a meander of {folds} legs, {way} first, {_num(round(found.leg, 3))} um of legs"
+    text = (f"route length {_num(round(near, 3))} um (asked {_num(want)} .. {_num(most)}): "
+            f"{shape}, {_turns(found.edges)} turn(s); to each load: {each}")
+    if near > most + TOL or near < want - TOL:
+        step = _length_step(grid)
+        hint = (f"; a detour adds a whole signal-track gap out and back, so its lengths come "
+                f"{_num(step)} um apart: the nearest are {_num(round(near - step, 3))} and "
+                f"{_num(round(near, 3))} um; give a window at least {_num(step)} um wide"
+                if step and near > most + TOL and near - step < want - TOL else "")
+        return _too_short(grid, name, f"the nearest the track steps allow is {text}{hint}", out)
+    info("    " + text, out)
     return found
+
+
+def _obeys_directions(found, terms):
+    """True when every step of found's route at a terminal with a pin spec
+    routing_direction is one search allows there (rules of search): on the
+    layer of that direction along it, else a via."""
+    for k, n in found.reached.items():
+        d = getattr(terms[k], "direction", None) if n is not None else None
+        if d is None:
+            continue
+        ok = n[0] if (d == "vertical") == (n[0] == V) else "via"
+        for a, b in found.edges:
+            if n in (a, b):
+                kind = "via" if a[0] != b[0] else a[0]
+                if kind != ok:
+                    return False
+    return True
+
+
+def _length_step(grid):
+    """Twice the smallest gap between two neighbouring signal tracks (um), the
+    least a detour out and back changes a route's length by; 0 if unknown."""
+    gaps = [b - a for t in (grid.all_xs, grid.all_ys) for a, b in zip(t, t[1:]) if b - a > TOL]
+    return round(2 * min(gaps), 6) if gaps else 0.0
+
+
+def _too_short(grid, name, why, out):
+    """No route of net name meets the length window: said now, failed after
+    the other nets (route_net HT4-300)."""
+    if getattr(grid, "guided", False):
+        why += " (kept inside its route guides)"
+    info(f"    {name}: NOT ROUTED: {why}", out)
+    grid.too_short.append((name, why))
+    return None
 
 
 def _path_lengths(edges, start, xs, ys):
@@ -1389,15 +1695,151 @@ def _turns(edges):
     return sum(1 for a, b in edges if a[0] != b[0])
 
 
+MAX_FOLDS = 4          # legs of a meander (_detour); 1 is a hairpin
+
+
 def _detour(grid, terms, shapes, via_weight, lee, want, most):
     """A route of the net whose wire from the driver to its nearest load is
-    want .. most um (-min_routing_distance, -max_routing_distance):
-    from the driver's node a straight leg one way (down, up, left or right),
-    a jog to the next track, then the shortest way to the loads, so it comes
-    back past the driver: a hairpin, two turns more than a straight route.
-    Of the ways that give the length, the one with the fewest turns (where the
-    tracks are free: no more jogs), then the length nearest want. Returns
-    (found as _search's with leg: the um of the leg, direction) or None."""
+    want .. most um (-min_routing_distance, -max_routing_distance).
+    A hairpin first: from the driver's node a straight leg one way (down, up,
+    left or right), a jog to the next track, then the shortest way to the
+    loads, so it comes back past the driver: two turns more than a straight
+    route. Where no hairpin is long enough (a narrow channel: the free run
+    is short), a meander: 2, 3 .. MAX_FOLDS legs along the same axis, each
+    the other way along the next track over (a jog between), then the
+    shortest way to the loads. Of the ways that give the length, the one
+    with the fewest legs, then the fewest turns, then the length nearest
+    want. Returns (found as _search's with leg: the um of the legs, folds:
+    their number, direction) or None."""
+    over = None                  # a way only the track steps take past most: the last resort
+    for folds in range(1, MAX_FOLDS + 1):
+        got = _detour_folds(grid, terms, shapes, via_weight, lee, want, most, folds)
+        if got is None:
+            continue
+        lengths = load_lengths(got[0], terms)
+        if lengths and min(lengths.values()) <= most + TOL:
+            return got
+        over = over or got       # past -max_routing_distance: try the other ways first
+    found = _detour_waypoint(grid, terms, shapes, via_weight, lee, want, most)
+    return found if found is not None else over
+
+
+WAYPOINT_TRIES = 300  # waypoints _detour_waypoint routes through at most
+
+
+def _wire_distances(sources, xs, ys, blocked, via_weight, inside, limit=float("inf")):
+    """{node: um of wire} along the cheapest way (wire length + via_weight a
+    layer change) from any of sources to each free node of the grid, up to
+    limit um of wire."""
+    cost, wire, heap, count = {}, {}, [], itertools.count()
+    for n in sources:
+        if n not in blocked:
+            cost[n], wire[n] = 0.0, 0.0
+            heapq.heappush(heap, (0.0, next(count), n))
+    nx, ny = len(xs), len(ys)
+    done = set()
+    while heap:
+        c, _, node = heapq.heappop(heap)
+        if node in done:
+            continue
+        done.add(node)
+        layer, i, j = node
+        steps = [((1 - layer, i, j), via_weight, 0.0)]
+        if layer == H:
+            steps += [((H, i + d, j), abs(xs[i + d] - xs[i]), abs(xs[i + d] - xs[i]))
+                      for d in (-1, 1) if 0 <= i + d < nx]
+        else:
+            steps += [((V, i, j + d), abs(ys[j + d] - ys[j]), abs(ys[j + d] - ys[j]))
+                      for d in (-1, 1) if 0 <= j + d < ny]
+        for nxt, step, length in steps:
+            if nxt in blocked or nxt in done or wire[node] + length > limit + TOL:
+                continue
+            if inside is not None and nxt[0] == layer and not inside.step(node, nxt):
+                continue
+            if c + step < cost.get(nxt, float("inf")) - TOL:
+                cost[nxt], wire[nxt] = c + step, wire[node] + length
+                heapq.heappush(heap, (c + step, next(count), nxt))
+    return wire
+
+
+def _detour_waypoint(grid, terms, shapes, via_weight, lee, want, most):
+    """The last way to make the route want .. most um: through a waypoint W,
+    any free crossing within reach, the driver's node to W the cheapest way,
+    then from W to the loads the cheapest way not back over the first part.
+    The waypoints tried are those whose wire from the driver plus the wire on
+    to the nearest load is nearest want (WAYPOINT_TRIES at most); the first
+    whose route is want .. most um is taken. Returns (found, "through a
+    waypoint") or None."""
+    h, v = grid.h, grid.v
+    start0 = lee.reached[0]
+    x0, y0 = lee.xs[start0[1]], lee.ys[start0[2]]
+    bx1, by1 = min(t.box[0] for t in terms), min(t.box[1] for t in terms)
+    bx2, by2 = max(t.box[2] for t in terms), max(t.box[3] for t in terms)
+    near = min(load_lengths(lee, terms).values())
+    reach = max(0.0, most - near) / 2    # a waypoint further out makes it too long
+    xs = _window(grid.all_xs, min(bx1, x0) - reach, max(bx2, x0) + reach)
+    ys = _window(grid.all_ys, min(by1, y0) - reach, max(by2, y0) + reach)
+    if x0 not in xs or y0 not in ys:
+        return None
+    blocked = _blocked(shapes, xs, ys, h, v)
+    inside = Inside(grid.fence, xs, ys, h, v) if grid.fence is not None else None
+    start = (start0[0], xs.index(x0), ys.index(y0))
+    targets = {}
+    for k in range(1, len(terms)):
+        if lee.reached.get(k) is None or terms[k].kind == "fixed":
+            continue
+        nodes = terms[k].nodes(xs, ys, h, v, shapes, inside)
+        targets[k] = {n: c for n, c in nodes.items() if n not in blocked}
+    if not targets or any(not n for n in targets.values()):
+        return None
+    from_driver = _wire_distances({start}, xs, ys, blocked, via_weight, inside, most)
+    to_load = _wire_distances({n for t in targets.values() for n in t}, xs, ys, blocked,
+                              via_weight, inside, most)
+    goal = (want + most) / 2
+    ways = sorted((abs(d + to_load[n] - goal), n) for n, d in from_driver.items()
+                  if n in to_load and n != start and want - TOL <= d + to_load[n])
+    for _, w in ways[:WAYPOINT_TRIES]:
+        hit = _lee({start}, {0: {w}}, xs, ys, blocked, via_weight, inside)
+        if hit is None:
+            continue
+        first = hit[1]
+        used = set(first)
+        closed = set(blocked) | (used - {w})
+        tree, edges, reached = set(first), set(zip(first, first[1:])), {0: start}
+        todo, ok = dict(targets), True
+        while todo:
+            sources = {w} if len(reached) == 1 else tree - (used - {w})
+            got = _lee(sources, todo, xs, ys, closed, via_weight, inside)
+            if got is None:
+                ok = False
+                break
+            k, path, _ = got
+            del todo[k]
+            reached[k] = path[-1]
+            tree.update(path)
+            edges.update(zip(path, path[1:]))
+        if not ok:
+            continue
+        found = SimpleNamespace(xs=xs, ys=ys, tree=tree, edges=edges, reached=reached,
+                                taps={k: {n} for k, n in reached.items()}, todo=set(),
+                                stop=None, fenced=False, fixed_nodes=set(), apart=[])
+        found.leg = from_driver[w]
+        found.folds = 0
+        found.waypoint = (xs[w[1]], ys[w[2]])
+        if not _obeys_directions(found, terms):
+            continue
+        lengths = load_lengths(found, terms)
+        if lengths and want - TOL <= min(lengths.values()) <= most + TOL:
+            return found, "through a waypoint"
+    return None
+
+
+def _detour_folds(grid, terms, shapes, via_weight, lee, want, most, folds):
+    """_detour with this many legs: the legs all n steps long where they are
+    free so far (n the least that gives want), the first from the driver's
+    node one way, each next one back the other way one track over. A leg
+    whose jog to the next track is blocked where it ends ends earlier, where
+    the jog is free."""
     h, v = grid.h, grid.v
     start0 = lee.reached[0]
     x0, y0 = lee.xs[start0[1]], lee.ys[start0[2]]
@@ -1407,12 +1849,17 @@ def _detour(grid, terms, shapes, via_weight, lee, want, most):
     best = None
     for name, axis, sign in DIRECTIONS:
         lo_x, hi_x, lo_y, hi_y = bx1, bx2, by1, by2
-        if axis == V:
+        if folds > 1:                    # legs both ways along the axis
+            if axis == V:
+                lo_y, hi_y = min(by1, y0 - reach), max(by2, y0 + reach)
+            else:
+                lo_x, hi_x = min(bx1, x0 - reach), max(bx2, x0 + reach)
+        elif axis == V:
             lo_y, hi_y = (min(by1, y0 - reach), by2) if sign < 0 else (by1, max(by2, y0 + reach))
         else:
             lo_x, hi_x = (min(bx1, x0 - reach), bx2) if sign < 0 else (bx1, max(bx2, x0 + reach))
-        xs = _window(grid.all_xs, lo_x, hi_x)
-        ys = _window(grid.all_ys, lo_y, hi_y)
+        xs = _window(grid.all_xs, lo_x, hi_x, MARGIN + 2 * folds)
+        ys = _window(grid.all_ys, lo_y, hi_y, MARGIN + 2 * folds)
         if x0 not in xs or y0 not in ys:
             continue
         blocked = _blocked(shapes, xs, ys, h, v)
@@ -1429,23 +1876,42 @@ def _detour(grid, terms, shapes, via_weight, lee, want, most):
         head = _leg_head(start, axis, ys, blocked, inside)
         if head is None:
             continue
-        free = _leg_steps(head[-1], axis, sign, xs, ys, blocked, inside)
+        first = _leg_steps(head[-1], axis, sign, xs, ys, blocked, inside)
+        if not first:
+            continue
 
-        def attempt(n, side, head=head, free=free, xs=xs, ys=ys, blocked=blocked,
-                    inside=inside, targets=targets, axis=axis):
-            leg = head + free[:n]
-            jog = _jog(leg[-1], axis, side, xs, ys, blocked, inside)
-            if jog is None:
+        def attempt(n, side, head=head, xs=xs, ys=ys, blocked=blocked, inside=inside,
+                    targets=targets, axis=axis, sign=sign):
+            path, used, legs = list(head), set(head), []
+            for f in range(folds):
+                way = sign if f % 2 == 0 else -sign
+                free = []
+                for node in _leg_steps(path[-1], axis, way, xs, ys, blocked, inside):
+                    if node in used:
+                        break
+                    free.append(node)
+                if not free:
+                    return None
+                leg = free[:n]
+                while leg:               # back along the leg to where the jog is free
+                    jog = _jog(leg[-1], axis, side, xs, ys, blocked, inside)
+                    if jog is not None and not used & set(jog) and not set(leg) & set(jog):
+                        break
+                    leg = leg[:-1]
+                if not leg:
+                    return None
+                legs.append([path[-1]] + leg)
+                path += leg
+                used.update(leg)
+                path += jog
+                used.update(jog)
+            if len(used) != len(path):
                 return None
-            path = leg + jog
-            nodes = set(path)
-            if len(nodes) != len(path):
-                return None
-            closed = set(blocked) | (nodes - {path[-1]})
+            closed = set(blocked) | (used - {path[-1]})
             tree, edges, reached = set(path), set(zip(path, path[1:])), {0: start}
             todo = dict(targets)
             while todo:
-                sources = {path[-1]} if len(reached) == 1 else tree - (nodes - {path[-1]})
+                sources = {path[-1]} if len(reached) == 1 else tree - (used - {path[-1]})
                 hit = _lee(sources, todo, xs, ys, closed, via_weight, inside)
                 if hit is None:
                     return None
@@ -1458,15 +1924,16 @@ def _detour(grid, terms, shapes, via_weight, lee, want, most):
                                   taps={k: {n} for k, n in reached.items()}, todo=set(),
                                   stop=None, fenced=False, fixed_nodes=set(), apart=[])
             got.leg = sum(abs(xs[a[1]] - xs[b[1]]) + abs(ys[a[2]] - ys[b[2]])
-                          for a, b in zip(leg, leg[1:]))
+                          for leg in legs for a, b in zip(leg, leg[1:]))
+            got.folds = folds
+            if not _obeys_directions(got, terms):
+                return None      # leaves or reaches a pin against its routing_direction
             lengths = load_lengths(got, terms)
             return got, min(lengths.values())
 
         for side in (-1, 1):
-            # the shortest leg whose route is long enough: the length grows with the leg
-            lo, hi = 1, len(free)
-            if hi < 1:
-                continue
+            # the shortest legs whose route is long enough: the length grows with them
+            lo, hi = 1, len(first)
             top = attempt(hi, side)
             if top is None or top[1] < want - TOL:
                 continue
@@ -1477,7 +1944,7 @@ def _detour(grid, terms, shapes, via_weight, lee, want, most):
                     hi = mid
                 else:
                     lo = mid + 1
-            for n in range(max(1, lo - 2), min(len(free), lo + 3) + 1):
+            for n in range(max(1, lo - 2), min(len(first), lo + 3) + 1):
                 got = attempt(n, side)
                 if got is None or got[1] < want - TOL:
                     continue
@@ -1943,24 +2410,35 @@ class Terminal:
                 for j in near:
                     if j == near[0] or (ys[j] - c) * self.outer > 0:
                         found.update({n: abs(ys[j] - c) - least + keep(n)
-                                      for n in self._at(j, xs, ys, h, v, inside)})
+                                      for n in self._at(j, xs, ys, h, v, inside, shapes)})
                 return found
             for j in near:
-                found = self._at(j, xs, ys, h, v, inside)
+                found = self._at(j, xs, ys, h, v, inside, shapes)
                 if found or inside is None:
                     return {n: keep(n) for n in found}
             return {}
         return self._point_nodes(xs, ys, inside)
 
-    def _at(self, j, xs, ys, h, v, inside):
-        """{node: 0} of the crossings on horizontal track j over the strap."""
+    def _at(self, j, xs, ys, h, v, inside, shapes=()):
+        """{node: 0} of the crossings on horizontal track j over the strap
+        whose drop, the vertical-layer wire from the crossing to the strap,
+        keeps the layer's spacing from other nets' shapes (shapes: [(layer,
+        rect)]; the node itself is checked by the search, its drop is not)."""
         sy1, sy2 = self.strap[1], self.strap[3]
         x1, x2 = self.span
         drop = (min(ys[j] - h.width / 2, sy1), max(ys[j] + h.width / 2, sy2))
+        near = [r for layer, r in shapes if layer == v.name
+                and r[0] < x2 + v.spacing and r[2] > x1 - v.spacing
+                and r[1] < drop[1] + v.spacing and r[3] > drop[0] - v.spacing]
+
+        def clear(x):
+            wire = (x - v.width / 2, drop[0], x + v.width / 2, drop[1])
+            return not any(_gap(wire, r) < v.spacing - TOL for r in near)
         return {(V, i, j): 0.0 for i, x in enumerate(xs)
                 if x1 + v.width / 2 - TOL <= x <= x2 - v.width / 2 + TOL
                 and (inside is None or (inside.node(i, j) and inside.fence.holds(
-                    (x - v.width / 2, drop[0], x + v.width / 2, drop[1]))))}
+                    (x - v.width / 2, drop[0], x + v.width / 2, drop[1]))))
+                and clear(x)}
 
     def _point_nodes(self, xs, ys, inside):
         reach = self.stop + 2 * max((b - a for a, b in zip(xs, xs[1:])), default=0.0) \
@@ -2089,11 +2567,17 @@ def _terminal(db, spine, inst, direction, pre=None, pin=None):
                         pieces=pieces, span=span)
         term.outer, term.keep_x = _outer_side(db, inst, cell, pin, rect)
         return term
+    return _pin_terminal(db, inst, pin)
+
+
+def _pin_terminal(db, inst, pin):
+    """The terminal of a pin itself (no route_pin): its shapes' box, ended
+    at the track crossing nearest its centre."""
     pts = [c for _, _, p in objects.pin_shapes(db, f"pin:{inst}/{pin}") for c in p]
     if pts:
         box = (min(pts[0::2]), min(pts[1::2]), max(pts[0::2]), max(pts[1::2]))
     else:                        # no shapes: the cell's bbox
-        box = objects.inst_bbox(db, row)
+        box = objects.inst_bbox(db, db.inst_row(inst))
     point = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
     return Terminal("pin", f"{inst}/{pin}", box, inst, pin, point=point)
 
@@ -2136,8 +2620,8 @@ def side_ways(db, grid):
     h, v, xs, ys = grid.h, grid.v, grid.all_xs, grid.all_ys
     found = []
     for w in db.pin_wire_rows():
-        if w["strap"] is not None:
-            continue
+        if w["strap"] is not None or not _signal_pin(db, w["inst"], w["pin"]):
+            continue             # a power pin lands on its power track (insert_pg_grid)
         row = db.inst_row(w["inst"])
         box = objects.inst_bbox(db, row) if row is not None else None
         at = objects.pin_centre(db, w["inst"], w["pin"])
@@ -2158,6 +2642,14 @@ def side_ways(db, grid):
     return found
 
 
+def _signal_pin(db, inst, pin):
+    """True for a signal pin of the instance's cell (not a power or ground
+    pin)."""
+    row = db.inst_row(inst)
+    lp = db.lib_pin_row(row["ref_cell"], pin) if row is not None else None
+    return lp is not None and (lp["use"] or "signal").lower() == "signal"
+
+
 def side_spots(db, grid):
     """[(net, layer, rect)] of the pin wires route_pin gave no strap: on the
     horizontal track the pin wire was extended to, the stretch over the pin
@@ -2166,8 +2658,8 @@ def side_spots(db, grid):
     h, v, ys = grid.h, grid.v, grid.all_ys
     found = []
     for w in db.pin_wire_rows():
-        if w["strap"] is not None:
-            continue
+        if w["strap"] is not None or not _signal_pin(db, w["inst"], w["pin"]):
+            continue             # a power pin lands on its power track (insert_pg_grid)
         at = objects.pin_centre(db, w["inst"], w["pin"])
         if at is None:
             continue
@@ -2296,7 +2788,7 @@ def _blocked(shapes, xs, ys, h, v):
 
 
 def _lee(sources, targets, xs, ys, blocked, via_weight, inside=None, weights=None,
-         rules=None):
+         rules=None, guide=None, guide_weight=1.0):
     """Cheapest path from any source node to any target: (target key, [nodes],
     cost) or None. sources and each target set map nodes to an extra cost
     there (a set: none). Steps cost their length, a layer change via_weight;
@@ -2307,7 +2799,9 @@ def _lee(sources, targets, xs, ys, blocked, via_weight, inside=None, weights=Non
     a step along a track costs its length times the track's weight.
     rules ({node: H | V | "via"}: a terminal's routing_direction): the only
     kind of step that may enter or leave that node (along the horizontal or
-    the vertical layer, or a layer change)."""
+    the vertical layer, or a layer change).
+    guide (a set of nodes: a global route): a step along a track whose two
+    nodes are not both on it costs guide_weight times more."""
     rules = rules or {}
     goal = {}
     for k, nodes in targets.items():
@@ -2357,6 +2851,8 @@ def _lee(sources, targets, xs, ys, blocked, via_weight, inside=None, weights=Non
         for nxt, step in steps:
             if nxt in blocked:
                 continue
+            if guide is not None and nxt[0] == layer and not (node in guide and nxt in guide):
+                step *= guide_weight     # off the global route
             if rules:                # a terminal's routing direction
                 kind = "via" if nxt[0] != layer else layer
                 if rules.get(node, kind) != kind or rules.get(nxt, kind) != kind:

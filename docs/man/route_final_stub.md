@@ -170,6 +170,15 @@ DESCRIPTION
     assignment stays. Every net's vias are looked at, not only the nets
     routed. Printed: how many vias, per layer pair.
 
+    Fixed once routed. Each stub routed is set to route_status fixed
+    (get_db stub:<spine>/<stub> .route_status): no command changes its
+    wires after that. route_net and route_track route other nets round
+    it and keep it free (route_track -compact does not take it out),
+    delete_route, delete_wire, move_wire and stretch_wire leave it, and
+    route_final_stub run again skips it (HT4-286). To route a stub again,
+    free it first: set_db stub:<spine>/<stub> .route_status routed (or
+    set_db [get_db stubs] .route_status routed for all).
+
 OPTIONS
     -rule <route_rule>
         A rule from create_route_rule with a horizontal and a vertical

@@ -109,12 +109,13 @@ def test_get_db_dot_tech_dumps_like_tech(tech_session):
 def test_command_options(session):
     assert comp(session, "route_net -") == ["-net ", "-rule ", "-via_weight ", "-shield ",
                                             "-shield_nets ", "-min_routing_distance ",
-                                            "-max_routing_distance ", "-force ", "-eco ", "-help "]
+                                            "-max_routing_distance ", "-force ", "-eco ",
+                                            "-guide_weight ", "-help "]
     assert comp(session, "route_net -n") == ["-net "]
     assert comp(session, "route_pin -s") == ["-spec ", "-spec_name ", "-spacing "]
     assert comp(session, "route_net -net a -rule r -") == [
         "-via_weight ", "-shield ", "-shield_nets ", "-min_routing_distance ",
-        "-max_routing_distance ", "-force ", "-eco ", "-help "]
+        "-max_routing_distance ", "-force ", "-eco ", "-guide_weight ", "-help "]
     assert comp(session, "puts [route_net -r") == ["-rule "]
     assert comp(session, "get_db -") == ["-if ", "-help "]
     assert comp(session, "select_obj -") == ["-help "]
@@ -148,7 +149,8 @@ def test_selected_offers_the_selected_types(tech_session, write_lef):
         ["placed", "fixed", "cover"]
     s.eval("deselect_obj inst:sp_L1_inv1")
     s.eval("select_obj spine_net:sp/sp_L1_inv1_Y")
-    assert strip(comp(s, "set_db [get_db selected] .")) == [".route_rule", ".route_status"]
+    assert strip(comp(s, "set_db [get_db selected] .")) == [".route_rule", ".route_status",
+                                                                 ".route_guide"]
     assert strip(comp(s, "set_db [get_db selected] .route_status ")) == ["fixed", "routed"]
     assert strip(comp(s, "set_db [get_db selected] .route_rule ")) == ["default"]
     s.eval("select_obj inst:sp_L1_inv1")             # nothing settable on both
