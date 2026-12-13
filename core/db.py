@@ -545,6 +545,8 @@ class Database:
         # The wires of each delete_wire, last last, as [(handle, table, row dict)],
         # for delete_wire -undo. Session state too.
         self.deleted_wires = []
+        # The merges of merge_wire, last last, for merge_wire -undo. Session state too.
+        self.merged_wires = []
         # Route shapes the last move_wire removed or added besides its wires (the
         # shields it made again), for the GUI to redraw. Session state too.
         self.redrawn = []
@@ -1895,6 +1897,73 @@ class Database:
         self.via_stamp = None
         self.netlist = None
 
+    def drop_inst(self, name: str):
+        """delete_inst: instance name and the shapes that are its alone: its
+        route_pin straps, pin wires, spec and strap stretches, its
+        optimize_pg_connection wires (pg:<inst>) with their stretches, and the
+        auto vias on any of them; its spine membership and its connect_pin
+        rows; a connect_spine link names it no more. Its children in the spine
+        are driven by its driver. No commit: the caller's transaction (with
+        self.conn). Returns (straps, pin wires) removed."""
+        ex = self.conn.execute
+        member = ex("SELECT driver FROM spine_member WHERE inst = ?", (name,)).fetchone()
+        if member is not None:
+            ex("UPDATE spine_member SET driver = ? WHERE driver = ?", (member["driver"], name))
+            ex("DELETE FROM spine_member WHERE inst = ?", (name,))
+        _unstretch(self.conn, [f"pg:{name}"])
+        self._drop_auto_vias(_via_prefixes([name]))
+        straps = ex("DELETE FROM strap WHERE inst = ?", (name,)).rowcount
+        wires = ex("DELETE FROM pin_wire WHERE inst = ?", (name,)).rowcount
+        ex("DELETE FROM strap_stretch WHERE inst = ?", (name,))
+        ex("DELETE FROM net_wire WHERE net = ?", (f"pg:{name}",))
+        ex("DELETE FROM meta WHERE key = ?", (PIN_SPEC + name,))
+        ex("DELETE FROM connection WHERE inst = ?", (name,))
+        ex("DELETE FROM connection WHERE substr(driver, 1, ?) = ?", (len(name) + 1, name + "/"))
+        ex("UPDATE spine_link SET buffer = NULL WHERE buffer = ?", (name,))
+        ex("UPDATE spine_link SET sink_buffer = NULL WHERE sink_buffer = ?", (name,))
+        ex("DELETE FROM inst WHERE name = ?", (name,))
+        ex("DELETE FROM via")
+        self.via_stamp = None
+        self.netlist = None
+        return straps, wires
+
+    def merge_net_routes(self, old: str, new: str):
+        """delete_inst: the routes of net old become routes of net new: its
+        wires, crossings and shields (numbered on after those of new), the
+        auto vias on them, the straps, pin wires and strap stretches named
+        after it. What old alone had (route rule, route status, via
+        assignments, global route, route_net -shield, route guides) goes.
+        No commit: the caller's transaction. Returns {old seq: new seq} of
+        the wires moved."""
+        ex = self.conn.execute
+        top = ex("SELECT MAX(seq) FROM net_wire WHERE net = ?", (new,)).fetchone()[0] or 0
+        seqs = {}
+        for r in ex("SELECT id, seq FROM net_wire WHERE net = ? ORDER BY seq, id",
+                    (old,)).fetchall():
+            seqs[r["seq"]] = top + len(seqs) + 1
+            ex("UPDATE net_wire SET net = ?, seq = ? WHERE id = ?", (new, seqs[r["seq"]], r["id"]))
+        prefix = f"auto_via:net_wire:{old}/"
+        for r in ex("SELECT id, net FROM net_wire WHERE substr(net, 1, ?) = ?",
+                    (len(prefix), prefix)).fetchall():
+            seq = r["net"][len(prefix):]
+            seq = seqs.get(int(seq), seq) if seq.isdigit() else seq
+            ex("UPDATE net_wire SET net = ? WHERE id = ?",
+               (f"auto_via:net_wire:{new}/{seq}", r["id"]))
+        ex("UPDATE net_wire SET shield_net = ? WHERE shield_net = ? AND kind NOT LIKE 'stub%'",
+           (new, old))
+        ex("UPDATE strap SET net = ? WHERE net = ?", (new, old))
+        ex("UPDATE pin_wire SET net = ? WHERE net = ?", (new, old))
+        ex("UPDATE strap_stretch SET owner = ? WHERE owner = ?", (new, old))
+        for table in ("net_route_rule", "net_route_status", "via_assignment",
+                      "global_route", "global_route_net"):
+            ex(f"DELETE FROM {table} WHERE net = ?", (old,))
+        for key in (ROUTE_SHIELD, ROUTE_GUIDE):
+            ex("DELETE FROM meta WHERE key = ?", (key + old,))
+        ex("DELETE FROM via")
+        self.via_stamp = None
+        self.netlist = None
+        return seqs
+
     def set_spine_shape(self, name: str, location, path: str, insts, stubs, nets):
         """A spine bent along path (move_spine_to_boundary): its new location
         (x, y), instance corners [(inst, x, y)], stub points [(stub id, text)]
@@ -2457,6 +2526,7 @@ class Database:
         self.conn.close()
         self.conn = conn
         self.deleted_wires.clear()            # wires of the old database
+        self.merged_wires.clear()
         self.redrawn = []
         self.show_only.clear()                # ... and its display filter
         self.highlights.clear()               # ... and its colours

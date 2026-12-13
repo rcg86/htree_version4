@@ -4,6 +4,7 @@ NAME
 SYNOPSIS
     move_obj -direction <up|down|left|right> -distance <um> [-legal]
              [-pin_routes] <objects>
+    move_obj -location {x y} [-legal] [-pin_routes] <object>
 
 DESCRIPTION
     Moves the objects given by -distance microns toward -direction (up and
@@ -22,6 +23,18 @@ DESCRIPTION
       - An instance moves alone. Its pin routes, its spine's geometry and
         the routes to it stay where they were; a warning (HT4-202) says to
         route_pin and route_net it again, or to move the whole spine.
+
+    -location {x y} moves one object to a place instead of by a distance:
+      - a spine: its -location point (create_spine -location, get_db
+        spine:<name> .location) goes to {x y}; everything it owns moves
+        by the same amount, as above.
+      - an instance: its lower-left corner (create_inst -location) goes
+        to {x y}.
+    It takes exactly one object (a pattern that matches more is an error)
+    and not -direction or -distance. With -legal a spine moves by the
+    nearest whole number of legal steps in x and in y (below; 0 steps is
+    allowed), so it may land off {x y}, and the report gives where it is;
+    an instance moves to {x y}, then snaps to the nearest site.
 
     -legal: nets snap to tracks, instances snap to sites.
       - A spine first moves by -distance rounded to the nearest legal step,
@@ -48,9 +61,13 @@ DESCRIPTION
 
 OPTIONS
     -direction <up|down|left|right>
-        Direction of the move. Required.
+        Direction of the move. Required, unless -location.
     -distance <um>
-        Distance, microns, positive. Required.
+        Distance, microns, positive. Required, unless -location.
+    -location {x y}
+        Where one object goes, microns ("x y" or "x,y"): a spine's
+        -location point, an instance's lower-left corner. Instead of
+        -direction and -distance.
     -legal
         Snap: nets to tracks, instances to sites (see above).
     -pin_routes
@@ -74,10 +91,14 @@ EXAMPLES
       -legal: distance 2000 rounded to 1998.72 (the spine step is 5.76)
     Moved spine:temp 1998.72 down: 34 instances, 34 nets with their routing, stubs and pin routes
     htree> move_obj -direction right -distance 1 [get_db insts temp_L7_inv1]
+    htree> move_obj -location {20 5} u1
+    htree> move_obj -location {5702.4,9000} -legal -pin_routes buffer_tree_ref_clk_3
+    htree> move_obj -location {75 130} -legal sp
 
 ERRORS
-    HT4-001  missing -direction, -distance or objects, a bad direction, or
-             a distance that is not a positive number
+    HT4-001  missing -direction, -distance or objects, a bad direction, a
+             distance that is not a positive number, or -location: not two
+             numbers, with -direction or -distance, or not one object
     HT4-200  no spine or instance matches an object word
     HT4-201  WARN: a spine's routes are off their tracks after the move
     HT4-202  WARN: instances moved alone; their pin routes and routes stay

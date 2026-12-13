@@ -65,7 +65,7 @@ create_route_guide -area {5492.0525 -25.845 5625.58475 3088.47175} -net [get_db 
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2973 -max_routing_distance 2980
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
-add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mgt_spine_connect_bot_mid_buffer -spec_name vertical_routing
+add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mgt_spine_connect_bot_mid_buffer -spec_name vertical_routing
 
 
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db [get_db stubs] -if {.net.name == mgt_clk_spine_ver_main_L4_inv1_Y}]  -to [get_db spine mgt_clk_spine_top] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_top -name mgt_spine_connect_top -location {5681 10443}]
@@ -79,7 +79,7 @@ create_route_guide -area {5579.555 9754.25775 5738.97075 14197.97475} -net [get_
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2973 -max_routing_distance 2980
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
-add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mgt_spine_connect_top_mid_buffer -spec_name vertical_routing
+add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mgt_spine_connect_top_mid_buffer -spec_name vertical_routing
 
 
 
@@ -114,7 +114,7 @@ route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routi
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2973 -max_routing_distance 2980
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -force
 
-add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
+add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mid_buffer -spec_name vertical_routing
 
 
 set mgt_clk_spine_fwd_clk_inst [connect_spine -from [get_db spine soc_clk_spine_ver_main] -to [get_db spine soc_clk_top] -source_spine_stub_distance 5 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name spine_connect_top]
@@ -127,40 +127,43 @@ route_pin -inst [lindex $mgt_clk_spine_fwd_clk_inst 0] -spec_name vertical_routi
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2973 -max_routing_distance 2980
 route_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == in}] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}  -force
 
-add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
+add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mid_buffer -spec_name vertical_routing
 
 #######################
-
 set full_route_net ""
 
 source completed_spines/hor_full_with_driver.dump
-return
-lappend full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor1_fwd_clk_mgt_clk_hor1/A] .net.name]
-route_pin -inst mgt_clk_hor1_fwd_clk_mgt_clk_hor1 -spec_name vertical_routing
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor1_fwd_clk_mgt_clk_hor1/A] .net.name]
+route_pin -inst mgt_clk_hor1_fwd_clk_mgt_clk_hor1 -spec_name horizontal_routing
 route_net -eco -net mgt_clk_spine_ver_main_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
 
-
 load_full_dump -name mgt_clk_hor2 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -1313
-lappend full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor2_fwd_clk_mgt_clk_hor2/A] .net.name]
-route_pin -inst mgt_clk_hor2_fwd_clk_mgt_clk_hor2 -spec_name vertical_routing
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor2_fwd_clk_mgt_clk_hor2/A] .net.name]
+route_pin -inst mgt_clk_hor2_fwd_clk_mgt_clk_hor2 -spec_name horizontal_routing
 route_net -eco -net mgt_clk_spine_ver_main_L4_inv2_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
 
 load_full_dump -name mgt_clk_hor3 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -3857
-lappend full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor3_fwd_clk_mgt_clk_hor3/A] .net.name]
-route_pin -inst mgt_clk_hor3_fwd_clk_mgt_clk_hor3 -spec_name vertical_routing
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor3_fwd_clk_mgt_clk_hor3/A] .net.name]
+route_pin -inst mgt_clk_hor3_fwd_clk_mgt_clk_hor3 -spec_name horizontal_routing
 route_net -eco -net mgt_clk_spine_ver_main_L4_inv4_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
 
-load_full_dump -name mgt_clk_hor4 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -6634
-lappend full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor4_fwd_clk_mgt_clk_hor4/A] .net.name]
-route_pin -inst mgt_clk_hor4_fwd_clk_mgt_clk_hor4 -spec_name vertical_routing
-route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv3_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+#load_full_dump -name mgt_clk_hor4 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -6634
+source completed_spines/mgt_clk_hor4.dump
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor4_fwd_clk_mgt_clk_hor4/A] .net.name]
+#route_pin -inst mgt_clk_hor4_mgt_clk_fwd_spine_connect_mid_buffer_1 -spec_name horizontal_routing
+#route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+
+route_pin -inst mgt_clk_hor4_fwd_clk_mgt_clk_hor4 -spec_name horizontal_routing
+route_net -eco -net $full_route_net -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+
 
 #load_full_dump -name mgt_clk_hor5 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -9179
-source completed_spines/mgt_clk_hor5.dump
-lappend full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A] .net.name]
+#source completed_spines/mgt_clk_hor5.dump
+load_full_dump -name mgt_clk_hor5 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -9179
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A] .net.name]
 route_pin -inst mgt_clk_hor5_fwd_clk_mgt_clk_hor5 -spec_name vertical_routing
 route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
-
+#route_net -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 100 -max_routing_distance 110 -force
 
 #source completed_spines/soc_hor1.dump
 #route_net -net  soc_clk_hor1_fwd_clk_soc_clk_hor1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 2973 -max_routing_distance 2980
@@ -192,7 +195,8 @@ route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shi
 ### spine4 hor socclk
 
 
-source completed_spines/soc_hor4.dump
+#source completed_spines/soc_hor4.dump
+load_full_dump -name soc_clk_hor4 -dump_file completed_spines/soc_hor1.dump -y_shift -6634
 set full_route_net [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor4_fwd_clk_soc_clk_hor4/A] 
 route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
 route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
@@ -205,6 +209,10 @@ route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shi
 source completed_spines/soc_hor5.dump
 #load_full_dump -name soc_clk_hor5 -dump_file completed_spines/soc_hor1.dump -y_shift -9179
 set full_route_net  [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor5_fwd_clk_soc_clk_hor5/A]
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+
+
 
 move_obj -direction down -distance 16 -legal -pin_routes spine_connect_bot_soc_clk_bot
 move_obj -direction left -distance 1.2 -legal -pin_routes soc_clk_hor5_fwd_clk_soc_clk_hor5
@@ -275,9 +283,113 @@ return
 #write_db dbs/spine_completed.db -overwrite
 #
 #return 
-#connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_eyp0_clk_out_30_clock ref_clk_ctm3_iose_local_clk_29 ref_clk_ctm3_scp_local_clk_28 ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_tlp_clk_out_31_clock ref_clk_ctm3_ione_local_clk_30 ref_clk_ctm3_gpp_local_clk_31} -ref_cell INV12M3Mx2Fx7Dx_D48_N_S7P94TSL_C60L04
+#vertical: ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29 5651 13619-> top ref_clk_ctm3_ione_local_clk_30
+#hor1:ref_clk_ctm3_tlp_clk_out_31_clock
+#hor2:
+#hor3:
+#hor4:ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_scp_local_clk_28 
+#hor5:ref_clk_ctm3_eyp0_clk_out_30_clock
+
+### build custom refclk struture
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_ver_buffer
+select_obj [get_db insts ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31]
+move_obj -location {5686.98 10226.576} ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31
+move_obj -location {5561.28 19.332} -legal ref_clk_ver_buffer_ref_clk_ctm3_iose_local_clk_29
+create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_vertical_ref_clk -distance 1000 -topology fishbone 
+
+route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+route_pin -inst ref_clk_ver_buffer* -spec_name vertical_routing
+route_net  -net buffer_tree_vertical_ref_clk* -rule rule1 -shield -shield_nets {VDD_SOC, VSS} 
+route_net -net ref_clk_ctm3_gpp_local_clk_31 -rule rule1
+route_net -net ref_clk_ctm3_iose_local_clk_29 -rule rule1
+
+connect_pin -from buffer_tree_vertical_ref_clk_1/Y -to ref_clk_ctm3_ione_local_clk_30 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_ver_buffer
+route_pin -inst ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30 -spec_name vertical_routing
+route_net -net buffer_tree_vertical_ref_clk_1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net -net ref_clk_ctm3_ione_local_clk_30  -rule rule1
+
+#### ref clk vertical done
+
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_on_final.db
+## hor1 clk pin connection
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_ctm3_tlp_clk_out_31_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_hor_buffer
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5579 10066} -name ref_clk_branch1_hor1_start
+connect_pin -from ref_clk_branch1_hor1_start/Y -to ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock/A -disconnect
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_branch1_hor1_start/A
+route_net -eco -net buffer_tree_vertical_ref_clk_4_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+create_buffer_tree -from ref_clk_branch1_hor1_start/Y -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_horizontal_ref_clk -distance 1000 -topology fishbone 
+legalize_placement -inst [get_db insts buffer_tree_horizontal_ref_clk_*]
+route_pin -inst buffer_tree_horizontal_ref_clk_* -spec_name horizontal_routing
+route_net  -net buffer_tree_horizontal_ref_clk* -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net  -net ref_clk_branch1_hor1* -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_pin -inst ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock -spec_name horizontal_routing
+route_net -net buffer_tree_horizontal_ref_clk_7_Y -rule rule1
+route_net -net ref_clk_ctm3_tlp_clk_out_31_clock -rule rule1
+
+route_pin -inst ref_clk_branch1_hor1_start -spec_name horizontal_routing
+####
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_hor1_on_final.db
+#create_buffer_tree -from buffer_tree_vertical_ref_clk_4/Y -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_horizontal_ref_clk -distance 1000 -topology fishbone
+
+
+#hor4:ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_scp_local_clk_28 
+connect_pin -from buffer_tree_vertical_ref_clk_11/Y -to {ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_scp_local_clk_28} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_hor4_buffer 
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5493 3434} -name ref_clk_branch2_hor4_start
+connect_pin -from ref_clk_branch2_hor4_start/Y -to ref_clk_hor4_buffer_ref_clk_ctm3_scp_clk_out_29_clock/A -disconnect
+connect_pin -from ref_clk_branch2_hor4_start/Y -to ref_clk_hor4_buffer_ref_clk_ctm3_scp_local_clk_28/A -disconnect
+legalize_placement -inst {ref_clk_branch2_hor4_start ref_clk_hor4_buffer_ref_clk_ctm3_scp_clk_out_29_clock ref_clk_hor4_buffer_ref_clk_ctm3_scp_local_clk_28}
+route_pin -inst {ref_clk_branch2_hor4_start ref_clk_hor4_buffer_ref_clk_ctm3_scp_clk_out_29_clock ref_clk_hor4_buffer_ref_clk_ctm3_scp_local_clk_28} -spec_name horizontal_routing
+create_buffer_tree -from ref_clk_branch2_hor4_start/Y -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_horizontal_hor4_ref_clk -distance 1000 -topology fishbone 
+
+route_pin -inst [all_fanout -from ref_clk_branch2_hor4_start/Y -to ref_clk_ctm3_scp_clk_out_29_clock -cell_list] -spec_name horizontal_routing
+route_pin -inst [all_fanout -from ref_clk_branch2_hor4_start/Y -to ref_clk_ctm3_scp_local_clk_28 -cell_list] -spec_name horizontal_routing
+
+connect_pin -to ref_clk_branch2_hor4_start/A -from buffer_tree_vertical_ref_clk_11/Y
+route_pin -inst ref_clk_branch2_hor4_start -spec_name horizontal_routing
+
+
+set allNet ""
+foreach net [all_fanout -from ref_clk_branch2_hor4_start/Y -to ref_clk_ctm3_scp_clk_out_29_clock -cell_list] {
+	lappend allNet [get_db [get_db insts $net] .pins.net.name]
+}
+foreach net [all_fanout -from ref_clk_branch2_hor4_start/Y -to ref_clk_ctm3_scp_local_clk_28 -cell_list] {
+	lappend allNet [get_db [get_db insts $net] .pins.net.name]
+}
+set allNet [lsort -u $allNet]
+
+foreach net $allNet {
+	route_net -net $net -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+}
+
+#hor5:ref_clk_ctm3_eyp0_clk_out_30_clock
+connect_pin -from  buffer_tree_vertical_ref_clk_13/Y -to {ref_clk_ctm3_eyp0_clk_out_30_clock } -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_hor5_buffer
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5493 885} -name ref_clk_branch3_hor5_start
+connect_pin -from ref_clk_branch3_hor5_start/Y -to ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock/A -disconnect
+
+connect_pin -to ref_clk_branch3_hor5_start/A -from buffer_tree_vertical_ref_clk_13/Y
+legalize_placement -inst {ref_clk_branch3_hor5_start ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock}
+route_pin -inst ref_clk_branch3_hor5_start -spec_name horizontal_routing
+create_buffer_tree -from ref_clk_branch3_hor5_start/Y -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_horizontal_hor5_ref_clk -distance 1000 -topology fishbone
+
+
+set allNet ""
+foreach net [all_fanout -from ref_clk_branch3_hor5_start/Y -cell_list] {
+	lappend allNet [get_db [get_db insts $net] .pins.net.name]
+}
+set allNet [lsort -u $allNet]
+route_pin -inst buffer_tree_horizontal_hor5_ref_clk* -spec_name horizontal_routing
+
+foreach net $allNet {
+	route_net -net $net -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+}
+
+## hor4
+write_db dbs/dec_13_drc_fixed_ref_clk_built.db
+
+
+#connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_eyp0_clk_out_30_clock ref_clk_ctm3_iose_local_clk_29 ref_clk_ctm3_scp_local_clk_28 ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_tlp_clk_out_31_clock ref_clk_ctm3_ione_local_clk_30 ref_clk_ctm3_gpp_local_clk_31} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
 #
-#create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_ref_clk -distance 700
+#create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_ref_clk -distance 1000 -topology fishbone 
 
 
 
@@ -302,53 +414,122 @@ proc clk_output_conn {from port spec layer} {
     #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track                                    
 }                                                                                                                
 
+proc clk_output_conn {from port spec layer {loc ""}} {                                                          
+      set cmd [list connect_spine -from [get_db spine $from] -to [get_db ports $port] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ${from}_]                              
+      if {$loc eq ""} {                                                                                         
+          lappend cmd -source_spine_stub_distance 5        ;# default placement                                 
+      } else {                                                                                                  
+          # x: the port's mid point; y: the one given (-location is the cell's lower-left corner)               
+          lassign [get_db [get_db ports $port] .rect] x1 y1 x2 y2                                               
+          lappend cmd -location [list [expr {($x1 + $x2) / 2.0}] $loc]                                          
+      }                                                                                                         
+      set op_buf [eval $cmd]                                                                                    
+      set buf [get_db [get_db [lindex $op_buf 0]] .inst.name]                                                   
+      legalize_placement -inst $buf -strict                                                                     
+      route_pin -inst $buf -spec_name ${spec}_routing                                                           
+      route_net -net [get_db [get_db pin:$buf/A] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC VSS} -eco 
+      route_net -net [get_db [get_db pin:$buf/Y] .net.name] -rule rule1                                         
+      deselect_obj -all
+      select_obj [get_db insts $buf]
+      #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track                               
+  }             
 
+  proc clk_output_conn {from port spec layer {loc ""}} {
+      set cmd [list connect_spine -from [get_db spine $from] -to [get_db ports $port] \
+                   -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ${from}_]
+      set xy [split [string map {, " "} [string trim $loc "{} "]]]
+      set xy [lsearch -all -inline -not -exact $xy ""]          ;# drop empty items from extra spaces
+      switch [llength $xy] {
+          0 {
+              lappend cmd -source_spine_stub_distance 5          ;# default placement
+          } 
+          1 {
+              # old form, y only: x is the port's mid point
+              lassign [get_db [get_db ports $port] .rect] x1 y1 x2 y2
+              lappend cmd -location [list [expr {($x1 + $x2) / 2.0}] [lindex $xy 0]]
+          } 
+          2 {
+              # {x y}: the buffer's lower-left corner, as given
+              lassign $xy x y 
+              if {![string is double -strict $x] || ![string is double -strict $y]} {
+                  error "clk_output_conn: loc must be {x y} in um, got '$loc'"
+              }
+              lappend cmd -location [list $x $y]
+          }
+          default {
+              error "clk_output_conn: loc must be {x y} (or one y), got '$loc'"
+          }
+      }
+      set op_buf [eval $cmd]
+      set buf [get_db [get_db [lindex $op_buf 0]] .inst.name]
+      legalize_placement -inst $buf 
+      route_pin -inst $buf -spec_name ${spec}_routing
+      route_net -net [get_db [get_db pin:$buf/A] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC VSS} -eco
+      route_net -net [get_db [get_db pin:$buf/Y] .net.name] -rule rule1                     
+      deselect_obj -all
+      select_obj [get_db insts $buf]
+      #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track
+  }
+  
+
+
+  
 clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_iose_local_clk_25 vertical IB
 clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_upb_local_clk_14 vertical IA
-clk_output_conn mgt_clk_hor3 mgt_clk_ctm2_txp1_local_clk_16 vertical IA
-clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_txp0_local_clk_17 horizontal IB
-clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_local_clk_19 horizontal IB
-clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA
-clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_local_clk_20 horizontal IA
-clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_clk_out_29_clock horizontal IA 
-clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llq3_local_clk_21 horizontal IB 
-clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_llq1_local_clk_22 horizontal IB
-clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llp2_local_clk_23 horizontal IB
-clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_llp0_local_clk_24 horizontal IB
-clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_gpp_local_clk_27 vertical IA
-clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_eyp1_local_clk_28 horizontal IA
-clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_eyp0_local_clk_29 horizontal IA
-clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_eyp0_clk_out_30_clock horizontal IA
-clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_dmu_local_clk_30 vertical IA
-clk_output_conn mgt_clk_hor3 mgt_clk_ctm2_app_local_clk_31 horizontal IB
+clk_output_conn mgt_clk_hor3 mgt_clk_ctm2_txp1_local_clk_16 horizontal IB 6218
+clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_txp0_local_clk_17 horizontal IB 3425
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_local_clk_19 horizontal IB 10079
+clk_output_conn mgt_clk_hor1 mgt_clk_ctm2_tlp_clk_out_31_clock horizontal IA 10080
+clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_local_clk_20 horizontal IA 3447
+clk_output_conn mgt_clk_hor4 mgt_clk_ctm2_scp_clk_out_29_clock horizontal IA 3447
+clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llq3_local_clk_21 horizontal IB 8761
+write_db dbs/dec_13_drc_fixed_ref_clk_built_9_clk_ot_done.db
+clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_llq1_local_clk_22 horizontal IB 888
+clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_llp2_local_clk_23 horizontal IB {1626 8765}
+clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_llp0_local_clk_24 horizontal IB {1627 874}
+write_db dbs/dec_13_drc_fixed_ref_clk_built_12_clk_ot_done.db
+
+clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_gpp_local_clk_27 vertical IA {5692 10213}
+clk_output_conn mgt_clk_hor2 mgt_clk_ctm2_eyp1_local_clk_28 horizontal IA {30 8775}
+clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_eyp0_local_clk_29 horizontal IA {71 903}
+clk_output_conn mgt_clk_hor5 mgt_clk_ctm2_eyp0_clk_out_30_clock horizontal IA {81 903}
+clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_dmu_local_clk_30 vertical IA {5686 12862}
+clk_output_conn mgt_clk_hor3 mgt_clk_ctm2_app_local_clk_31 horizontal IB {2809 6216}
 ### check the below 3 port connection in innovus
-clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_upa_local_clk_15 vertical IA    
-clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_tlq_local_clk_18 vertical IA   
-clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_ione_local_clk_26 vertical IA  
+clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_upa_local_clk_15 vertical IA {5671 5563}   
+clk_output_conn mgt_clk_spine_bot mgt_clk_ctm2_tlq_local_clk_18 vertical IA  {5572 517} 
+clk_output_conn mgt_clk_spine_top mgt_clk_ctm2_ione_local_clk_26 vertical IA {5649 13663} 
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_done.db
 
 
-clk_output_conn soc_clk_top soc_clk_ctm4_upb_local_clk_14 vertical IA
-clk_output_conn soc_clk_bot soc_clk_ctm4_upa_local_clk_15 vertical IA
-clk_output_conn soc_clk_hor3 soc_clk_ctm4_txp1_local_clk_16 horizontal IB
-clk_output_conn soc_clk_hor4 soc_clk_ctm4_txp0_local_clk_17 horizontal IB
-clk_output_conn soc_clk_bot soc_clk_ctm4_tlq_local_clk_18 vertical IA
-clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_local_clk_19 horizontal IB
-clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_clk_out_31_clock horizontal IA
-clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_local_clk_20 horizontal IA
-clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_clk_out_29_clock horizontal IA
-clk_output_conn soc_clk_hor2 soc_clk_ctm4_llq3_local_clk_21 horizontal IB
-clk_output_conn soc_clk_hor5 soc_clk_ctm4_llq1_local_clk_22 horizontal IB
-clk_output_conn soc_clk_hor2 soc_clk_ctm4_llp2_local_clk_23 horizontal IB
-clk_output_conn soc_clk_hor5 soc_clk_ctm4_llp0_local_clk_24 horizontal IB
-clk_output_conn soc_clk_top soc_clk_ctm4_ione_local_clk_26 vertical IA
-clk_output_conn soc_clk_top soc_clk_ctm4_gpp_local_clk_27 vertical IA
-clk_output_conn soc_clk_hor2 soc_clk_ctm4_eyp1_local_clk_28 horizontal IA
-clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_local_clk_29 horizontal IA
-clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_clk_out_30_clock horizontal IA
-clk_output_conn soc_clk_top soc_clk_ctm4_dmu_local_clk_30 vertical IA
-clk_output_conn soc_clk_hor3 soc_clk_ctm4_app_local_clk_31 horizontal IA
-clk_output_conn soc_clk_bot soc_clk_ctm4_iose_local_clk_25 vertical IB
+clk_output_conn soc_clk_top soc_clk_ctm4_upb_local_clk_14 vertical IA {5673 8391}
+clk_output_conn soc_clk_bot soc_clk_ctm4_upa_local_clk_15 vertical IA {5634 5532}
+clk_output_conn soc_clk_hor3 soc_clk_ctm4_txp1_local_clk_16 horizontal IB {2076 6197}
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_3_done.db
 
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_txp0_local_clk_17 horizontal IB {2083.303 3420.4735}
+clk_output_conn soc_clk_bot soc_clk_ctm4_tlq_local_clk_18 vertical IA {5549.70825 461.281}
+
+clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_local_clk_19 horizontal IB {2219.4835 10055.353}
+clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_clk_out_31_clock horizontal IA {15.4015 10047.0225}
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_local_clk_20 horizontal IA {15.2065 3411.30575}
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_clk_out_29_clock horizontal IA {23.56675 3418.96725}
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_9_done.db
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_llq3_local_clk_21 horizontal IB {2814.822 8743.27325}
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_llq1_local_clk_22 horizontal IB {2811.6085 874.826}
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_llp2_local_clk_23 horizontal IB {1609.932 8743.0605}
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_llp0_local_clk_24 horizontal IB {1611.132 874.56775}
+clk_output_conn soc_clk_top soc_clk_ctm4_ione_local_clk_26 vertical IA {5632.38375 13695.86275}
+clk_output_conn soc_clk_top soc_clk_ctm4_gpp_local_clk_27 vertical IA {5650.40475 10191.18825 }
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_15_done.db
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_eyp1_local_clk_28 horizontal IA {33.0355 8733.1205}
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_local_clk_29 horizontal IA {69.39375 866.64175}
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_clk_out_30_clock horizontal IA {83.112 868.81625}
+clk_output_conn soc_clk_top soc_clk_ctm4_dmu_local_clk_30 vertical IA {5641.91075 12810.42075}
+clk_output_conn soc_clk_hor3 soc_clk_ctm4_app_local_clk_31 horizontal IA {2832.41825 6198.267}
+clk_output_conn soc_clk_bot soc_clk_ctm4_iose_local_clk_25 vertical IB {5541.98475 382.4145}
+
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -overwrite
 
 #route_pin -inst [get_db insts .name] -spec pin_routing_spec.yaml
 #route_net -net [get_db nets .name] -rule rule1 -shield
@@ -357,6 +538,7 @@ clk_output_conn soc_clk_bot soc_clk_ctm4_iose_local_clk_25 vertical IB
 #route_track -compact -net [get_db nets ] -rule rule1 -shield -shield_nets {VDD_SOC VSS}
 
 insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer D12 -top_layer H2
 assign_via_for_route
 
 set_db [get_db insts] .status fixed

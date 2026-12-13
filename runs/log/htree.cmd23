@@ -1,0 +1,11 @@
+# htree_builder 
+# started 2026-12-11 07:06:30 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+pwd
+ls -rlt 
+pwd
+gui_show 
+create_buffer_tree -help
+connect_pin  -help
+exit
+# ended 2026-12-11 10:47:04

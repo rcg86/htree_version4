@@ -1,0 +1,553 @@
+# htree_builder 
+# started 2026-12-09 10:59:10 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log9
+Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd9
+htree> #read_tech -file ../tech.new.lef
+htree> read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
+**WARN: (HT4-013): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 23)
+**WARN: (HT4-013): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 24)
+**WARN: (HT4-013): 1 CLEARANCEMEASURE statement(s) not modeled, kept verbatim (first at line 25)
+**WARN: (HT4-013): 1 USEMINSPACING statement(s) not modeled, kept verbatim (first at line 26)
+**WARN: (HT4-013): 1 FIXEDMASK statement(s) not modeled, kept verbatim (first at line 34)
+**WARN: (HT4-013): 4 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 36)
+**WARN: (HT4-013): 40 VIARULE statement(s) not modeled, kept verbatim (first at line 4553)
+Reading tech LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef'
+  LEF version : 5.8
+  DB units    : 4000
+  Layer range : D12 .. IB (-min_layer D12, -max_layer IB); 54 of the 75 layers of the file left out
+  Layers      : 21 (D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Vias        : 190 (190 DEFAULT); 216 left out, a layer of theirs is not in the range
+htree> read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
+**WARN: (HT4-063): 1 BUSBITCHARS statement(s) not modeled, kept verbatim (first at line 2)
+**WARN: (HT4-063): 1 DIVIDERCHAR statement(s) not modeled, kept verbatim (first at line 3)
+**WARN: (HT4-063): 1 SITE statement(s) not modeled, kept verbatim (first at line 5)
+**WARN: (HT4-063): 1 PROPERTYDEFINITIONS statement(s) not modeled, kept verbatim (first at line 11)
+Reading cell LEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef'
+  LEF version : 5.8
+  Cells       : 6 added
+  Pins        : 36, ports 294, shapes 294
+  Pin layers  : S11(192) D12(42) M1(12) NW(24) PSUB(24)
+  In tech     : D12
+**WARN: (HT4-064): 252 pin shape(s) on layers not in tech: S11 M1 NW PSUB. They are kept but ignored in calculations
+htree> read_spine_spec -file ./custom_spine.yaml
+Reading spine spec '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/custom_spine.yaml'
+  custom_spine_4000       : line 3, levels L1(3) L2(1) L3(2) L4(4), 10 cells
+  custom_spine_h5p2       : line 51, levels L1(1) L2(1) L3(2), 4 cells
+  custom_spine_v5p2       : line 91, levels L1(1) L2(1) L3(2), 4 cells
+htree> read_def -file cf999.def
+Reading DEF '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/cf999.def'
+  Design      : cf999 (DEF 5.8, 4000 units/micron)
+  Boundary    : polygon, 26 points, bbox 0 0 5704.56 14144.08
+  Pins        : 110728, shapes 110725
+  Rows        : 167043 (ln04lpp_sc_s7p94t_c60 ln04lpp_sc_s7p94t_c60_2x ln04lpp_sc_s7p94t_c60_pg)
+  Tracks      : 56 patterns on 19 layers (IB IA G2 G1 H2 H1 D12 D11 D10 D9 D8 D7 D6 LB F5 F4 M3 M2 M1)
+  Tracks tech : IB IA G2 G1 H2 H1 D12, tech layers without tracks: DH N1 HG T1 GI II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM
+  Vias        : 2 (DH_POWER_VIA_0 N1_POWER_VIA_0)
+  Skipped     : PROPERTYDEFINITIONS GCELLGRID(6) PINPROPERTIES BLOCKAGES
+  Pin layers  : D6(2084) D8(16404) D12(17251) D9(8404) D11(11762) G1(2880) H1(2712) D7(2284) G2(8108) D10(21584) H2(17252)
+  In tech     : D12 G1 H1 G2 H2
+**WARN: (HT4-093): 62522 pin shape(s) on layers not in tech: D6 D8 D9 D11 D7 D10. They are kept but ignored in calculations
+htree> # Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
+htree> # power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
+htree> assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
+Track assignment for IA (horizontal, DEF TRACKS Y): 19645 tracks, y 0.36 .. 14144.04
+  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
+  VDD_SOC     : 2456 tracks, first at y 0.36
+  VSS         : 2456 tracks, first at y 3.24
+  signal      : 4911 tracks, first at y 1.8
+  blank (NA)  : 9822 tracks, first at y 1.08
+htree> assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
+Track assignment for IB (vertical, DEF TRACKS X): 7923 tracks, x 0.36 .. 5704.2
+  Pattern (repeats every 8): VDD_SOC NA - NA VSS NA - NA
+  VDD_SOC     : 991 tracks, first at x 0.36
+  VSS         : 990 tracks, first at x 3.24
+  signal      : 1981 tracks, first at x 1.8
+  blank (NA)  : 3961 tracks, first at x 1.08
+htree> create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
+Route rule rule1, IA: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
+Route rule rule1, IB: width 0.72, spacing 0.72 on each side (given), pitch to a parallel wire of this rule 1.44
+  route rule rule1 layers: IA IB
+route_rule:rule1
+htree> read_pin_spec -file pin_routing_spec.yaml 
+read_pin_spec: 2 pin routing spec(s) from 'pin_routing_spec.yaml':
+  vertical_routing: cells *, 6 straps (VSS VDD_SOC SIGNAL VSS SIGNAL VDD_SOC), width 0.36, spacing 0.36, on IA from H2
+  horizontal_routing: cells *, no straps: H2 pin wires only (pins.horizontal_layer none)
+  route_pin -inst <insts> -spec_name <name>
+vertical_routing horizontal_routing
+htree> # route_pin needs instances: it runs after create_spine below
+htree> #route_pin -spec pin_routing_spec.yaml
+htree> #create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
+htree> #create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
+htree> 
+htree> 
+htree> source completed_spines/hor_full_with_driver.dump
+load_spine_info: spine mgt_clk_hor1 loaded: 10 instance(s), 10 net(s), 0 strap(s), 40 pin wire(s), 112 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) mid_buffer_3 mgt_clk_hor1_fwd_clk_mgt_clk_hor1; 2 net(s) mid_buffer_3_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y; open, to connect: mgt_clk_hor1_fwd_clk_mgt_clk_hor1/A
+spine:mgt_clk_hor1
+htree> 
+htree> 
+htree> gui_show 
+GUI opened. Commands typed here update the layout.
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/19  cross  layer H2/IA  rect {5678.717 10081.44 5679.163 10082.16}  0.446 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/19}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KRuler: 97.05062 um  from (5677.74, 10079.21685) to (5580.68938, 10079.21685)
+[KSelection cleared
+[KSelected inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {5677.74 10078.494} FS  bbox {5677.74 10078.494 5680.86 10080.272}
+[Kmove_obj -direction left -distance 97.15 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}; move_obj -direction up -distance 0.04875 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}
+Moved 1 instance(s) 97.15 left with their pin routes: mgt_clk_hor1_fwd_clk_mgt_clk_hor1
+  -legal: 1 instance(s) snapped to sites (up to 0.01 um), with their pin routes
+**WARN: (HT4-202): the instances moved with their pin routes; the routes of their nets stay where they were: mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y (route_net -eco, or route_net them again)
+Moved 1 instance(s) 0.04875 up with their pin routes: mgt_clk_hor1_fwd_clk_mgt_clk_hor1
+  -legal: 1 instance(s) snapped to sites (up to 0.04875 um), with their pin routes
+**WARN: (HT4-202): the instances moved with their pin routes; the routes of their nets stay where they were: mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y (route_net -eco, or route_net them again)
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {4183.62 10081.44 5679.163 10082.16}  0.72 x 1495.543
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge right -to 5582.023
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 right edge 5679.163 -> 5582.023 (shorter by 97.14)
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/21  shield  layer IA  rect {4183.62 10082.88 5679.163 10083.6}  0.72 x 1495.543  VSS shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/21 -edge right -to 5582.02525
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/21 right edge 5679.163 -> 5582.02525 (shorter by 97.13775)
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/22  shield  layer IA  rect {4183.62 10080 5679.163 10080.72}  0.72 x 1495.543  VDD_SOC shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/22 -edge right -to 5582.023
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/22 right edge 5679.163 -> 5582.023 (shorter by 97.14)
+[KSelection cleared
+[KSelection cleared
+[KSelected inst:mid_buffer_3  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {4179.42 10080.78} N  bbox {4179.42 10080.78 4182.54 10082.558}
+[Kdelete_inst -inst mid_buffer_3
+delete_inst: mid_buffer_3 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) deleted; net mid_buffer_3_Y joined to net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y (driver mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y), loads moved: mgt_clk_hor1_L1_inv1/A mgt_clk_hor1_mirror_L1_inv1/A
+  its route_pin shapes went with it: 0 strap(s), 4 pin wire(s)
+**WARN: (HT4-356): delete_inst: net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y is routed and is open where mid_buffer_3 was (its wires to the cell's pins stay): route_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -eco closes it
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/20  cross  layer H2/IA  rect {4181.943 10081.44 4182.353 10082.16}  0.41 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/20}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/30  cross  layer H2/IA  rect {4180.397 10078.56 4180.843 10079.28}  0.446 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/30}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/27  wire  layer IA  rect {4174.56 10078.56 4180.843 10079.28}  0.72 x 6.283
+[Kdelete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/27}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/18  wire  layer IA  rect {4181.943 10081.44 4186.8 10082.16}  0.72 x 4.857
+[Kdelete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/18}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {4183.62 10081.44 5582.023 10082.16}  0.72 x 1398.403
+[Kmove_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17} -next_track down
+move_wire: moved 1 wire(s) to the next track down
+  net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 (signal): IA y 10081.8 -> 10078.92
+  shields of net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 made again where it lies now: VDD_SOC IA y 10080.36 (1398.403 um); VSS IA y 10077.48 (1398.403 um); 2 old shield(s) removed
+    power links made again: 0 (power straps lengthened to the shields, and their crossing boxes); 0 old one(s) removed
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {4183.62 10078.56 5582.023 10079.28}  0.72 x 1398.403
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge left -to 4177.653
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 left edge 4183.62 -> 4177.653 (longer by 5.967)
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {4177.653 10078.56 5582.023 10079.28}  0.72 x 1404.37
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37  shield  layer IA  rect {4183.62 10080 5582.023 10080.72}  0.72 x 1398.403  VDD_SOC shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 -edge left -to 4177.6905
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 left edge 4183.62 -> 4177.6905 (longer by 5.9295)
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38  shield  layer IA  rect {4183.62 10077.12 5582.023 10077.84}  0.72 x 1398.403  VSS shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[Kstretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 -edge left -to 4177.7655
+stretch_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 left edge 4183.62 -> 4177.7655 (longer by 5.8545)
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/25  wire  layer IA  rect {3368.16 10078.56 4178.34 10079.28}  0.72 x 810.18
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23  wire  layer IA  rect {2700 10078.56 3368.88 10079.28}  0.72 x 668.88
+[KSelected 2 objects (get_db selected)
+[Kmerge_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23 net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/25}
+merge_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23 and net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/25 merged into net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23 (IA {2700 10078.56 4178.34 10079.28})
+  merge_wire -undo splits them again
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/36  shield  layer IA  rect {3368.16 10077.12 4178.34 10077.84}  0.72 x 810.18  VSS shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[KSelected 2 objects (get_db selected)
+[Kmerge_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/36 net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33}
+merge_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33 and net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/36 merged into net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33 (IA {2711.52 10077.12 4178.34 10077.84})
+  merge_wire -undo splits them again
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23  wire  layer IA  rect {2700 10078.56 4178.34 10079.28}  0.72 x 1478.34
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/35  shield  layer IA  rect {2712.77925 10080 4178.34 10080.72}  0.72 x 1465.56075  VDD_SOC shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[KSelected 2 objects (get_db selected)
+[Kmerge_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/35 net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37}
+merge_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/35 and net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 merged into net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/35 (IA {2712.77925 10080 5582.023 10080.72})
+  merge_wire -undo splits them again
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23  wire  layer IA  rect {2700 10078.56 4178.34 10079.28}  0.72 x 1478.34
+[KSelected 2 objects (get_db selected)
+[Kmerge_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23 net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17}
+merge_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 and net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/23 merged into net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 (IA {2700 10078.56 5582.023 10079.28})
+  merge_wire -undo splits them again
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33  shield  layer IA  rect {2711.52 10077.12 4178.34 10077.84}  0.72 x 1466.82  VSS shielding net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+[KSelected 2 objects (get_db selected)
+[Kmerge_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33 net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38}
+merge_wire: net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33 and net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 merged into net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/33 (IA {2711.52 10077.12 5582.023 10077.84})
+  merge_wire -undo splits them again
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {2700 10078.56 5582.023 10079.28}  0.72 x 2882.023
+[KSelected pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y  net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y  layer H2  rect {5581.577 10078.748 5582.023 10082.16}  width 0.446  to strap:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/None
+[Kstretch_wire -wire pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y -edge top -to 10080.272
+stretch_wire: pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y top edge 10082.16 -> 10080.272 (shorter by 1.888)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y (H2 x 5581.8)
+[Kstretch_wire -wire pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y -edge bottom -to 10078.494
+stretch_wire: pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y bottom edge 10078.748 -> 10078.494 (longer by 0.254)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y (H2 x 5581.8)
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {2700 10078.56 5582.023 10079.28}  0.72 x 2882.023
+[KSelected inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {5580.6 10078.494} FS  bbox {5580.6 10078.494 5583.72 10080.272}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 21 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 0 wires, track length 0 um + 0 um from the tracks to the strap centres, 2 layer change(s), 5 crossing box(es)
+    driver mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y (pin wire, from the side): connected on its pin wire, along the track at {5580.36 10078.92}
+    load mgt_clk_hor1_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2711.88 10081.8}
+    load mgt_clk_hor1_mirror_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2691.72 10081.8}
+    fixed wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/24: kept; the route joins it at {2700.36 10081.8}
+    fixed wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17: kept; the route joins it at {5580.36 10078.92}
+    fixed wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/26: kept; the route joins it at {2700.36 10078.92}
+    -eco: 1 shape(s) added, its 3 wire(s) kept: to mgt_clk_hor1_L1_inv1/A (pin wire, from the side), mgt_clk_hor1_mirror_L1_inv1/A (pin wire, from the side)
+    now net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: pin_wire:mgt_clk_hor1_L1_inv1/A  pin_wire:mgt_clk_hor1_mirror_L1_inv1/A
+  power pins connected to shields: 0 of 0
+route_net: -eco: the 1 net(s) are whole now, no short
+[K##cmd (route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield)
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {2700 10078.56 5582.023 10079.28}  0.72 x 2882.023
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {2700 10078.56 5582.023 10079.28}  0.72 x 2882.023
+htree> get_db nets mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+net:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+htree> 
+htree> 
+htree> #add_buffer_on_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mgt_clk_fwd_spine_connect_mid_buffer -spec_name horizontal_routing
+htree> 
+htree> write_db dbs/dec_10_refix_spine_connection.db
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_10_refix_spine_connection.db'
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17  wire  layer IA  rect {2700 10078.56 5582.023 10079.28}  0.72 x 2882.023
+htree> add_buffer_on_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mgt_clk_fwd_spine_connect_mid_buffer -spec_name horizontal_routing
+legalize_placement: 2 instance(s) moved onto sites (up to 0.23 um), 0 already legal, 0 fixed (not moved)
+**WARN: (HT4-213): 1 routed net(s) lost their pin routes' positions; route them again: route_net -net {mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y} -rule <rule>
+legalize_placement: pin access: every signal pin of the 2 instance(s) has a track to be reached on
+Pin wires of inst:mgt_clk_fwd_spine_connect_mid_buffer_1 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/VDD  VDD_SOC  x 4615.087 .. 4615.497, y 10078.351 .. 10080.72
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/VSS  VSS      x 4616.703 .. 4617.113, y 10077.12 .. 10079.858
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/A    SIGNAL   x 4617.423 .. 4617.833, y 10078.56 .. 10079.684
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y    SIGNAL   x 4615.877 .. 4616.323, y 10078.428 .. 10082.16
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10080.36 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10077.48 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's route wire on IA at y 10078.92 (joined there, no route); Y (from the left): pin wire on to IA y 10081.8
+  on their nets (netlist): A mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y, Y mgt_clk_fwd_spine_connect_mid_buffer_1_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 10078.24 .. 10080.018): H1 between D12 and H2
+Pin wires of inst:mgt_clk_fwd_spine_connect_mid_buffer_2 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/VDD  VDD_SOC  x 3649.927 .. 3650.337, y 10078.351 .. 10080.72
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/VSS  VSS      x 3651.543 .. 3651.953, y 10077.12 .. 10079.858
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A    SIGNAL   x 3652.263 .. 3652.673, y 10078.588 .. 10082.16
+    pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y    SIGNAL   x 3650.717 .. 3651.163, y 10075.68 .. 10079.764
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10080.36 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10077.48 (insert_pg_grid, insert_vias join it); A (from the right): pin wire on to IA y 10081.8; Y (from the left): pin wire on to IA y 10076.04
+  on their nets (netlist): A mgt_clk_fwd_spine_connect_mid_buffer_1_Y, Y mgt_clk_fwd_spine_connect_mid_buffer_2_Y
+  H1 under each of the 4 pin wire(s), the cell's height (y 10078.24 .. 10080.018): H1 between D12 and H2
+route_pin: 2 instances routed
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 15 via(s) inserted, 0 crossing(s) with their via already
+route_pin: via definitions given to 2 net(s) (assign_via_for_route lists them, and changes them):
+  D12/H1  DH_XH_14_14_0_26_X2E_DH  2 net(s), 5 via(s)
+  H1/H2  N1_HV_0_26_26_0_X2H_Nx  2 net(s), 5 via(s)
+add_buffer_on_net: mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 2 buffer(s) along its route, its 3 wire(s) cut into 5 piece(s) on 3 net(s); route_net joins them to the pins
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+**WARN: (HT4-173): route_net: removed the 8 old wires, extensions, crossing boxes and shields of the 3 net(s) before routing them again
+  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 1 wires, track length 2.88 um + 0 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y (pin wire, from the side): connected on its pin wire, along the track at {5580.36 10078.92}
+    load mgt_clk_fwd_spine_connect_mid_buffer_1/A (pin wire, from the side): connected on its pin wire, along the track at {4618.44 10078.92}
+    fixed wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37: kept; the route joins it at {5580.36 10078.92}
+    not shielded: 1 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 4.257
+    shield VDD_SOC: 1 wire(s), 962.923 um
+    shield VSS: 1 wire(s), 962.923 um
+    now net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y  pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/A
+  mgt_clk_fwd_spine_connect_mid_buffer_1_Y: 4 wires, track length 11.52 um + 0 um from the tracks to the strap centres, 4 layer change(s), 6 crossing box(es)
+    driver mgt_clk_fwd_spine_connect_mid_buffer_1/Y (pin wire, from the side): connected on its pin wire, along the track at {4615.56 10081.8}
+    load mgt_clk_fwd_spine_connect_mid_buffer_2/A (pin wire, from the side): connected on its pin wire, along the track at {3653.64 10081.8}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1: kept; the route joins it at {4612.68 10078.92}
+    not shielded: 4 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 4.617, IA 4.003, IB 3.6, IB 3.6
+    shield VDD_SOC: 1 wire(s), 959.88 um
+    shield VSS: 1 wire(s), 959.88 um
+    now net mgt_clk_fwd_spine_connect_mid_buffer_1_Y: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y  pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A
+  mgt_clk_fwd_spine_connect_mid_buffer_2_Y: 2 wires, track length 5.76 um + 0 um from the tracks to the strap centres, 4 layer change(s), 7 crossing box(es)
+    driver mgt_clk_fwd_spine_connect_mid_buffer_2/Y (pin wire, from the side): connected on its pin wire, along the track at {3647.88 10076.04}
+    load mgt_clk_hor1_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2711.88 10081.8}
+    load mgt_clk_hor1_mirror_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2691.72 10081.8}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/1: kept; the route joins it at {2700.36 10081.8}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2: kept; the route joins it at {3645 10078.92}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/3: kept; the route joins it at {2700.36 10078.92}
+    not shielded: 3 wire piece(s) shorter than 10 um (ignore_shield_less_than_routing_length): IA 6.523, IB 3.6, IB 3.6
+    shield VSS: 2 wire(s), 972.293 um
+    shield VDD_SOC: 1 wire(s), 960.053 um
+    now net mgt_clk_fwd_spine_connect_mid_buffer_2_Y: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y  pin_wire:mgt_clk_hor1_L1_inv1/A  pin_wire:mgt_clk_hor1_mirror_L1_inv1/A
+  power pins connected to shields: 0 of 0
+route_net: via definitions given to 2 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  2 net(s), 5 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  2 net(s), 5 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  2 net(s), 5 via(s)
+  IA/IB  II_HV_18_72_72_18_II  2 net(s), 8 via(s)
+  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y: 2 buffer(s) along its route
+    Buffer                                  From driver  Centre               Input net -> output net
+    mgt_clk_fwd_spine_connect_mid_buffer_1      965.192  {4616.46 10079.129}  mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -> mgt_clk_fwd_spine_connect_mid_buffer_1_Y
+    mgt_clk_fwd_spine_connect_mid_buffer_2     1930.384  {3651.3 10079.129}   mgt_clk_fwd_spine_connect_mid_buffer_1_Y -> mgt_clk_fwd_spine_connect_mid_buffer_2_Y
+    load mgt_clk_hor1_L1_inv1/A: on mgt_clk_fwd_spine_connect_mid_buffer_2_Y, behind mgt_clk_fwd_spine_connect_mid_buffer_2
+    load mgt_clk_hor1_mirror_L1_inv1/A: on mgt_clk_fwd_spine_connect_mid_buffer_2_Y, behind mgt_clk_fwd_spine_connect_mid_buffer_2
+inst:mgt_clk_fwd_spine_connect_mid_buffer_1 inst:mgt_clk_fwd_spine_connect_mid_buffer_2
+[KSelected net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37  wire  layer IA  rect {4619.1 10078.56 5582.023 10079.28}  0.72 x 962.923
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3653.94 10078.56 4613.82 10079.28}  0.72 x 959.88
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2  wire  layer IA  rect {2700 10078.56 3648.66 10079.28}  0.72 x 948.66
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/5  wire  layer IB  rect {4612.32 10078.56 4613.04 10082.16}  0.72 x 3.6
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/5}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/6  cross  layer IA/IB  rect {4612.32 10081.44 4613.04 10082.16}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/6}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/9  cross  layer IA/IB  rect {4612.32 10078.56 4613.04 10079.28}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/9}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/3  wire  layer IA  rect {4612.32 10081.44 4616.323 10082.16}  0.72 x 4.003
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/3}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y  net mgt_clk_fwd_spine_connect_mid_buffer_1_Y  layer H2  rect {4615.877 10078.428 4616.323 10082.16}  width 0.446  to strap:mgt_clk_fwd_spine_connect_mid_buffer_1/None
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y -edge bottom -to 10078.24
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y bottom edge 10078.428 -> 10078.24 (longer by 0.188)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y (H2 x 4616.1)
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y  net mgt_clk_fwd_spine_connect_mid_buffer_1_Y  layer H2  rect {4615.877 10078.24 4616.323 10082.16}  width 0.446  to strap:mgt_clk_fwd_spine_connect_mid_buffer_1/None
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y  net mgt_clk_fwd_spine_connect_mid_buffer_1_Y  layer H2  rect {4615.877 10078.24 4616.323 10082.16}  width 0.446  to strap:mgt_clk_fwd_spine_connect_mid_buffer_1/None
+[KSelection cleared
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/10  cross  layer H2/IA  rect {4615.877 10081.44 4616.323 10082.16}  0.446 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/10}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y  net mgt_clk_fwd_spine_connect_mid_buffer_1_Y  layer H2  rect {4615.877 10078.24 4616.323 10082.16}  width 0.446  to strap:mgt_clk_fwd_spine_connect_mid_buffer_1/None
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y -edge top -to 10080.018
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y top edge 10082.16 -> 10080.018 (shorter by 2.142)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_1/Y (H2 x 4616.1)
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3653.94 10078.56 4613.82 10079.28}  0.72 x 959.88
+[Kstretch_wire -wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1 -edge right -to 4616.323
+stretch_wire: net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1 right edge 4613.82 -> 4616.323 (longer by 2.503)
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {4614.9 10078.24} N  bbox {4614.9 10078.24 4618.02 10080.018}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_1 .pins -if {.direction == out}] .net] .straps]]
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_1  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {4614.9 10078.24} N  bbox {4614.9 10078.24 4618.02 10080.018}
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/2  wire  layer IA  rect {3652.263 10081.44 3656.88 10082.16}  0.72 x 4.617
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/2}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/11  cross  layer H2/IA  rect {3652.263 10081.44 3652.673 10082.16}  0.41 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/11}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/7  cross  layer IA/IB  rect {3656.16 10081.44 3656.88 10082.16}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/7}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/8  cross  layer IA/IB  rect {3656.16 10078.56 3656.88 10079.28}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/8}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/4  wire  layer IB  rect {3656.16 10078.56 3656.88 10082.16}  0.72 x 3.6
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/4}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A  net mgt_clk_fwd_spine_connect_mid_buffer_1_Y  layer H2  rect {3652.263 10078.588 3652.673 10082.16}  width 0.41  to strap:mgt_clk_fwd_spine_connect_mid_buffer_2/None
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A -edge bottom -to 10078.24
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A bottom edge 10078.588 -> 10078.24 (longer by 0.348)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A (H2 x 3652.468)
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A -edge top -to 10080.018
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A top edge 10082.16 -> 10080.018 (shorter by 2.142)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A (H2 x 3652.468)
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3653.94 10078.56 4616.323 10079.28}  0.72 x 962.383
+[Kstretch_wire -wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1 -edge left -to 3652.263
+stretch_wire: net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1 left edge 3653.94 -> 3652.263 (longer by 1.677)
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/10  cross  layer H2/IA  rect {3650.717 10075.68 3651.163 10076.4}  0.446 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/10}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/4  wire  layer IA  rect {3644.64 10075.68 3651.163 10076.4}  0.72 x 6.523
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/4}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/6  cross  layer IA/IB  rect {3644.64 10075.68 3645.36 10076.4}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/6}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/9  cross  layer IA/IB  rect {3644.64 10078.56 3645.36 10079.28}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/9}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/5  wire  layer IB  rect {3644.64 10075.68 3645.36 10079.28}  0.72 x 3.6
+[Kdelete_wire -wires {net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/5}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2  wire  layer IA  rect {2700 10078.56 3648.66 10079.28}  0.72 x 948.66
+[Kstretch_wire -wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2 -edge right -to 3651.163
+stretch_wire: net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2 right edge 3648.66 -> 3651.163 (longer by 2.503)
+[KSelected pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y  net mgt_clk_fwd_spine_connect_mid_buffer_2_Y  layer H2  rect {3650.717 10075.68 3651.163 10079.764}  width 0.446  to strap:mgt_clk_fwd_spine_connect_mid_buffer_2/None
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y -edge bottom -to 10078.24
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y bottom edge 10075.68 -> 10078.24 (shorter by 2.56)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y (H2 x 3650.94)
+[Kstretch_wire -wire pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y -edge top -to 10080.018
+stretch_wire: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y top edge 10079.764 -> 10080.018 (longer by 0.254)
+**WARN: (HT4-222): stretch_wire: off the tracks of their layer: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/Y (H2 x 3650.94)
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {3649.74 10078.24} N  bbox {3649.74 10078.24 3652.86 10080.018}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == in}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_fwd_spine_connect_mid_buffer_1_Y -rule rule1 -shield
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_fwd_spine_connect_mid_buffer_1_Y: 6 shape(s) cut off
+**WARN: (HT4-312): route_net: -eco: 1 open net(s) not routed, not in -net: mgt_clk_fwd_spine_connect_mid_buffer_2_Y
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  mgt_clk_fwd_spine_connect_mid_buffer_1_Y: 0 wires, track length 0 um + 0 um from the tracks to the strap centres, 0 layer change(s), 2 crossing box(es)
+    driver mgt_clk_fwd_spine_connect_mid_buffer_1/Y (pin wire, from the side): connected on its pin wire, along the track at {4615.56 10078.92}
+    load mgt_clk_fwd_spine_connect_mid_buffer_2/A (pin wire, from the side): connected on its pin wire, along the track at {3653.64 10078.92}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1: kept; the route joins it at {4615.56 10078.92}
+    -eco: 2 shape(s) added, its 1 wire(s) kept: to mgt_clk_fwd_spine_connect_mid_buffer_2/A (pin wire, from the side)
+    now net mgt_clk_fwd_spine_connect_mid_buffer_1_Y: pin_wire:mgt_clk_fwd_spine_connect_mid_buffer_2/A
+  power pins connected to shields: 0 of 0
+route_net: -eco: the 1 net(s) are whole now, no short
+[K##cmd (route_net -eco -net mgt_clk_fwd_spine_connect_mid_buffer_1_Y -rule rule1 -shield)
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {3649.74 10078.24} N  bbox {3649.74 10078.24 3652.86 10080.018}
+[KSelection cleared
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3652.263 10078.56 4616.323 10079.28}  0.72 x 964.06
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3652.263 10078.56 4616.323 10079.28}  0.72 x 964.06
+[KSelection cleared
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_1_Y/1  wire  layer IA  rect {3652.263 10078.56 4616.323 10079.28}  0.72 x 964.06
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {3649.74 10078.24} N  bbox {3649.74 10078.24 3652.86 10080.018}
+[KSelected net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2  wire  layer IA  rect {2700 10078.56 3651.163 10079.28}  0.72 x 951.163
+[KSelected inst:mgt_clk_fwd_spine_connect_mid_buffer_2  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {3649.74 10078.24} N  bbox {3649.74 10078.24 3652.86 10080.018}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_fwd_spine_connect_mid_buffer_2 .pins -if {.direction == out}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_fwd_spine_connect_mid_buffer_2_Y -rule rule1 -shield
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 1 open; each is completed from what it has, its shapes kept
+  mgt_clk_fwd_spine_connect_mid_buffer_2_Y: 21 shape(s) cut off
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+  shields on IA: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  shields on IB: one each side, the net of its track (assign_track_for_route VDD_SOC NA - NA VSS NA - NA)
+  mgt_clk_fwd_spine_connect_mid_buffer_2_Y: 0 wires, track length 0 um + 0 um from the tracks to the strap centres, 2 layer change(s), 5 crossing box(es)
+    driver mgt_clk_fwd_spine_connect_mid_buffer_2/Y (pin wire, from the side): connected on its pin wire, along the track at {3650.76 10078.92}
+    load mgt_clk_hor1_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2711.88 10081.8}
+    load mgt_clk_hor1_mirror_L1_inv1/A (pin wire, from the side): connected on its pin wire, along the track at {2691.72 10081.8}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/1: kept; the route joins it at {2700.36 10081.8}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/2: kept; the route joins it at {3650.76 10078.92}
+    fixed wire net_wire:mgt_clk_fwd_spine_connect_mid_buffer_2_Y/3: kept; the route joins it at {2700.36 10078.92}
+    -eco: 1 shape(s) added, its 3 wire(s) kept: to mgt_clk_hor1_L1_inv1/A (pin wire, from the side), mgt_clk_hor1_mirror_L1_inv1/A (pin wire, from the side)
+    now net mgt_clk_fwd_spine_connect_mid_buffer_2_Y: pin_wire:mgt_clk_hor1_L1_inv1/A  pin_wire:mgt_clk_hor1_mirror_L1_inv1/A
+  power pins connected to shields: 0 of 0
+route_net: -eco: the 1 net(s) are whole now, no short
+[K##cmd (route_net -eco -net mgt_clk_fwd_spine_connect_mid_buffer_2_Y -rule rule1 -shield)
+[KSelection cleared
+htree> 
+
+cf999.def                     check2.db                     clk_build_spec.txt            completed_spines/             custom_spine_horizontal.yaml  custom_spine_hv.yaml          custom_spine_vertical.yaml
+custom_spine.yaml             dbs/                          inv_connection_plan.png       log/                          mgt_clk_hor1_spec.dump        pin_connect.rpt               pin_routing_spec.yaml
+remove/                       run_bak.tcl                   run_final2.tcl                run_final.tcl                 run.tcl                       semi_final.db                 soc_clk_hor1.dump
+spine1.def                    spine1.tcl                    spine_mgt_fix.db              spine_move.tcl                spine_tests/                  test2.db                      test3.db
+test.db                       tt                            tt.def                        tt.tcl
+
+-help              -output            -overwrite         -spine             -with_driver_path
+htree> #dump_spine_info 
+htree> 
+
+spine        spines       spine_spec   spine_specs
+htree> get_db spine
+spine:mgt_clk_hor1
+
+cf999.def                     check2.db                     clk_build_spec.txt            completed_spines/             custom_spine_horizontal.yaml  custom_spine_hv.yaml          custom_spine_vertical.yaml
+custom_spine.yaml             dbs/                          inv_connection_plan.png       log/                          mgt_clk_hor1_spec.dump        pin_connect.rpt               pin_routing_spec.yaml
+remove/                       run_bak.tcl                   run_final2.tcl                run_final.tcl                 run.tcl                       semi_final.db                 soc_clk_hor1.dump
+spine1.def                    spine1.tcl                    spine_mgt_fix.db              spine_move.tcl                spine_tests/                  test2.db                      test3.db
+test.db                       tt                            tt.def                        tt.tcl
+
+completed_spines/hor_full_with_driver.dump  completed_spines/mgt_clk_hor5.dump          completed_spines/soc_hor1.dump              completed_spines/soc_hor4.dump
+completed_spines/soc_hor5.dump
+htree> dump_spine_info -spine mgt_clk_hor1 -with_driver_path -overwrite -output completed_spines/hor_full_with_driver.dump
+dump_spine_info: spine mgt_clk_hor1 written to 'completed_spines/hor_full_with_driver.dump': 11 instance(s), 8 net(s), 0 strap(s), 44 pin wire(s), 118 routed shape(s), 3 instance pin spec(s), spec custom_spine_h5p2
+  driver path: 3 instance(s) mgt_clk_fwd_spine_connect_mid_buffer_2 mgt_clk_fwd_spine_connect_mid_buffer_1 mgt_clk_hor1_fwd_clk_mgt_clk_hor1; 3 net(s) mgt_clk_fwd_spine_connect_mid_buffer_2_Y mgt_clk_fwd_spine_connect_mid_buffer_1_Y mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+completed_spines/hor_full_with_driver.dump
+htree> 
+htree> source completed_spines/mgt_clk_hor5.dump
+load_spine_info: spine mgt_clk_hor5 loaded: 10 instance(s), 10 net(s), 0 strap(s), 40 pin wire(s), 128 routed shape(s) (wires, crossing boxes, shields, stubs), 0 strap stretch(es); spine spec custom_spine_h5p2 as loaded; 2 instance pin spec(s)
+  driver path: 2 instance(s) mgt_clk_hor5_mid_buffer_3 mgt_clk_hor5_fwd_clk_mgt_clk_hor5; 2 net(s) mgt_clk_hor5_mid_buffer_3_Y mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y; open, to connect: mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A
+spine:mgt_clk_hor5
+[KSelection cleared
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/1  wire  layer IA  rect {5528.16 859.68 5592.24 860.4}  0.72 x 64.08
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/1}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/12  shield  layer IA  rect {5528.16 861.12 5592.24 861.84}  0.72 x 64.08  VSS shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/12}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/13  shield  layer IA  rect {5528.16 858.24 5592.24 858.96}  0.72 x 64.08  VDD_SOC shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/13}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/4  wire  layer IB  rect {5528.16 859.68 5528.88 900.72}  0.72 x 41.04
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/4}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/8  cross  layer IA/IB  rect {5528.16 859.68 5528.88 860.4}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/8}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/19  shield  layer IB  rect {5529.6 859.68 5530.32 900.72}  0.72 x 41.04  VDD_SOC shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/19}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/18  shield  layer IB  rect {5526.72 859.68 5527.44 900.72}  0.72 x 41.04  VSS shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/18}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/7  cross  layer IA/IB  rect {5591.52 859.68 5592.24 860.4}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/7}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/21  shield  layer IB  rect {5592.96 859.68 5593.68 900.72}  0.72 x 41.04  VDD_SOC shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/21}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/5  wire  layer IB  rect {5591.52 859.68 5592.24 900.72}  0.72 x 41.04
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/5}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/20  shield  layer IB  rect {5590.08 859.68 5590.8 900.72}  0.72 x 41.04  VSS shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/20}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/6  cross  layer IA/IB  rect {5591.52 900 5592.24 900.72}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/6}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/3  wire  layer IA  rect {5580 900 5592.24 900.72}  0.72 x 12.24
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/3}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/17  shield  layer IA  rect {5580 898.56 5592.24 899.28}  0.72 x 12.24  VDD_SOC shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/17}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/15  shield  layer IA  rect {5580 901.44 5592.24 902.16}  0.72 x 12.24  VSS shielding net:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/15}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/10  cross  layer H2/IA  rect {5581.697 900 5582.143 900.72}  0.446 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/10}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected pin_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/VSS  net VSS  layer H2  rect {5582.523 895.68 5582.933 898.837}  width 0.41  to strap:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/None
+[Kdelete_wire -wires {pin_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5/VSS}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/9  cross  layer IA/IB  rect {5528.16 900 5528.88 900.72}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y/9}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+htree> exit
+# ended 2026-12-09 11:18:51

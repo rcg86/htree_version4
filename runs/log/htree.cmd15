@@ -1,0 +1,17 @@
+# htree_builder 
+# started 2026-12-09 11:39:57 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+source run_final.tcl 
+gui_show 
+load_full_dump -name mgt_clk_hor5 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -9179
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor5_fwd_clk_mgt_clk_hor5/A] .net.name]
+route_pin -inst mgt_clk_hor5_fwd_clk_mgt_clk_hor5 -spec_name vertical_routing
+#route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db  -ver
+write_db remove/incorrect_route_pin.db  -overwrite 
+route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 100 -max_routing_distance 110
+route_net -net mgt_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} -min_routing_distance 100 -max_routing_distance 110 -force
+read_db remove/incorrect_route_pin.db 
+source completed_spines/soc_hor1.dump
+exit
+# ended 2026-12-09 11:50:36

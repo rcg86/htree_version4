@@ -1,0 +1,40 @@
+# htree_builder 
+# started 2026-12-09 22:08:45 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec13_done_6_final.db 
+insert_vias -bottom_layer H2 -top_layer IA
+assign_via_for_route
+set_db [get_db insts] .status fixed
+set_db [get_db nets] .route_status fixed
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+optimize_pg_connection -extend 5 -inst [get_db insts]
+write_def -output spine1.def -overwrite
+write_logical -overwrite -output spine1.tcl 
+gui_show 
+history
+read_db dbs/dec13_done_6_final.db
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_eyp0_clk_out_30_clock ref_clk_ctm3_iose_local_clk_29 ref_clk_ctm3_scp_local_clk_28 ref_clk_ctm3_scp_clk_out_29_clock ref_clk_ctm3_tlp_clk_out_31_clock ref_clk_ctm3_ione_local_clk_30 ref_clk_ctm3_gpp_local_clk_31} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+create_buffer_tree -help
+create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_ref_clk -distance 1000 -topology fishbone 
+all_fanout -from ref_clk_ione_ctm3_clk_out_31_3_clock
+all_fanout -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_tlp_clk_out_31_clock
+get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+select_obj [get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock]
+select_obj [concat [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .straps]]
+get_db insts buffer_tree_ref_clk*
+route_pin -inst buffer_tree_ref_clk*
+get_db pins buffer_tree_ref_clk_35/Y 
+get_db pins buffer_tree_ref_clk_35/Y
+get_db pins buffer_tree_ref_clk_35/*
+get_db insts buffer_tree_ref_clk_35
+get_db [get_db insts buffer_tree_ref_clk_35] .pins
+get_db [get_db insts buffer_tree_ref_clk_35] .pins.net
+route_net  -net buffer_tree_ref_clk* -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+select_obj [concat [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:buffer_tree_ref_clk_5 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_ref_clk_4_Y -rule rule1
+route_net -eco -net buffer_tree_ref_clk_4_Y -rule rule1
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db -ver
+write_db remove/incorrect_route_pin.db -overwrite 
+exit
+# ended 2026-12-10 00:54:02

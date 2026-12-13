@@ -245,3 +245,35 @@ def test_zoom_shortcut_in_the_tab(window):
     before = scale(tab)
     QTest.keyClick(tab, Qt.Key_Z)
     assert scale(tab) > before
+
+
+def test_fanout_stages(window):
+    # sp_L1_inv1 -> sp_L2_inv1 -> sp_L3_inv1/2 -> their stubs
+    s, w = window
+    s.eval("view_schematic -inst sp_L1_inv1")
+    tab = w.netlist_tab
+    assert "inst:sp_L2_inv1" in tab.nodes and "inst:sp_L3_inv1" not in tab.nodes
+    assert tab.trace_fanout("inst:sp_L1_inv1", None, 2) == 2     # on two cells
+    assert tab.nodes["inst:sp_L3_inv1"].col == 2
+    assert ("pin", "inst:sp_L2_inv1", "Y") in tab.steps
+    assert not any(k.startswith("stub:") for k in tab.nodes)     # 2 stages only
+    # more stages than there are: stops at the stubs of the leaves
+    assert tab.trace_fanout("inst:sp_L1_inv1", "Y", 9) == 3
+    assert any(k.startswith("stub:") for k in tab.nodes)
+
+
+def test_fanout_menu(window):
+    s, w = window
+    s.eval("view_schematic -inst sp_L1_inv1")
+    tab = w.netlist_tab
+    menu = tab.context_menu("inst:sp_L1_inv1")
+    assert menu.spin is not None and menu.out_spin is not None   # both rows
+    assert menu.out_spin.value() == 1
+    menu.out_spin.setValue(2)
+    menu.out_button.click()
+    assert "inst:sp_L3_inv1" in tab.nodes and tab.fanout_stages == 2
+    assert tab.context_menu("inst:sp_L1_inv1", "A").out_spin.value() == 2   # remembered
+    tab.trace_fanout("inst:sp_L1_inv1", None, 3)
+    stub = next(k for k in tab.nodes if k.startswith("stub:"))
+    menu = tab.context_menu(stub)                               # a stub: no fan-out row
+    assert menu is None or menu.out_spin is None

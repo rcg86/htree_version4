@@ -8,9 +8,10 @@ from it (an input: its net's driver; an output: its net's loads), and a
 "+N more" box to draw the next loads of a net with many. A cell already
 drawn is not drawn again: the wire goes to it. A net with no driver or
 more than one, and a pin on no net, are red. A click on a cell selects it
-(the Layout tab shows it). Right-click a cell or an input pin: Trace fan-in
-with a number of stages (1 by default) opens that many stages back from it
-at once (trace_fanin). F fits the view, the wheel zooms; the window's Fit,
+(the Layout tab shows it). Right-click a cell or a pin: Trace fan-in with a
+number of stages (1 by default) opens that many stages back from it at once
+(trace_fanin), Trace fan-out that many stages forward (trace_fanout), to see
+where a chain goes. F fits the view, the wheel zooms; the window's Fit,
 Zoom In, Zoom Out and Zoom Selected act on this tab while it is the one
 shown.
 
@@ -102,6 +103,7 @@ class NetlistSchematic(QGraphicsView):
         self.steps = []             # what was opened: ("pin", key, pin), ("more", key)
         self._press = None
         self.fanin_stages = 1       # the last number of stages Trace fan-in was given
+        self.fanout_stages = 1      # and Trace fan-out
         self._clear()
 
     # -- state -----------------------------------------------------------------------
@@ -448,39 +450,109 @@ class NetlistSchematic(QGraphicsView):
         self.on_message(f"fan-in of {where}: {done} of {stages} stage(s) traced{end}")
         return done
 
+    # -- fan-out ---------------------------------------------------------------------
+    def _fanout_pins(self, key, pin=None):
+        """[(key, pin)] to trace forward from: the output pin given, else every
+        output pin of the node (an output port and a stub have none)."""
+        node = self.nodes.get(key)
+        if node is None or key.startswith(("more:", "stub:")):
+            return []
+        if pin is not None and node.pins.get(pin, ("in",))[0] == "out":
+            return [(key, pin)]
+        return [(key, p) for p, (d, *_rest) in node.pins.items() if d == "out"]
+
+    def trace_fanout(self, key, pin=None, stages=1):
+        """Open stages stages forward from a node's output pin (or all its
+        output pins): each stage draws the loads of the nets reached, then
+        goes on from their outputs. Stops early at ports, stubs, nets with no
+        load and loops; loads still in a "+N more" box are not followed.
+        Returns the number of stages traced."""
+        stages = max(1, int(stages))
+        frontier, seen, done = self._fanout_pins(key, pin), set(), 0
+        for _ in range(stages):
+            frontier = [f for f in frontier if f not in seen]
+            if not frontier:
+                break
+            seen.update(frontier)
+            nxt = []
+            for k, p in frontier:
+                if (k, p) not in self.opened:
+                    self._trace(k, p)
+                    self.steps.append(("pin", k, p))
+                net = self.nodes[k].pins[p][1]
+                if net is None:
+                    continue
+                for e in netlist_view.net(self.db, net).loads:
+                    if e.kind == "pin":
+                        nxt += self._fanout_pins(f"inst:{e.inst}")
+            done += 1
+            frontier = list(dict.fromkeys(nxt))
+        rect = self.scene().itemsBoundingRect()
+        self.scene().setSceneRect(rect.adjusted(-400, -400, 400, 400))
+        where = f"{key}/{pin}" if pin else key
+        end = "" if done == stages else \
+            " (no load further on: a port, a stub, a net with no load or a loop)"
+        self.on_message(f"fan-out of {where}: {done} of {stages} stage(s) traced{end}")
+        return done
+
+    def _stage_row(self, menu, label, tip, value, text):
+        box = QWidget(menu)
+        row = QHBoxLayout(box)
+        row.setContentsMargins(8, 2, 8, 2)
+        row.addWidget(QLabel(label, box))
+        spin = QSpinBox(box)
+        spin.setRange(1, 999)
+        spin.setValue(value)
+        spin.setToolTip(tip)
+        row.addWidget(spin)
+        button = QPushButton(text, box)
+        row.addWidget(button)
+        act = QWidgetAction(menu)
+        act.setDefaultWidget(box)
+        menu.addAction(act)
+        return spin, button
+
     def context_menu(self, key, pin=None):
         """The right-click menu of a node (or its pin): Fan-in stages (a
-        number, 1 by default, then the last one given) and Trace fan-in;
-        None for no node or one with no input pin."""
-        if key is None or key.startswith("more:") or not self._fanin_pins(key, pin):
+        number, 1 by default, then the last one given) and Trace fan-in, when
+        it has an input pin; Fan-out stages and Trace fan-out, when it has an
+        output pin. None for no node or one with neither."""
+        if key is None or key.startswith("more:"):
+            return None
+        fanin, fanout = self._fanin_pins(key, pin), self._fanout_pins(key, pin)
+        if not fanin and not fanout:
             return None
         menu = QMenu(self)
         title = menu.addAction(f"{key}/{pin}" if pin else key)
         title.setEnabled(False)
         menu.addSeparator()
-        box = QWidget(menu)
-        row = QHBoxLayout(box)
-        row.setContentsMargins(8, 2, 8, 2)
-        row.addWidget(QLabel("Fan-in stages", box))
-        spin = QSpinBox(box)
-        spin.setRange(1, 999)
-        spin.setValue(self.fanin_stages)
-        spin.setToolTip("How many cells back to trace (1: the driver only)")
-        row.addWidget(spin)
-        button = QPushButton("Trace fan-in", box)
-        row.addWidget(button)
-        act = QWidgetAction(menu)
-        act.setDefaultWidget(box)
-        menu.addAction(act)
+        menu.spin = menu.button = menu.out_spin = menu.out_button = None   # for the tests
+        if fanin:
+            spin, button = self._stage_row(menu, "Fan-in stages", "How many cells back to "
+                                           "trace (1: the driver only)", self.fanin_stages,
+                                           "Trace fan-in")
 
-        def go():
-            self.fanin_stages = spin.value()
-            menu.close()
-            self.trace_fanin(key, pin, spin.value())
+            def go_in():
+                self.fanin_stages = spin.value()
+                menu.close()
+                self.trace_fanin(key, pin, spin.value())
 
-        button.clicked.connect(go)
-        spin.lineEdit().returnPressed.connect(go)
-        menu.spin, menu.button = spin, button          # for the tests
+            button.clicked.connect(go_in)
+            spin.lineEdit().returnPressed.connect(go_in)
+            menu.spin, menu.button = spin, button
+        if fanout:
+            out_spin, out_button = self._stage_row(
+                menu, "Fan-out stages", "How many cells forward to trace (1: the loads "
+                "only)", self.fanout_stages, "Trace fan-out")
+
+            def go_out():
+                self.fanout_stages = out_spin.value()
+                menu.close()
+                self.trace_fanout(key, pin, out_spin.value())
+
+            out_button.clicked.connect(go_out)
+            out_spin.lineEdit().returnPressed.connect(go_out)
+            menu.out_spin, menu.out_button = out_spin, out_button
         return menu
 
     def contextMenuEvent(self, ev):
@@ -488,8 +560,9 @@ class NetlistSchematic(QGraphicsView):
         menu = self.context_menu(key, pin)
         if menu is None:
             return
-        menu.spin.setFocus()
-        menu.spin.selectAll()
+        first = menu.spin or menu.out_spin
+        first.setFocus()
+        first.selectAll()
         menu.exec(ev.globalPos())
 
     # -- view and mouse --------------------------------------------------------------

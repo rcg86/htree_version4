@@ -65,12 +65,13 @@ def _box(a, b):
     return box if box[2] - box[0] > TOL and box[3] - box[1] > TOL else None
 
 
-def after_stretch(db, handle, old, new):
+def after_stretch(db, handle, old, new, gained=None):
     """Update the auto vias of the wire handle stretched from rect old to
     rect new: drop those it no longer covers, add one where the part it
     gained crosses a same-net wire on a routing layer within the attribute's
     depth that has no via or crossing box there yet. Returns (added, dropped)
-    as lists of report texts."""
+    as lists of report texts. gained: the new metal, when it is not just
+    new outside old (merge_wire: the gap it fills)."""
     table = objects.WIRE_TABLES[objects.obj_type(handle)]
     row = objects.wire_row(db, handle)
     net = electrical(table, row)
@@ -85,7 +86,7 @@ def after_stretch(db, handle, old, new):
     depth = root_attrs.get(db, ATTR)
     order = routing_order(db)
     distance = vias.hop_distance(db)
-    gained = [g for g in _gained(old, new) if g]
+    gained = [g for g in (_gained(old, new) if gained is None else gained) if g]
     added = []
     if net and depth > 0 and gained and row["layer"] in order:
         have = {(r["layer"], r["rect"]) for r in db.net_wire_rows()

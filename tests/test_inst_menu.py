@@ -210,3 +210,40 @@ def test_route_command_printed_for_the_flow_file(shown):
     lines.clear()
     w.run_command("deselect_obj -all")                           # not a route command
     assert not any(line.startswith("##cmd") for line in lines)
+
+
+# -- Delete instance (delete_inst) ------------------------------------------------------
+
+def delete_action(w, owner):
+    menu = w.context_menu(owner)
+    return menu, next(a for a in menu.actions() if a.text() == w.DELETE_TEXT)
+
+
+def test_delete_instance_asks_then_deletes(shown, monkeypatch):
+    s, w = shown
+    menu, act = delete_action(w, INST)
+    assert act.isEnabled()
+    assert act.toolTip().startswith("delete_inst -inst sp_L2_inv1\n")
+    assert f"Net {OUT} is joined to net {IN}" in act.toolTip()
+    asked = []
+    monkeypatch.setattr(w, "confirm_delete", lambda *a: asked.append(a) or False)
+    act.trigger()                                        # No: nothing happens
+    assert asked and s.db.inst_row("sp_L2_inv1") is not None
+    lines = []
+    s.notify = lines.append
+    monkeypatch.setattr(w, "confirm_delete", lambda *a: True)
+    act.trigger()
+    assert lines[0].startswith("delete_inst -inst sp_L2_inv1\ndelete_inst: sp_L2_inv1")
+    assert s.db.inst_row("sp_L2_inv1") is None
+    assert s.eval("get_db pin:sp_L3_inv1/A .net.name") == IN
+    assert INST not in {i.handle for i in w.layout.insts}      # redrawn, no refresh by hand
+    out_of(s)
+
+
+def test_delete_instance_is_off_where_delete_inst_refuses(shown):
+    s, w = shown
+    _, act = delete_action(w, "inst:sp_L1_inv1")             # the root
+    assert not act.isEnabled()
+    assert "HT4-355" in act.toolTip() and "root of a spine" in act.toolTip()
+    _, act = delete_action(w, "inst:sp_L3_inv1")             # a leaf
+    assert not act.isEnabled() and "is a leaf" in act.toolTip()

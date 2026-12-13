@@ -1,0 +1,363 @@
+# htree_builder 
+# started 2026-12-11 10:47:18 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log24
+Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd24
+htree> read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_13_drc_fixed_to_innovus_final.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 206
+  Instances         : 208
+  Connections       : 88 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+legalize_placement: 2 instance(s) moved onto sites (up to 2.488 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 2 instance(s) has a track to be reached on
+connect_pin: net ref_clk_ione_ctm3_clk_out_31_3_clock: port ref_clk_ione_ctm3_clk_out_31_3_clock -> buf_ref_clk_ctm3_gpp_local_clk_31/A buf_ref_clk_ctm3_iose_local_clk_29/A
+  output ports, each driven through a buffer (its output pin from the port, x + y; as placed):
+    port ref_clk_ctm3_gpp_local_clk_31: buf_ref_clk_ctm3_gpp_local_clk_31 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5702.4 10221.369}, 12.488 um; buf_ref_clk_ctm3_gpp_local_clk_31/Y -> net ref_clk_ctm3_gpp_local_clk_31
+    port ref_clk_ctm3_iose_local_clk_29: buf_ref_clk_ctm3_iose_local_clk_29 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5562.84 10.061}, 9.984 um; buf_ref_clk_ctm3_iose_local_clk_29/Y -> net ref_clk_ctm3_iose_local_clk_29
+  Next: route_pin -inst {buf_ref_clk_ctm3_gpp_local_clk_31 buf_ref_clk_ctm3_iose_local_clk_29}, then route_net -net {ref_clk_ione_ctm3_clk_out_31_3_clock ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29}
+inst:buf_ref_clk_ctm3_gpp_local_clk_31 inst:buf_ref_clk_ctm3_iose_local_clk_29
+htree> gui_show 
+GUI opened. Commands typed here update the layout.
+[KSelection cleared
+htree> route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+**ERROR: (HT4-160): route_pin: no instance 'buffer_tree_vertical_ref_clk*' (create_inst; get_db insts lists them)
+htree> get_db insts buffer_tree_vertical_ref_clk
+htree> 
+htree> 
+htree> get_db insts buffer_tree_vertical_ref_clk*
+htree> 
+htree> get_db insts buffer_tree_vertical*
+htree> 
+htree> 
+htree> create_buffer_tree -help
+NAME
+    create_buffer_tree - drive the sinks of an input port or an output pin
+    through a tree of inverters, keeping their polarity
+
+SYNOPSIS
+    create_buffer_tree -from <input port | output pin> -inverter_ref <lib_cell>
+                       [-buffer_ref <lib_cell>] -distance <um> [-name <prefix>]
+                       [-topology fishbone | shortest] [-location {x y}]
+
+DESCRIPTION
+    Builds a tree of inverters from an input port of the design, or from
+    an output pin of a cell (a buffer's, say), to the sinks on its net, so
+    that every end of its fanout sees an even number of inversions from
+    it: the same polarity as at the source, at every end alike. Below,
+    "the port" is the source, port or pin.
+
+OPTIONS
+    -from <input port | output pin>
+        What the tree is driven from: an input port of the design (port:
+        handle or name), or an output pin of a cell (pin:<inst>/<pin> or
+        <inst>/<pin>), on a net. It must have a place (a port's shapes or
+        DEF location; a pin's placed instance).
+    -inverter_ref <lib_cell>
+        The library cell of the stages: an inverter.
+    -buffer_ref <lib_cell>
+        A buffer: the library cell that ends a way whose inverters would
+        otherwise make the count to an end odd. Optional: without it such
+        a way gets one more inverter, at its sink, and the tree has
+        inverters only.
+    -distance <um>
+        The way, in um above 0, from one cell to the next along the tree.
+    -topology fishbone | shortest
+        The tree: fishbone, the least total way (the fewest inverters), or
+        shortest, every sink the shortest way from the port. Default
+        fishbone.
+    -location {x y}
+        The lower-left corner, in um, of the first cell of the tree ("x y"
+        or "x,y"). The tree starts there; no cells between the source and
+        it. Default: the first cell at the source.
+    -name <prefix>
+        The prefix of the cell names. Default <port>_tree, or
+        <inst>_<pin>_tree from a pin.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> create_buffer_tree -from [get_db ports clk] -inverter_ref INV_RP -buffer_ref BUF_RP -distance 30 -name ct
+    create_buffer_tree: port clk (net clk) -> 3 sink(s): 7 cell(s), 6 inverter(s) (INV_RP), 1 buffer(s) (BUF_RP), one every 30 um of the tree
+      Sink  Way      Inverters  Buffers  Inverters after  Last cell
+      s1/A  213.624  6          1        0                ct_7
+      s2/A  225.624  6          1        0                ct_7
+      s3/A  21.832   0          0        0                - (on the port's net)
+    ct_1 ct_2 ct_3 ct_4 ct_5 ct_6 ct_7
+
+Run 'man create_buffer_tree' for the full manual page.
+htree> 
+htree> history
+1  read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+2  connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+3  gui_show 
+4  route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+5  get_db insts buffer_tree_vertical_ref_clk
+6  get_db insts buffer_tree_vertical_ref_clk*
+7  get_db insts buffer_tree_vertical*
+8  create_buffer_tree -help
+htree> read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_13_drc_fixed_to_innovus_final.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 206
+  Instances         : 208
+  Connections       : 88 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+legalize_placement: 2 instance(s) moved onto sites (up to 2.488 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 2 instance(s) has a track to be reached on
+connect_pin: net ref_clk_ione_ctm3_clk_out_31_3_clock: port ref_clk_ione_ctm3_clk_out_31_3_clock -> buf_ref_clk_ctm3_gpp_local_clk_31/A buf_ref_clk_ctm3_iose_local_clk_29/A
+  output ports, each driven through a buffer (its output pin from the port, x + y; as placed):
+    port ref_clk_ctm3_gpp_local_clk_31: buf_ref_clk_ctm3_gpp_local_clk_31 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5702.4 10221.369}, 12.488 um; buf_ref_clk_ctm3_gpp_local_clk_31/Y -> net ref_clk_ctm3_gpp_local_clk_31
+    port ref_clk_ctm3_iose_local_clk_29: buf_ref_clk_ctm3_iose_local_clk_29 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5562.84 10.061}, 9.984 um; buf_ref_clk_ctm3_iose_local_clk_29/Y -> net ref_clk_ctm3_iose_local_clk_29
+  Next: route_pin -inst {buf_ref_clk_ctm3_gpp_local_clk_31 buf_ref_clk_ctm3_iose_local_clk_29}, then route_net -net {ref_clk_ione_ctm3_clk_out_31_3_clock ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29}
+inst:buf_ref_clk_ctm3_gpp_local_clk_31 inst:buf_ref_clk_ctm3_iose_local_clk_29
+htree> create_buffer_tree -help
+NAME
+    create_buffer_tree - drive the sinks of an input port or an output pin
+    through a tree of inverters, keeping their polarity
+
+SYNOPSIS
+    create_buffer_tree -from <input port | output pin> -inverter_ref <lib_cell>
+                       [-buffer_ref <lib_cell>] -distance <um> [-name <prefix>]
+                       [-topology fishbone | shortest] [-location {x y}]
+
+DESCRIPTION
+    Builds a tree of inverters from an input port of the design, or from
+    an output pin of a cell (a buffer's, say), to the sinks on its net, so
+    that every end of its fanout sees an even number of inversions from
+    it: the same polarity as at the source, at every end alike. Below,
+    "the port" is the source, port or pin.
+
+OPTIONS
+    -from <input port | output pin>
+        What the tree is driven from: an input port of the design (port:
+        handle or name), or an output pin of a cell (pin:<inst>/<pin> or
+        <inst>/<pin>), on a net. It must have a place (a port's shapes or
+        DEF location; a pin's placed instance).
+    -inverter_ref <lib_cell>
+        The library cell of the stages: an inverter.
+    -buffer_ref <lib_cell>
+        A buffer: the library cell that ends a way whose inverters would
+        otherwise make the count to an end odd. Optional: without it such
+        a way gets one more inverter, at its sink, and the tree has
+        inverters only.
+    -distance <um>
+        The way, in um above 0, from one cell to the next along the tree.
+    -topology fishbone | shortest
+        The tree: fishbone, the least total way (the fewest inverters), or
+        shortest, every sink the shortest way from the port. Default
+        fishbone.
+    -location {x y}
+        The lower-left corner, in um, of the first cell of the tree ("x y"
+        or "x,y"). The tree starts there; no cells between the source and
+        it. Default: the first cell at the source.
+    -name <prefix>
+        The prefix of the cell names. Default <port>_tree, or
+        <inst>_<pin>_tree from a pin.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> create_buffer_tree -from [get_db ports clk] -inverter_ref INV_RP -buffer_ref BUF_RP -distance 30 -name ct
+    create_buffer_tree: port clk (net clk) -> 3 sink(s): 7 cell(s), 6 inverter(s) (INV_RP), 1 buffer(s) (BUF_RP), one every 30 um of the tree
+      Sink  Way      Inverters  Buffers  Inverters after  Last cell
+      s1/A  213.624  6          1        0                ct_7
+      s2/A  225.624  6          1        0                ct_7
+      s3/A  21.832   0          0        0                - (on the port's net)
+    ct_1 ct_2 ct_3 ct_4 ct_5 ct_6 ct_7
+
+Run 'man create_buffer_tree' for the full manual page.
+htree> get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+port:cf999/ref_clk_ione_ctm3_clk_out_31_3_clock
+[KSelection cleared
+htree> history
+ 1  read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+ 2  connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+ 3  gui_show 
+ 4  route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+ 5  get_db insts buffer_tree_vertical_ref_clk
+ 6  get_db insts buffer_tree_vertical_ref_clk*
+ 7  get_db insts buffer_tree_vertical*
+ 8  create_buffer_tree -help
+ 9  history
+10  read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+11  connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+12  create_buffer_tree -help
+13  get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+htree> connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+**ERROR: (HT4-308): connect_pin: port ref_clk_ctm3_gpp_local_clk_31 is driven already, by buf_ref_clk_ctm3_gpp_local_clk_31/Y; -disconnect takes it off first
+htree> 
+htree> 
+htree> 
+htree> 
+htree> 
+htree> read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_13_drc_fixed_to_innovus_final.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 206
+  Instances         : 208
+  Connections       : 88 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+port:cf999/ref_clk_ione_ctm3_clk_out_31_3_clock
+htree> 
+htree> select_obj [get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock]
+htree> connect_pin -help
+NAME
+    connect_pin - connect input pins, and output ports through a buffer, to
+    an output pin or an input port (the netlist)
+
+SYNOPSIS
+    connect_pin -from <pin | port | net> -to <pins | ports> [-disconnect]
+                [-ref_cell <lib_cell> [-distance <um>] [-name <prefix>]]
+
+DESCRIPTION
+    Connects the pins of -to to the driver given with -from. Only the
+    netlist changes: get_db pin:<inst>/<pin> .net shows it, write_logical
+    writes it. No wire is made, moved or removed. An output port in -to
+    also gets a placed buffer (below).
+
+OPTIONS
+    -from <pin | port | net>
+        The driver: one output pin of an instance or one input port of
+        the design, or a net, which stands for its driver. Required.
+    -to <pins | ports>
+        The input pins and output ports to connect, as a Tcl list.
+        Required.
+    -disconnect
+        Take a -to pin that is on another net off that net first, and a
+        -to port's driver off the port. Without it either is an error.
+    -ref_cell <lib_cell>
+        The cell of the buffer of each output port of -to. Required when
+        -to has an output port.
+    -distance <um>
+        How far the buffer's output pin is from its port, x + y. Default
+        10.
+    -name <prefix>
+        The prefix of the buffer names: <prefix>_<port>. Default buf.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> connect_pin -from [get_db nets sp_L4_inv1_Y] -to hor1_fwd/A
+    connect_pin: net sp_L4_inv1_Y: sp_L4_inv1/Y -> hor1_fwd/A
+
+Run 'man connect_pin' for the full manual page.
+htree> connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+legalize_placement: 2 instance(s) moved onto sites (up to 2.488 um), 0 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 2 instance(s) has a track to be reached on
+connect_pin: net ref_clk_ione_ctm3_clk_out_31_3_clock: port ref_clk_ione_ctm3_clk_out_31_3_clock -> buf_ref_clk_ctm3_gpp_local_clk_31/A buf_ref_clk_ctm3_iose_local_clk_29/A
+  output ports, each driven through a buffer (its output pin from the port, x + y; as placed):
+    port ref_clk_ctm3_gpp_local_clk_31: buf_ref_clk_ctm3_gpp_local_clk_31 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5702.4 10221.369}, 12.488 um; buf_ref_clk_ctm3_gpp_local_clk_31/Y -> net ref_clk_ctm3_gpp_local_clk_31
+    port ref_clk_ctm3_iose_local_clk_29: buf_ref_clk_ctm3_iose_local_clk_29 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) at {5562.84 10.061}, 9.984 um; buf_ref_clk_ctm3_iose_local_clk_29/Y -> net ref_clk_ctm3_iose_local_clk_29
+  Next: route_pin -inst {buf_ref_clk_ctm3_gpp_local_clk_31 buf_ref_clk_ctm3_iose_local_clk_29}, then route_net -net {ref_clk_ione_ctm3_clk_out_31_3_clock ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29}
+inst:buf_ref_clk_ctm3_gpp_local_clk_31 inst:buf_ref_clk_ctm3_iose_local_clk_29
+htree> get_db ports ref_clk_ctm3_gpp_local_clk_31
+port:cf999/ref_clk_ctm3_gpp_local_clk_31
+htree> 
+htree> select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+htree> deselect_obj -all 
+htree> select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+[KSelected inst:buf_ref_clk_ctm3_gpp_local_clk_31  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {5700.84 10220.48} N  bbox {5700.84 10220.48 5703.96 10222.258}
+[Kmove_obj -direction left -distance 6.841 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction down -distance 1.81875 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}
+Moved 1 instance(s) 6.841 left with their pin routes: buf_ref_clk_ctm3_gpp_local_clk_31
+  -legal: 1 instance(s) snapped to sites (up to 0.001 um), with their pin routes
+Moved 1 instance(s) 1.81875 down with their pin routes: buf_ref_clk_ctm3_gpp_local_clk_31
+  -legal: 1 instance(s) snapped to sites (up to 0.21325 um), with their pin routes
+[Kmove_obj -direction left -distance 1.28125 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction up -distance 0.60875 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}
+Moved 1 instance(s) 1.28125 left with their pin routes: buf_ref_clk_ctm3_gpp_local_clk_31
+  -legal: 1 instance(s) snapped to sites (up to 0.02125 um), with their pin routes
+[KSelection cleared
+Moved 1 instance(s) 0.60875 up with their pin routes: buf_ref_clk_ctm3_gpp_local_clk_31
+  -legal: 1 instance(s) snapped to sites (up to 0.10075 um), with their pin routes
+htree> move_obj -help
+NAME
+    move_obj - move spines (with everything they own) or instances
+
+SYNOPSIS
+    move_obj -direction <up|down|left|right> -distance <um> [-legal]
+             [-pin_routes] <objects>
+
+DESCRIPTION
+    Moves the objects given by -distance microns toward -direction (up and
+    down move in y, left and right in x; +x -x +y -y also work).
+
+OPTIONS
+    -direction <up|down|left|right>
+        Direction of the move. Required.
+    -distance <um>
+        Distance, microns, positive. Required.
+    -legal
+        Snap: nets to tracks, instances to sites (see above).
+    -pin_routes
+        Instances: take their route_pin straps and pin wires, their
+        pin-layer pieces (pg:<inst>) and the vias on them along, also in
+        the -legal snap to a site. The routes of their nets stay where
+        they were (a warning names the routed ones: route_net -eco or
+        route_net them again). Without it an instance moves alone. The
+        GUI's Move tool moves a dragged instance with -legal -pin_routes.
+        Spines always move with their pin routes.
+    <objects>
+        Spines and instances to move. Required.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> move_obj -direction down -distance 2000 -legal [get_db spine .name]
+      -legal: distance 2000 rounded to 1998.72 (the spine step is 5.76)
+    Moved spine:temp 1998.72 down: 34 instances, 34 nets with their routing, stubs and pin routes
+
+Run 'man move_obj' for the full manual page.
+htree> 
+htree> select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+htree> deselect_obj -all 
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pins
+**ERROR: (HT4-020): get_db: '.net' is a value, not an object; it cannot be followed by '.pins'
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .nets.pins
+**ERROR: (HT4-023): 'nets' is not an attribute of port objects. Valid: obj_type name net direction use special status location orient layers rect port_shapes extra design
+htree> 
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net
+ref_clk_ctm3_gpp_local_clk_31
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pins
+**ERROR: (HT4-020): get_db: '.net' is a value, not an object; it cannot be followed by '.pins'
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pin
+**ERROR: (HT4-020): get_db: '.net' is a value, not an object; it cannot be followed by '.pin'
+htree> 
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.*
+**ERROR: (HT4-020): get_db: '.net' is a value, not an object; it cannot be followed by '.*'
+htree> 
+htree> get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net 
+ref_clk_ctm3_gpp_local_clk_31
+htree> 
+htree> get_db nets ref_clk_ctm3_gpp_local_clk_31
+net:ref_clk_ctm3_gpp_local_clk_31
+htree> get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins
+pin:buf_ref_clk_ctm3_gpp_local_clk_31/Y
+htree> get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.insts
+**ERROR: (HT4-023): 'insts' is not an attribute of pin objects. Valid: obj_type name inst lib_pin direction use net layers rect
+htree> get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.inst
+inst:buf_ref_clk_ctm3_gpp_local_clk_31
+htree> get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.inst.name
+buf_ref_clk_ctm3_gpp_local_clk_31
+htree> exit
+# ended 2026-12-11 21:47:50

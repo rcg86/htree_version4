@@ -31,7 +31,11 @@ A cell is an inverter or a buffer as create_buffer_tree was told
 name, ignoring case); others are counted apart. A loop is not followed
 round again.
 
-Returns a list with an element per path: {{<end>} <buffers> <inverters>}, so
+With -cell_list it returns the cells instead: the instances between -from
+and the end, in order from -from (not the -from pin's instance, not the end
+pin's); for -num_paths n above 1, one such list per path.
+
+Otherwise it returns a list with an element per path: {{<end>} <buffers> <inverters>}, so
 lindex [lindex $r 0] 2 is the inverters of the first path.
 """
 
@@ -46,9 +50,9 @@ NAME = "all_fanout"
 SUMMARY = "The paths from a port forward, with the buffers and inverters on each"
 # Options and their kind (value | flag), also used by <tab> completion.
 OPTIONS = {"-from": "value", "-to": "value", "-num_paths": "value", "-file": "value",
-           "-overwrite": "flag"}
+           "-overwrite": "flag", "-cell_list": "flag"}
 USAGE = ("all_fanout -from <port or output pin> [-to <port or input pin>] [-num_paths <n>] "
-         "[-file <file> [-overwrite]]")
+         "[-file <file> [-overwrite]] [-cell_list]")
 
 NO_PATH = 305
 EXISTS = 350             # -file exists, no -overwrite
@@ -319,6 +323,11 @@ def run(session, argv):
         info(f"{NAME}: {min(num, len(found))} path table(s)"
              + (" and the All paths table" if len(found) > 1 else "")
              + f" written to {rpt}", term)
+    if opts["-cell_list"]:               # the cells between -from and the end, in order
+        lists = [count(db, path, kinds)[0] for path in found[:num]]
+        if num == 1:
+            return tuple(lists[0])
+        return tuple(tuple(cells) for cells in lists)
     # per path: its end, its buffers, its inverters
     return tuple(f"{{{path[-1].text}}} {b} {i}" for path, (b, i, _) in zip(found, totals))
 

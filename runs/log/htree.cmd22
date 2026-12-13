@@ -1,0 +1,36 @@
+# htree_builder 
+# started 2026-12-10 00:54:22 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec13_done_3.db 
+gui_show 
+read_db dbs/dec13_done_4.db 
+insert_vias -bottom_layer H2 -top_layer IA
+assign_via_for_route
+insert_vias -bottom_layer D12 -top_layer H2
+read_db dbs/dec13_done_5.db 
+read_db dbs/dec13_done_6_final.db 
+read_db dbs/dec13_done_5.db 
+source completed_spines/soc_hor5.dump
+#load_full_dump -name soc_clk_hor5 -dump_file completed_spines/soc_hor1.dump -y_shift -9179
+set full_route_net  [connect_spine -from soc_clk_spine_ver_main -to soc_clk_hor5_fwd_clk_soc_clk_hor5/A]
+route_pin -inst [get_db $full_route_net .inst.name ] -spec_name vertical_routing
+route_net -eco -net [get_db $full_route_net .net.name ] -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+check_drc 
+show_only -show_all
+show_only -object {net:spine_connect_bot_soc_clk_bot_Y spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_mirror_L1_inv3_Y}
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db  -overwrite 
+read_db dbs/dec_13_drc_fixed_to_innovus.db 
+check_drc -signal 
+route_net -net mgt_clk_hor5_fwd_clk_mgt_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}  
+check_drc -signal 
+write_db dbs/dec_13_drc_fixed_to_innovus_final.db
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer D12 -top_layer H2
+assign_via_for_route
+set_db [get_db insts] .status fixed
+set_db [get_db nets] .route_status fixed
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+optimize_pg_connection -extend 5 -inst [get_db insts]
+write_def -output spine1.def -overwrite
+write_logical -overwrite -output spine1.tcl 

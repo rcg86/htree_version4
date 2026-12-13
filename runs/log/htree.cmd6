@@ -1,0 +1,30 @@
+# htree_builder 
+# started 2026-12-09 09:38:49 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+source run_final.tcl 
+gui_show 
+delete_inst -inst mid_buffer_3
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/39}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/20}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/30}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/40}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/27}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/18}
+move_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17} -next_track down
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge left -to 4176.5535
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 -edge left -to 4176.22975
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 -edge left -to 4177.606
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/19}
+move_obj -direction left -distance 93.714 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}; move_obj -direction down -distance 0.65125 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge right -to 5600.38475
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 -edge right -to 5599.94175
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 -edge right -to 5599.4355
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 -edge right -to 5584.02
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge right -to 5584.02
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 -edge right -to 5583.36175
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+add_buffer_on_net -help

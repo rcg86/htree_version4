@@ -1,11 +1,14 @@
-"""create_buffer_tree -from <input port> -inverter_ref <lib_cell> [-buffer_ref
-<lib_cell>] -distance <um> [-name <prefix>]: drive the sinks of an input
-port's net through a tree of inverters, keeping their polarity.
+"""create_buffer_tree -from <input port | output pin> -inverter_ref <lib_cell>
+[-buffer_ref <lib_cell>] -distance <um> [-name <prefix>]: drive the sinks of
+an input port's or an output pin's net through a tree of inverters, keeping
+their polarity. Below, "the port" is the source, port or pin.
 
     create_buffer_tree -from [get_db ports clk] -inverter_ref INV_RP \
         -buffer_ref BUF_RP -distance 100 -name clk_tree
 
-The sinks are the input pins on the port's net. -topology fishbone (the
+The sinks are the input pins on the net, and from an output pin the output
+port whose net it is: the cell before that port drives the port's net, and
+the pin moves to a net of its own (_source_net). -topology fishbone (the
 default): a tree of the least total way, a trunk and a rib off it to each
 sink (build_fishbone), so the fewest inverters. -topology shortest: a
 shortest-path rectilinear tree from the port to them that shares its trunk as far as it
@@ -21,7 +24,8 @@ to a buffer (-buffer_ref) when that cell drives sinks only; when it drives
 further cells too, or no -buffer_ref is given, one more inverter just
 before the sink. The first cell is at the
 port, so the port drives one cell; a sink nearer the port than -distance is
-driven by it.
+driven by it. -location {x y}: the first cell there (lower-left corner)
+instead, driven straight from the source, and the tree grows from it.
 
 Even counts from the port to each end. The ends are those all_fanout
 finds from the port before the tree is made; a sink's cell and the cells
@@ -51,13 +55,16 @@ from core.options import parse_options
 from core.placement import placed_bbox, rect_in_polygon
 
 NAME = "create_buffer_tree"
-SUMMARY = "Drive the sinks of an input port through a tree of inverters (polarity kept)"
+SUMMARY = ("Drive the sinks of an input port or output pin through a tree of inverters "
+           "(polarity kept)")
 # Options and their kind (value | flag), also used by <tab> completion.
 OPTIONS = {"-from": "value", "-inverter_ref": "value", "-buffer_ref": "value",
-           "-distance": "value", "-name": "value", "-topology": "value"}
+           "-distance": "value", "-name": "value", "-topology": "value",
+           "-location": "value"}
 TOPOLOGIES = ("fishbone", "shortest")
-USAGE = "create_buffer_tree -from <input port> -inverter_ref <lib_cell> [-buffer_ref " \
-        "<lib_cell>] -distance <um> [-name <prefix>] [-topology fishbone|shortest]"
+USAGE = "create_buffer_tree -from <input port | output pin> -inverter_ref <lib_cell> [-buffer_ref " \
+        "<lib_cell>] -distance <um> [-name <prefix>] [-topology fishbone|shortest] " \
+        "[-location {x y}]"
 
 MIDDLE = 1.0                 # build_tree_inside: a way off the middle of the arms costs
                              # this much more per um, so the ways share one trunk there
@@ -403,11 +410,11 @@ def run(session, argv):
         raise HtreeError(1, f"{NAME}: {' '.join(missing)} required. Usage: {USAGE}")
     words = session.split_list(opts["-from"])
     if len(words) != 1:
-        raise HtreeError(1, f"{NAME}: -from takes one input port. Usage: {USAGE}")
-    port = netlist.resolve(db, words[0], NAME)
-    if port.kind != "port" or port.direction != "in":
-        raise HtreeError(NOT_INPUT, f"{NAME}: -from {port.text} is not an input port of the "
-                         f"design: the tree is driven from one")
+        raise HtreeError(1, f"{NAME}: -from takes one input port or output pin. Usage: {USAGE}")
+    port = netlist.resolve(db, words[0], NAME)       # the source: a port or a pin
+    if not port.drives:
+        raise HtreeError(NOT_INPUT, f"{NAME}: -from {port.text} is {port.what}: the tree is "
+                         f"driven from an input port of the design or an output pin of a cell")
     try:
         step = float(opts["-distance"])
     except ValueError:
@@ -419,7 +426,8 @@ def run(session, argv):
     if topology not in TOPOLOGIES:
         raise HtreeError(1, f"{NAME}: -topology takes {' or '.join(TOPOLOGIES)}, got "
                          f"'{opts['-topology']}'")
-    prefix = opts.get("-name", f"{port.pin}_tree")
+    prefix = opts.get("-name", f"{port.pin}_tree" if port.kind == "port"
+                      else f"{port.inst}_{port.pin}_tree")
     if not prefix or "/" in prefix or any(c.isspace() for c in prefix):
         raise HtreeError(1, f"{NAME}: -name '{prefix}' must not be empty or contain '/' or "
                          f"spaces")
@@ -438,19 +446,41 @@ def run(session, argv):
     for kind in ("buffer", "inverter"):  # one cell given as both: an inverter
         if kind in cells:
             db.set_cell_kind(cells[kind][0]["name"], kind)
-    root = objects.port_centre(db, port.pin)
+    corner = _location(session, opts)    # -location: the first cell's lower-left corner
+    root = _place(db, port)
     if root is None:
-        raise HtreeError(NOT_INPUT, f"{NAME}: port {port.pin} has no shapes and no location "
-                         f"(DEF PINS): where the tree starts is not known")
-    net = netlist.port_net(db, port.pin)
-    sinks = []
+        raise HtreeError(NOT_INPUT, f"{NAME}: {port.text} has no " +
+                         ("shapes and no location (DEF PINS)" if port.kind == "port" else
+                          "place (its instance is not placed)")
+                         + ": where the tree starts is not known")
+    net = netlist.port_net(db, port.pin) if port.kind == "port" else \
+        netlist.pin_net(db, port.inst, port.pin)
+    if net is None:
+        raise HtreeError(NOT_INPUT, f"{NAME}: {port.text} is on no net: connect_pin its "
+                         f"loads to it first")
+    sinks, left = [], []                 # left: loads with no place, they stay on the source
     for e in netlist.ends(db, net):
-        if e.is_load:
-            p = objects.pin_centre(db, e.inst, e.pin)
+        # the input pins, and from a pin an output port whose net it is
+        if e.is_load or (port.kind == "pin" and e.kind == "port" and e.direction == "out"):
+            p = _place(db, e)
             if p is not None:
                 sinks.append((p[0], p[1], e))
+            elif e.is_load:
+                left.append(e)
     if not sinks:
-        raise HtreeError(NO_SINKS, f"{NAME}: no input pin is on net {net} of port {port.pin}")
+        raise HtreeError(NO_SINKS, f"{NAME}: no input pin or output port is on net {net} of "
+                         f"{port.text}")
+    source = root
+    if corner is not None:               # the tree grows from the first cell's input pin
+        cell, pin_in, _ = cells["inverter"]
+        off = _pin_offset(db, cell, pin_in, "N")
+        root = (corner[0] + off[0] + cell["size_x"] / 2, corner[1] + off[1] + cell["size_y"] / 2)
+    out_port = next((e for _, _, e in sinks if e.kind == "port"), None)
+    new_net = None                       # the source's net when an output port is a sink
+    if out_port is not None:
+        if netlist.spine_nets(db).get(net) is not None:
+            raise HtreeError(NO_SINKS, f"{NAME}: net {net} of {out_port.text} is a spine net")
+        new_net = _source_net(db, port)
 
     after, after_counts = inverters_after(db, port, sinks)
     boundary = [float(v) for v in (db.design_row()["boundary"] or "").split()]
@@ -459,7 +489,7 @@ def run(session, argv):
         top, lost = build_fishbone(root, sinks, boundary or None)
         if lost:
             raise HtreeError(NO_SINKS, f"{NAME}: no way inside the design boundary from "
-                             f"port {port.pin} to " + " ".join(e.text for e in lost))
+                             f"{port.text} to " + " ".join(e.text for e in lost))
     else:
         top = build_tree(root, sinks)
     if boundary and topology == "shortest":
@@ -470,12 +500,11 @@ def run(session, argv):
             inside_ways = True
             if lost:
                 raise HtreeError(NO_SINKS, f"{NAME}: no way inside the design boundary from "
-                                 f"port {port.pin} to " + " ".join(e.text for e in lost))
+                                 f"{port.text} to " + " ".join(e.text for e in lost))
     stages, driver = place_stages(top, step)
     added = fix_polarity(stages, driver, after, buffers="buffer" in cells)
     for s in added:                      # one more inverter: at its sink
-        e = s.sinks[0]
-        s.point = objects.pin_centre(db, e.inst, e.pin)
+        s.point = _place(db, s.sinks[0])
     stages += added
 
     taken = set(db.inst_names())
@@ -494,7 +523,9 @@ def run(session, argv):
         off = _pin_offset(db, cell, pin_in, "N")
         x = round(s.point[0] - off[0] - cell["size_x"] / 2, 6)
         y = round(s.point[1] - off[1] - cell["size_y"] / 2, 6)
-        if boundary and s is stages[0]:  # the cell at the port, on the die edge: moved in
+        if corner is not None and s is stages[0]:      # -location: just there
+            x, y = corner
+        elif boundary and s is stages[0]:  # the cell at the port, on the die edge: moved in
             box = placed_bbox(cell["size_x"], cell["size_y"], "N", x, y)
             x += max(min(boundary[0::2]) - box[0], 0) - max(box[2] - max(boundary[0::2]), 0)
             y += max(min(boundary[1::2]) - box[1], 0) - max(box[3] - max(boundary[1::2]), 0)
@@ -505,30 +536,43 @@ def run(session, argv):
                  f"design boundary", out)
         rows.append((name, cell["name"], x, y, "N"))
     db.add_net_buffers(rows, [], [], [], [])
-    port_end = port
+    # the net each cell drives: its own, or the output port's for the cell before the port
+    out_net = {id(s): f"{s.name}_{cells[s.kind][2]}" for s in stages}
+    if out_port is not None and driver.get(out_port) is not None:
+        out_net[id(driver[out_port])] = net
+    src_net = new_net or net
     stale = {}
     with db.conn:
+        if new_net is not None:          # the source off the port's net, onto a net of its own
+            netlist.disconnect_port(db, port.inst, port.pin)
+            for e in left:               # loads with no place go with it
+                netlist.disconnect_load(db, e.inst, e.pin)
+                netlist.connect_load(db, e.inst, e.pin, new_net, port)
         for s in stages:                 # each cell: its input on the net before it
             _, pin_in, _ = cells[s.kind]
             if s.parent is None:
-                netlist.connect_load(db, s.name, pin_in, net, port_end)
+                netlist.connect_load(db, s.name, pin_in, src_net, port)
             else:
                 p_out = cells[s.parent.kind][2]
-                netlist.connect_load(db, s.name, pin_in, f"{s.parent.name}_{p_out}",
+                netlist.connect_load(db, s.name, pin_in, out_net[id(s.parent)],
                                      netlist.End("pin", s.parent.name, p_out, "out"))
         for sink, s in driver.items():   # each sink: on the net of its last cell
             if s is None:
                 continue
             p_out = cells[s.kind][2]
+            if sink.kind == "port":      # the cell drives the port's net
+                netlist.connect_port(db, s.name, p_out, sink.pin)
+                continue
             if netlist.pin_net(db, sink.inst, sink.pin) is not None:
                 netlist.disconnect_load(db, sink.inst, sink.pin)
-            netlist.connect_load(db, sink.inst, sink.pin, f"{s.name}_{p_out}",
+            netlist.connect_load(db, sink.inst, sink.pin, out_net[id(s)],
                                  netlist.End("pin", s.name, p_out, "out"))
             stale.setdefault(net, []).append(sink.text)
     legal = _legalize(session, [s.name for s in stages])
 
     inv = sum(1 for s in stages if s.kind == "inverter")
-    info(f"{NAME}: port {port.pin} (net {net}) -> {len(sinks)} sink(s): {len(stages)} cell(s), "
+    src = port.text if port.kind == "port" else f"pin {port.text}"
+    info(f"{NAME}: {src} (net {net}) -> {len(sinks)} sink(s): {len(stages)} cell(s), "
          f"{inv} inverter(s) ({cells['inverter'][0]['name']}), {len(stages) - inv} buffer(s)"
          + (f" ({cells['buffer'][0]['name']})" if "buffer" in cells else " (no -buffer_ref)")
          + f", one every {_num(step)} um of the tree", out)
@@ -539,6 +583,14 @@ def run(session, argv):
     if inside_ways:
         info(f"  the shortest ways leave the design boundary: the tree takes the shortest "
              f"ways inside it, down the middle of its arms", out)
+    if corner is not None:
+        info(f"  {stages[0].name} at {{{_num(corner[0])} {_num(corner[1])}}} (-location): "
+             f"{src} drives it directly ({_num(round(abs(root[0] - source[0]) + abs(root[1] - source[1]), 3))} "
+             f"um, x + y, no cells on the way); Way below is from it", out)
+    if new_net is not None:
+        info(f"  {out_port.text} on net {net}: driven by "
+             f"{driver[out_port].name if driver.get(out_port) else src}; "
+             f"{src} drives net {new_net} now", out)
     if added:
         info(f"  one more inverter before {len(added)} sink(s) to keep their polarity: "
              + " ".join(s.name for s in added), out)
@@ -555,7 +607,7 @@ def run(session, argv):
         table.append((e.text, _num(round(way, 3)), str(sum(c.kind == "inverter" for c in chain)),
                       str(sum(c.kind == "buffer" for c in chain)),
                       str(lo) if lo == hi else f"{lo} .. {hi}",
-                      chain[0].name if chain else "- (on the port's net)"))
+                      chain[0].name if chain else f"- (on the net of {src})"))
     wide = [max(len(h), *(len(r[i]) for r in table)) for i, h in enumerate(head)]
     for r in [head] + table:
         info("  " + "  ".join(c.ljust(w) for c, w in zip(r, wide)).rstrip(), out)
@@ -570,6 +622,41 @@ def run(session, argv):
     info("  netlist and placement only: " + ("" if legal else "legalize_placement, ")
          + f"route_pin -inst {{{prefix}_*}}, route_net next", out)
     return tuple(s.name for s in stages)
+
+
+def _location(session, opts):
+    """-location {x y} (or x,y) in um: the lower-left corner of the first
+    cell, or None."""
+    if "-location" not in opts:
+        return None
+    words = [w for part in session.split_list(opts["-location"]) for w in part.split(",") if w]
+    try:
+        x, y = (float(w) for w in words)
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError
+    except ValueError:
+        raise HtreeError(1, f"{NAME}: -location needs {{x y}} in um (the lower-left corner of "
+                         f"the first cell), got '{opts['-location']}'") from None
+    return x, y
+
+
+def _place(db, e):
+    """Where a port (its shapes' centre, else its location) or a pin is, or None."""
+    return objects.port_centre(db, e.pin) if e.kind == "port" else \
+        objects.pin_centre(db, e.inst, e.pin)
+
+
+def _source_net(db, src):
+    """A new net for an output pin taken off the net of the output port it
+    drove: <inst>_<pin>, else with _<n> added, a name no net has."""
+    taken = set(netlist.spine_nets(db)) | set(netlist.roots(db).values())
+    taken |= {r["net"] for r in db.connection_rows() if r["net"]}
+    taken |= set(db.port_net_names()) if db.has_design() else set()
+    name, k = f"{src.inst}_{src.pin}", 0
+    while name in taken:
+        k += 1
+        name = f"{src.inst}_{src.pin}_{k}"
+    return name
 
 
 def _legalize(session, names):

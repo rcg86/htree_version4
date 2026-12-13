@@ -1,0 +1,124 @@
+# htree_builder 
+# started 2026-12-11 07:06:30 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log23
+Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd23
+htree> 
+htree> 
+htree> read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_13_drc_fixed_to_innovus_final.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 206
+  Instances         : 208
+  Connections       : 88 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> 
+htree> 
+htree> 
+htree> 
+htree> pwd
+/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+htree> ls -rlt 
+**ERROR: invalid command name "ls"
+htree> 
+htree> 
+htree> pwd
+/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+htree> gui_show 
+GUI opened. Commands typed here update the layout.
+htree> create_buffer_tree -help
+NAME
+    create_buffer_tree - drive the sinks of an input port through a tree of
+    inverters, keeping their polarity
+
+SYNOPSIS
+    create_buffer_tree -from <input port> -inverter_ref <lib_cell>
+                       [-buffer_ref <lib_cell>] -distance <um> [-name <prefix>]
+                       [-topology fishbone | shortest]
+
+DESCRIPTION
+    Builds a tree of inverters from an input port of the design to the
+    sinks on its net (the input pins on it), so that every end of the
+    port's fanout sees an even number of inversions from the port: the
+    same polarity as at the port, at every end alike.
+
+OPTIONS
+    -from <input port>
+        The input port the tree is driven from (a port: handle or name).
+        It must have a place (shapes or a DEF location).
+    -inverter_ref <lib_cell>
+        The library cell of the stages: an inverter.
+    -buffer_ref <lib_cell>
+        A buffer: the library cell that ends a way whose inverters would
+        otherwise make the count to an end odd. Optional: without it such
+        a way gets one more inverter, at its sink, and the tree has
+        inverters only.
+    -distance <um>
+        The way, in um above 0, from one cell to the next along the tree.
+    -topology fishbone | shortest
+        The tree: fishbone, the least total way (the fewest inverters), or
+        shortest, every sink the shortest way from the port. Default
+        fishbone.
+    -name <prefix>
+        The prefix of the cell names. Default <port>_tree.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> create_buffer_tree -from [get_db ports clk] -inverter_ref INV_RP -buffer_ref BUF_RP -distance 30 -name ct
+    create_buffer_tree: port clk (net clk) -> 3 sink(s): 7 cell(s), 6 inverter(s) (INV_RP), 1 buffer(s) (BUF_RP), one every 30 um of the tree
+      Sink  Way      Inverters  Buffers  Inverters after  Last cell
+      s1/A  213.624  6          1        0                ct_7
+      s2/A  225.624  6          1        0                ct_7
+      s3/A  21.832   0          0        0                - (on the port's net)
+    ct_1 ct_2 ct_3 ct_4 ct_5 ct_6 ct_7
+
+Run 'man create_buffer_tree' for the full manual page.
+htree> connect_pin  -help
+NAME
+    connect_pin - connect input pins, and output ports through a buffer, to
+    an output pin or an input port (the netlist)
+
+SYNOPSIS
+    connect_pin -from <pin | port | net> -to <pins | ports> [-disconnect]
+                [-ref_cell <lib_cell> [-distance <um>] [-name <prefix>]]
+
+DESCRIPTION
+    Connects the pins of -to to the driver given with -from. Only the
+    netlist changes: get_db pin:<inst>/<pin> .net shows it, write_logical
+    writes it. No wire is made, moved or removed. An output port in -to
+    also gets a placed buffer (below).
+
+OPTIONS
+    -from <pin | port | net>
+        The driver: one output pin of an instance or one input port of
+        the design, or a net, which stands for its driver. Required.
+    -to <pins | ports>
+        The input pins and output ports to connect, as a Tcl list.
+        Required.
+    -disconnect
+        Take a -to pin that is on another net off that net first, and a
+        -to port's driver off the port. Without it either is an error.
+    -ref_cell <lib_cell>
+        The cell of the buffer of each output port of -to. Required when
+        -to has an output port.
+    -distance <um>
+        How far the buffer's output pin is from its port, x + y. Default
+        10.
+    -name <prefix>
+        The prefix of the buffer names: <prefix>_<port>. Default buf.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> connect_pin -from [get_db nets sp_L4_inv1_Y] -to hor1_fwd/A
+    connect_pin: net sp_L4_inv1_Y: sp_L4_inv1/Y -> hor1_fwd/A
+
+Run 'man connect_pin' for the full manual page.
+htree> 
+htree> exit
+# ended 2026-12-11 10:47:04

@@ -191,8 +191,9 @@ def test_power_pin_wires_go_on_to_their_ia_power_track(tech_session, write_lef):
         x1, y1, x2, y2 = map(float, w["rect"].split())
         ys = [round(0.36 + 0.72 * j, 6) for j in range(278) if j % 8 == k]
         assert any(y1 <= y - 0.18 + 1e-6 and y + 0.18 <= y2 + 1e-6 for y in ys), (pin, w["rect"])
-    # insert_pg_grid lays VDD and VSS on those tracks; insert_vias joins the pin wires
-    s.eval("insert_pg_grid -layer IA -pull_back_distance 1")
+    # insert_pg_grid lays VDD and VSS on those tracks (over the cell: -inst_spacing 0);
+    # insert_vias joins the pin wires
+    s.eval("insert_pg_grid -layer IA -pull_back_distance 1 -inst_spacing 0")
     s.eval("insert_vias -bottom_layer H2 -top_layer IA")
     text = out_of(s)
     assert "Nets          :" in text and "VDD(" in text and "VSS(" in text

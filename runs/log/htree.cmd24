@@ -1,0 +1,45 @@
+# htree_builder 
+# started 2026-12-11 10:47:18 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+gui_show 
+route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+get_db insts buffer_tree_vertical_ref_clk
+get_db insts buffer_tree_vertical_ref_clk*
+get_db insts buffer_tree_vertical*
+create_buffer_tree -help
+history
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+create_buffer_tree -help
+get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+history
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+select_obj [get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock]
+connect_pin -help
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+get_db ports ref_clk_ctm3_gpp_local_clk_31
+select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+deselect_obj -all 
+select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+move_obj -direction left -distance 6.841 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction down -distance 1.81875 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}
+move_obj -direction left -distance 1.28125 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction up -distance 0.60875 -legal -pin_routes {inst:buf_ref_clk_ctm3_gpp_local_clk_31}
+move_obj -help
+select_obj [get_db ports ref_clk_ctm3_gpp_local_clk_31]
+deselect_obj -all 
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pins
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .nets.pins
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pins
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.pin
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net.*
+get_db [get_db ports ref_clk_ctm3_gpp_local_clk_31] .net 
+get_db nets ref_clk_ctm3_gpp_local_clk_31
+get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins
+get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.insts
+get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.inst
+get_db [get_db nets ref_clk_ctm3_gpp_local_clk_31] .pins.inst.name
+exit
+# ended 2026-12-11 21:47:50

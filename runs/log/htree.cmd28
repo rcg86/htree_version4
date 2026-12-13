@@ -1,0 +1,211 @@
+# htree_builder 
+# started 2026-12-12 08:35:43 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db _db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_3_done.db
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_3_done.db
+gui_show 
+  proc clk_output_conn {from port spec layer {loc ""}} {
+      set cmd [list connect_spine -from [get_db spine $from] -to [get_db ports $port] \
+                   -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ${from}_]
+      set xy [split [string map {, " "} [string trim $loc "{} "]]]
+      set xy [lsearch -all -inline -not -exact $xy ""]          ;# drop empty items from extra spaces
+      switch [llength $xy] {
+          0 {
+              lappend cmd -source_spine_stub_distance 5          ;# default placement
+          } 
+          1 {
+              # old form, y only: x is the port's mid point
+              lassign [get_db [get_db ports $port] .rect] x1 y1 x2 y2
+              lappend cmd -location [list [expr {($x1 + $x2) / 2.0}] [lindex $xy 0]]
+          } 
+          2 {
+              # {x y}: the buffer's lower-left corner, as given
+              lassign $xy x y 
+              if {![string is double -strict $x] || ![string is double -strict $y]} {
+                  error "clk_output_conn: loc must be {x y} in um, got '$loc'"
+              }
+              lappend cmd -location [list $x $y]
+          }
+          default {
+              error "clk_output_conn: loc must be {x y} (or one y), got '$loc'"
+          }
+      }
+      set op_buf [eval $cmd]
+      set buf [get_db [get_db [lindex $op_buf 0]] .inst.name]
+      legalize_placement -inst $buf 
+      route_pin -inst $buf -spec_name ${spec}_routing
+      route_net -net [get_db [get_db pin:$buf/A] .net.name] -rule rule1 -shield -shield_nets {VDD_SOC VSS} -eco
+      route_net -net [get_db [get_db pin:$buf/Y] .net.name] -rule rule1                     
+      deselect_obj -all
+      select_obj [get_db insts $buf]
+      #promote_port_to_layer -width 0.72 -port $port -layer $layer -snap_to_track
+  }
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_txp0_local_clk_17 horizontal IB {2083.303 3420.4735}
+clk_output_conn soc_clk_bot soc_clk_ctm4_tlq_local_clk_18 vertical IA {5549.70825 461.281}
+get_db ports soc_clk_ctm4_tlp_local_clk_19
+select_obj [get_db ports soc_clk_ctm4_tlp_local_clk_19]
+select_obj [get_db ports soc_clk_ctm4_tlp_local_clk_19]
+clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_local_clk_19 horizontal IB {2219.4835 10055.353}
+get_db ports soc_clk_ctm4_tlp_clk_out_31_clock
+select_obj [get_db ports soc_clk_ctm4_tlp_clk_out_31_clock]
+select_obj [get_db ports soc_clk_ctm4_tlp_clk_out_31_clock]
+clk_output_conn soc_clk_hor1 soc_clk_ctm4_tlp_clk_out_31_clock horizontal IA {15.4015 10047.0225}
+get_db ports soc_clk_ctm4_scp_local_clk_20
+select_obj [get_db ports soc_clk_ctm4_scp_local_clk_20]
+select_obj [get_db ports soc_clk_ctm4_scp_local_clk_20]
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_local_clk_20 horizontal IA {15.2065 3411.30575}
+get_db ports soc_clk_ctm4_scp_clk_out_29_clock
+deselect_obj -all; select_obj [get_db ports soc_clk_ctm4_scp_clk_out_29_clock]
+clk_output_conn soc_clk_hor4 soc_clk_ctm4_scp_clk_out_29_clock horizontal IA {23.56675 3418.96725}
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_9_done.db
+deselect_obj -all; select_obj [get_db ports soc_clk_ctm4_llq3_local_clk_21]
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_llq3_local_clk_21 horizontal IB {2814.822 8743.27325}
+move_obj -direction right -distance 13.94375 -legal -pin_routes {inst:mgt_clk_hor2__mgt_clk_ctm2_llq3_local_clk_21}; move_obj -direction up -distance 0.033 -legal -pin_routes {inst:mgt_clk_hor2__mgt_clk_ctm2_llq3_local_clk_21}
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -next_track right
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -next_track right
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -next_track right
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -next_track right
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -next_track right
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -delta {13.312 0}
+move_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor2_mgt_clk_fwd_spine_connect_mid_buffer_2_Y/15/1} -delta {0 0.0015}
+move_wire -wires {net_wire:mgt_clk_ctm2_llq3_local_clk_21/6} -delta {13.924 -0.025}
+stretch_wire -wire net_wire:mgt_clk_ctm2_llq3_local_clk_21/1 -edge right -to 2801.567
+stretch_wire -wire net_wire:mgt_clk_hor2_L3_inv2_Y/3 -edge right -to 2803.073
+move_wire -wires {net_wire:mgt_clk_hor2_L3_inv2_Y/7} -delta {13.932 -0.025}
+move_wire -wires {net_wire:mgt_clk_hor2_L3_inv2_Y/7} -delta {0 0.01225}
+move_wire -wires {net_wire:mgt_clk_hor2_L3_inv2_Y/7} -delta {0 0.01225}
+stretch_wire -wire net_wire:mgt_clk_hor2_L3_inv2_Y/3 -edge left -to 2792.16
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_llq1_local_clk_22]
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_llq1_local_clk_22 horizontal IB {2811.6085 874.826}
+get_db ports soc_clk_ctm4_llp2_local_clk_23
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_llp2_local_clk_23]
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_llp2_local_clk_23 horizontal IB {1609.932 8743.0605}
+deselect_obj -all; select_obj [get_db ports soc_clk_ctm4_llp0_local_clk_24]
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_llp0_local_clk_24 horizontal IB {1611.132 874.56775}
+get_db ports soc_clk_ctm4_ione_local_clk_26
+deselect_obj -all 
+select_obj [e]get_db ports soc_clk_ctm4_ione_local_clk_26
+select_obj [get_db ports soc_clk_ctm4_ione_local_clk_26]
+clk_output_conn soc_clk_top soc_clk_ctm4_ione_local_clk_26 vertical IA {5632.38375 13695.86275}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_gpp_local_clk_27]
+clk_output_conn soc_clk_top soc_clk_ctm4_gpp_local_clk_27 vertical IA {5650.40475 10191.18825 }
+delete_wire -wires {net_wire:mgt_clk_ctm2_gpp_local_clk_27/3}
+delete_wire -wires {net_wire:mgt_clk_ctm2_gpp_local_clk_27/4}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_eyp1_local_clk_28]
+clk_output_conn soc_clk_hor2 soc_clk_ctm4_eyp1_local_clk_28 horizontal IA {33.0355 8733.1205}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp1_local_clk_28/2}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp1_local_clk_28/3}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_eyp0_local_clk_29]
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_local_clk_29 horizontal IA {69.39375 866.64175}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp0_local_clk_29/2}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp0_local_clk_29/3}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp0_clk_out_30_clock/3}
+delete_wire -wires {net_wire:mgt_clk_ctm2_eyp0_clk_out_30_clock/5}
+get_db ports soc_clk_ctm4_eyp0_clk_out_30_clock
+get_db ports soc_clk_ctm4_eyp0_clk_out_30_clock
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_eyp0_clk_out_30_clock]
+clk_output_conn soc_clk_hor5 soc_clk_ctm4_eyp0_clk_out_30_clock horizontal IA {83.112 868.81625}
+delete_wire -wires {net_wire:soc_clk_ctm4_eyp0_clk_out_30_clock/3}
+delete_wire -wires {net_wire:soc_clk_ctm4_eyp0_clk_out_30_clock/5}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_dmu_local_clk_30]
+clk_output_conn soc_clk_top soc_clk_ctm4_dmu_local_clk_30 vertical IA {5641.91075 12810.42075}
+delete_wire -wires {net_wire:soc_clk_ctm4_dmu_local_clk_30/3}
+delete_wire -wires {net_wire:soc_clk_ctm4_dmu_local_clk_30/5}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_app_local_clk_31]
+delete_wire -wires {net_wire:mgt_clk_ctm2_app_local_clk_31/1}
+delete_wire -wires {net_wire:mgt_clk_ctm2_app_local_clk_31/4}
+select_obj [get_db ports soc_clk_ctm4_app_local_clk_31]
+clk_output_conn soc_clk_hor3 soc_clk_ctm4_app_local_clk_31 horizontal IA {2832.41825 6198.267}
+deselect_obj -all 
+select_obj [get_db ports soc_clk_ctm4_iose_local_clk_25]
+delete_wire -wires {net_wire:mgt_clk_ctm2_iose_local_clk_25/1}
+delete_wire -wires {net_wire:mgt_clk_ctm2_iose_local_clk_25/3}
+select_obj [get_db ports soc_clk_ctm4_iose_local_clk_25]
+clk_output_conn soc_clk_bot soc_clk_ctm4_iose_local_clk_25 vertical IB {5541.98475 382.4145}
+delete_wire -wires {net_wire:soc_clk_ctm4_iose_local_clk_25/1}
+delete_wire -wires {net_wire:soc_clk_ctm4_iose_local_clk_25/3}
+check_drc -signal 
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+check_drc -signal -check_open_only 
+show_only -object {net:ref_clk_ctm3_eyp0_clk_out_30_clock}
+show_only -object {net:buffer_tree_horizontal_hor5_ref_clk_7_Y}
+route_pin -inst ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock -spec_name horizontal_routing
+show_only -object {net:buffer_tree_horizontal_hor5_ref_clk_7_Y}
+delete_wire -wires {net_wire:buffer_tree_horizontal_hor5_ref_clk_7_Y/2}
+delete_wire -wires {net_wire:buffer_tree_horizontal_hor5_ref_clk_7_Y/3}
+delete_wire -wires {pin_wire:ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock/A}
+delete_wire -wires {net_wire:auto_via:net_wire:buffer_tree_horizontal_hor5_ref_clk_7_Y/1/1}
+route_pin -inst ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock -spec_name horizontal_routing
+show_only -object {net:buffer_tree_horizontal_hor5_ref_clk_7_Y}
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_hor5_buffer_ref_clk_ctm3_eyp0_clk_out_30_clock .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_horizontal_hor5_ref_clk_7_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+show_only -show_all
+show_only -object {net:ref_clk_ctm3_eyp0_clk_out_30_clock}
+show_only -show_all
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -overwrite
+write_db remove/incorrect_route_pin.db -overwrite 
+check_drv -length 1300
+get_db nets mgt_clk_spine_ver_main_L4_inv1_Y
+deselect_obj -all
+select_obj [get_db nets mgt_clk_spine_ver_main_L4_inv1_Y]
+select_obj [get_db nets mgt_clk_spine_ver_main_L4_inv1_Y]
+view_schematic -inst mgt_clk_spine_ver_main_L4_inv1
+show_only -object spine_net:mgt_clk_spine_ver_main/mgt_clk_spine_ver_main_L3_inv1_Y
+show_only -show_all
+get_db nets soc_clk_hor1_mirror_L3_inv1_Y
+deselect_obj -all 
+select_obj [get_db nets soc_clk_hor1_mirror_L3_inv1_Y]
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -overwrite
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer D12 -top_layer H2
+assign_via_for_route
+set_db [get_db insts] .status fixed
+set_db [get_db nets] .route_status fixed
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+optimize_pg_connection -extend 5 -inst [get_db insts]
+write_def -output spine1.def -overwrite
+write_logical -overwrite -output spine1.tcl 
+get_db nets soc_clk_spine_ver_main_mirror_L4_inv1_Y
+deselect_obj -all; select_obj [get_db nets soc_clk_spine_ver_main_mirror_L4_inv1_Y]
+deselect_obj -all
+deselect_obj -all; select_obj [get_db nets soc_clk_spine_ver_main_mirror_L4_inv1_Y]
+show_only -object spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_mirror_L4_inv1_Y
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.8
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.8
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5555.16575
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5555.95425
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge left -to 5550.59225
+show_only -show_all
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.918
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.8
+stretch_wire -wire net_wire:pg_grid:IA/866 -edge left -to 5556.341
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.8
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.88625
+show_only -object spine_net:soc_clk_spine_ver_main/soc_clk_spine_ver_main_mirror_L4_inv1_Y
+select_obj [concat [get_db [get_db [get_db inst:spine_connect_bot_soc_clk_bot .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:spine_connect_bot_soc_clk_bot .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:spine_connect_bot_soc_clk_bot .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net soc_clk_spine_ver_main_mirror_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+stretch_wire -wire strap:spine_connect_bot_soc_clk_bot/3 -edge right -to 5554.8
+write_db remove/incorrect_route_pin.db 
+write_db remove/incorrect_route_pin.db -overwrite 
+write_def -output spine1.def -overwrite
+write_logical -overwrite -output spine1.tcl 
+show_only -show_all
+get_db insts mgt_clk_hor1_mirror_L1_inv1
+select_obj [get_db insts mgt_clk_hor1_mirror_L1_inv1]
+select_obj [get_db insts mgt_clk_hor1_mirror_L1_inv1]
+get_db selected.name 
+get_db selected.name 
+get_db selected
+get_db selected.name
+get_db selected.name 
+get_db selected.name 
+get_db selected.name 
+get_db selected.name 

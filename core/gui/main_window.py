@@ -8,7 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import (QAction, QActionGroup, QClipboard, QColor, QIcon, QKeySequence,
                            QPixmap)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDockWidget, QGroupBox, QHBoxLayout,
-                               QLabel, QMainWindow, QMenu, QPushButton, QScrollArea,
+                               QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea,
                                QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import io
@@ -20,6 +20,7 @@ from core.gui.canvas import LayoutCanvas, scene
 from core.gui.drc_table import DrcTable, debug_objects
 from core.gui.layout_data import load_layout, with_via_rows
 from core.gui.highlight import Highlighter
+from core.gui.eco_form import EcoForm
 from core.gui.manual_route import ManualRoute
 from core.gui.spine_move import SpineMover
 from core.messages import HtreeError
@@ -98,6 +99,9 @@ class MainWindow(QMainWindow):
         self.manual_route = ManualRoute(self)
         self.addDockWidget(Qt.LeftDockWidgetArea, self.manual_route)
         self.manual_route.hide()
+        self.eco_form = EcoForm(self)           # right click on a wire or net > ECO...
+        self.addDockWidget(Qt.LeftDockWidgetArea, self.eco_form)
+        self.eco_form.hide()
         self.pos_label = QLabel("")
         self.sel_label = QLabel("")
         # Centre: the selected object's name (a wire's net, inst/pin for a pin).
@@ -649,6 +653,9 @@ class MainWindow(QMainWindow):
         words = session.split_list(cmd)
         if edited is not None:
             self._edited = list(edited)
+        elif "-undo" in words and words[0] == "merge_wire":    # the two it splits
+            from core.commands import merge_wire
+            self._edited = merge_wire.last_merged(session.db)
         elif "-undo" in words:                # delete_wire -undo: the wires it puts back
             from core.commands import delete_wire
             self._edited = delete_wire.last_deleted(session.db)
@@ -699,6 +706,8 @@ class MainWindow(QMainWindow):
     def on_escape(self):
         if self.manual_route.start is not None:
             self.manual_route.cancel()           # drop the wire started
+        elif self.eco_form.pick_button.isChecked():
+            self.eco_form.cancel()               # ECO: no location picked
         elif self.canvas.editing():
             self.canvas.cancel_edit()
         elif self.canvas.ruler_in_progress():
@@ -836,6 +845,7 @@ class MainWindow(QMainWindow):
         return self.net_eco_command(names)
 
     NET_ECO_TEXT = "Route ECO this net (route_net -eco)"
+    ECO_FORM_TEXT = "ECO..."
     NETS_ECO_TEXT = "Route ECO selected nets"
 
     def net_eco_command(self, names):
@@ -878,6 +888,42 @@ class MainWindow(QMainWindow):
                            else ""))
         return "; ".join(cmds), None
 
+    DELETE_TEXT = "Delete instance (delete_inst)"
+
+    def inst_delete_command(self, inst):
+        """(command, what it does, None) for Delete instance: delete_inst on
+        the instance, and a line saying which net its loads go onto; (None,
+        None, why not) when delete_inst would refuse it (a root, a leaf, the
+        driver of a port, a fixed net, ...), checked as delete_inst checks."""
+        from core.commands import delete_inst
+        from core.messages import HtreeError
+        name = inst[len("inst:"):]
+        try:
+            plan = delete_inst._plan(self.session.db, name)
+        except HtreeError as exc:
+            return None, None, exc.formatted()
+        if plan["net_in"] and plan["net_out"]:
+            what = (f"Net {plan['net_out']} is joined to net {plan['net_in']}: its loads go "
+                    f"onto the input net, which keeps its name.")
+        elif plan["net_in"]:
+            what = f"It drives no net; it is taken off net {plan['net_in']}."
+        else:
+            what = "It is on no net."
+        return f"delete_inst -inst {name}", what, None
+
+    def confirm_delete(self, inst, cmd, what):
+        """Ask before Delete instance runs: True to go on (No is the default)."""
+        return QMessageBox.question(
+            self, "Delete instance",
+            f"Delete {inst[len('inst:'):]}?\n\n{what}\nThe routing of the joined net is "
+            f"left open where the cell was (route_net -eco closes it).\nThis cannot be "
+            f"undone with Undo Edit.\n\n{cmd}",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+
+    def on_delete_inst(self, inst, cmd, what):
+        if self.confirm_delete(inst, cmd, what):
+            self.run_command(cmd)
+
     SHOW_ALL = ("Show all", "show_only -show_all")
     DESELECT_ALL = ("Deselect all", "deselect_obj -all")
 
@@ -896,10 +942,42 @@ class MainWindow(QMainWindow):
         self.open_menu = self.context_menu(owner)
         self.open_menu.popup(where)
 
+    MERGE_TEXT = "Merge wires (merge_wire)"
+
+    def merge_command(self):
+        """For two selected wires (and nothing else of route shapes): (the
+        merge_wire command, None), or (None, why merge_wire refuses them).
+        None when the selection is not two wires."""
+        from core import objects
+        from core.commands import merge_wire
+        from core.commands.move_wire import wire_rows
+        wires = [h for h in objects.selected(self.session.db)
+                 if objects.obj_type(h) in self.WIRE_TABLES]
+        if len(wires) != 2:
+            return None
+        cmd = f"merge_wire -wires {{{' '.join(wires)}}}"
+        try:
+            p = merge_wire.plan(self.session.db,
+                                wire_rows(self.session, " ".join(wires), merge_wire.NAME))
+        except HtreeError as exc:
+            return None, exc.formatted()
+        gap = f"\nfills the gap of {_n(round(p['gap'], 6))} between them" \
+            if p["gap"] > 1e-6 else ""
+        return f"{cmd}\n{p['keep'][0]} becomes {{{merge_wire.rect_text(p['rect'])}}}, " \
+               f"{p['gone'][0]} goes{gap}", None
+
+    def on_merge(self, text):
+        """Merge wires: merge_wire as if typed, the two wires redrawn; Undo
+        Edit splits them again (merge_wire -undo)."""
+        cmd = text.splitlines()[0]
+        wires = self.session.split_list(self.session.split_list(cmd)[2])
+        self.run_edit(cmd, "merge_wire -undo", wires)
+
     def context_menu(self, owner):
         """The right-click menu: of the instance under the cursor (or the
         selected instance): Select nets (input, output, all), Open schematic
-        (view_schematic); of the wire
+        (view_schematic), Route ECO, Delete instance (delete_inst, asked
+        first); with two wires selected, Merge wires (merge_wire); of the wire
         under the cursor (or the selected wire); and Show all (show_only
         -show_all) and Deselect all
         (deselect_obj -all), which are there with no wire too. Each entry runs its command as if typed: it is
@@ -932,6 +1010,14 @@ class MainWindow(QMainWindow):
             if eco is not None:
                 act.triggered.connect(lambda _=False, c=eco: self.run_command(c))
             menu.addSeparator()
+            cmd, what, why = self.inst_delete_command(inst)
+            act = menu.addAction(self.DELETE_TEXT)
+            act.setEnabled(cmd is not None)
+            act.setToolTip(f"{cmd}\n{what}" if cmd else why)
+            if cmd is not None:
+                act.triggered.connect(lambda _=False, i=inst, c=cmd, w=what:
+                                      self.on_delete_inst(i, c, w))
+            menu.addSeparator()
         if wire is not None:
             title = menu.addAction(f"{wire}  ({net or 'no signal net'})")
             title.setEnabled(False)
@@ -955,6 +1041,13 @@ class MainWindow(QMainWindow):
             act.setToolTip(eco or why)
             if eco is not None:
                 act.triggered.connect(lambda _=False, c=eco: self.run_command(c))
+            act = menu.addAction(self.ECO_FORM_TEXT)
+            act.setEnabled(net is not None)
+            act.setToolTip("Insert an inverter on this routed net at a location: "
+                           "create_inst, connect_pin, legalize_placement, route_pin, "
+                           "route_net" if net else "no signal net")
+            if net is not None:
+                act.triggered.connect(lambda _=False, n=net: self.eco_form.open(n))
             sub = QMenu("Highlight net", menu)              # a colour each, and clear
             menu.addMenu(sub)                               # (owned by menu: kept alive)
             sub.setEnabled(net is not None)
@@ -969,6 +1062,15 @@ class MainWindow(QMainWindow):
                     sub.insertSeparator(act)
                 act.setToolTip(cmd)
                 act.triggered.connect(lambda _=False, c=cmd: self.run_command(c))
+            menu.addSeparator()
+        merge = self.merge_command()
+        if merge is not None:                 # two wires selected
+            cmd, why = merge
+            act = menu.addAction(self.MERGE_TEXT)
+            act.setEnabled(cmd is not None)
+            act.setToolTip(cmd or why)
+            if cmd is not None:
+                act.triggered.connect(lambda _=False, c=cmd: self.on_merge(c))
             menu.addSeparator()
         db = self.session.db
         for (text, cmd), on in ((self.SHOW_ALL, bool(db.show_only)),       # a filter set

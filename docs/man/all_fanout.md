@@ -4,7 +4,7 @@ NAME
 
 SYNOPSIS
     all_fanout -from <port or output pin> [-to <port or input pin>]
-               [-num_paths <n>] [-file <file> [-overwrite]]
+               [-num_paths <n>] [-file <file> [-overwrite]] [-cell_list]
 
 DESCRIPTION
     Follows the netlist from -from (an input port of the design, or an
@@ -73,12 +73,21 @@ OPTIONS
         gets the summary line and the file name.
     -overwrite
         Replace the file when it exists.
+    -cell_list
+        Return the cells of the path instead: the instances between -from
+        and the end, in order from -from (the -from pin's own instance and
+        the end pin's instance are not in it). With -num_paths n above 1,
+        one such list per path, for the first n paths. The report is
+        printed as usual.
     -help
         Print the definition, usage, options and an example of the command.
 
 RETURN VALUE
     A list with an element per path: {{<end>} <buffers> <inverters>}, e.g.
     lindex [lindex $r 0] 2 is the inverters of the first path.
+    With -cell_list: the instance names in order (one path), or a list of
+    such lists (-num_paths n above 1); empty when -from drives the end
+    directly.
 
 EXAMPLES
     htree> all_fanout -from sp_L1_inv1/Y -num_paths 2
@@ -103,6 +112,12 @@ EXAMPLES
     htree> all_fanout -from [get_db ports clk] -num_paths 36 -file fanout.rpt -overwrite
     36 path(s); buffers 0 .. 0, inverters 12 .. 17
     all_fanout: 36 path table(s) and the All paths table written to fanout.rpt
+
+    htree> all_fanout -from drv/Y -to s1/A -cell_list
+    ...
+    ct_1 ct_2 ct_3 ct_4 ct_5 ct_6 ct_7 ct_8
+    (from the test design of create_buffer_tree: the cells from drv to s1)
+    htree> route_pin -inst [all_fanout -from drv/Y -to s1/A -cell_list]
 
 ERRORS
     HT4-001  -from missing, -from or -to not one port or pin, a -from

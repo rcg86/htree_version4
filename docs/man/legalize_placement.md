@@ -92,7 +92,8 @@ DESCRIPTION
     port's buffer from connect_spine, a buffer of add_buffer_on_net, any
     cell made by hand) also keeps clear of the routing already there, by
     two pitches (width + spacing) of the widest route rule layer (2.88 um
-    for 0.72 wide, 0.72 spaced): its box grown by that much must touch
+    for 0.72 wide, 0.72 spaced): its box, with its pin routes, grown by
+    that much must touch
       - no stub wire, stub shield or stub crossing (of any net, its own
         input net's too: stubs are never routed again, and route_pin's
         straps over a stub short it),
@@ -103,6 +104,11 @@ DESCRIPTION
         port: a cell there takes them), and
       - nothing outside the design boundary (so its pins reach tracks
         inside the die).
+    The pin routes count: the box is first grown by as far as the cell's
+    straps and pin wires reach past it (the same on both sides in x and in
+    y; a cell with none yet takes the most any cell of its ref cell
+    reaches), so no strap lands on a port-connection wire or another
+    route next to the cell.
     A site clear of all of it comes before a nearer one that is not; the
     search looks two, four ... up to 32 cell widths + heights away for
     one, and the spacing moves (set_place_constraint) take a clear site

@@ -1,0 +1,55 @@
+# htree_builder 
+# started 2026-12-09 10:37:47 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+#read_tech -file ../tech.new.lef
+read_tech -file ../ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef -min_layer D12 -max_layer IB
+read_lef -file ../ln04lpp_sc_s7p94t_cdk12m3mx2fx7dx_slvt_c60l04.lef 
+read_spine_spec -file ./custom_spine.yaml
+read_def -file cf999.def
+# Tracks are 0.72 apart; rule1 wires are 0.72 wide with 0.72 spacing, so the
+# power (shield) tracks sit 2 tracks (1.44) from each signal track, NA between.
+assign_track_for_route -layer IA -net {VDD_SOC NA - NA VSS NA - NA}
+assign_track_for_route -layer IB -net {VDD_SOC NA - NA VSS NA - NA}
+create_route_rule -name rule1 -layer {IA IB} -width 0.72 -spacing 0.72
+read_pin_spec -file pin_routing_spec.yaml 
+# route_pin needs instances: it runs after create_spine below
+#route_pin -spec pin_routing_spec.yaml
+#create_inst -ref_cell INV12M3Mx2Fx7Dx_D112_N_S7P94TSL_C60L04 -location {5622.772 10066.7}
+#create_spine -name mgt_clk -spec_name custom_spine_4000 -location {0 0} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -validate -show
+source completed_spines/hor_full_with_driver.dump
+gui_show 
+delete_inst -inst mid_buffer_3
+move_obj -direction left -distance 92.71175 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}; move_obj -direction down -distance 0.0315 -legal -pin_routes {inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/19}
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge right -to 5586.463
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/21 -edge right -to 5586.377
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/22 -edge right -to 5585.04
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/20}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/30}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/27}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/18}
+move_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17} -next_track down
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/17 -edge left -to 4177.6775
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/37 -edge left -to 4177.6775
+stretch_wire -wire net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/38 -edge left -to 4177.80425
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/41}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/43}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/42}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/40}
+move_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/44} -delta {0 -2.87175}
+move_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/44} -delta {0.128 2.89725}
+delete_wire -wires {net_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y/44}
+stretch_wire -wire pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y -edge top -to 10080.272
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+stretch_wire -wire pin_wire:mgt_clk_hor1_fwd_clk_mgt_clk_hor1/Y -edge bottom -to 10078.494
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1_fwd_clk_mgt_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -rule rule1 -shield
+#get_db mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+get_db nets mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y
+#add_buffer_on_net -net [get_db [get_db [get_db insts [lindex $mgt_clk_spine_fwd_clk_inst 0]] .pins -if {.direction == out}] .net.name] -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name vertical_routing
+add_buffer_on_net -net mgt_clk_hor1_fwd_clk_mgt_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name mgt_clk_spine_fdw_mid_buffer -spec_name horizontal_routing
+delete_wire -wires {net_wire:mgt_clk_spine_fdw_mid_buffer_1_Y/3}
+exit
+# ended 2026-12-09 10:59:07

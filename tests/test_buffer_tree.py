@@ -288,3 +288,153 @@ def test_all_fanout_goes_past_a_stub_that_drives_on(ported):
     assert "stub sp/stub1" not in got and "stub sp/stub2" in got, got
     assert "nx/A" in got
     assert s.eval("get_db pin:nx/A .net.name") == leaf_net
+
+
+# -- -from an output pin of a cell (2026-12-11) ------------------------------------
+
+@pytest.fixture
+def from_pin(ported, write_lef):
+    """drv (a BUF_RP at the clk port's place) drives s1, s2, s3 from drv/Y."""
+    s = ported
+    s.eval(f"read_lef -file {{{write_lef(CELL_LEF.replace('INV_RP', 'BUF_RP'), 'b.lef')}}}")
+    s.eval("create_inst -name drv -ref_cell BUF_RP -location {-90 10}")
+    for name, at in (("s1", "60 70"), ("s2", "66 76"), ("s3", "-80 0")):
+        s.eval(f"create_inst -name {name} -ref_cell INV_RP -location {{{at}}}")
+    s.eval("connect_pin -from drv/Y -to {s1/A s2/A s3/A}")
+    out_of(s)
+    return s
+
+
+def cells_from(s, sink, source):
+    """The cells from source (inst/pin) to sink (inst/pin or port:<design>/<port>),
+    last first."""
+    cells, handle = [], sink if sink.startswith("port:") else f"pin:{sink}"
+    while True:
+        net = s.eval(f"get_db {handle} .net")
+        net = net if ":" in net else f"net:{net}"          # a port's .net is a name
+        driver = s.eval(f"get_db {net} .driver")
+        assert driver.startswith("pin:"), (sink, driver)
+        if driver == f"pin:{source}":
+            return cells
+        inst = driver[4:].split("/")[0]
+        cells.append((inst, s.db.inst_row(inst)["ref_cell"]))
+        handle = f"pin:{inst}/A"
+
+
+def test_from_an_output_pin(from_pin):
+    s = from_pin
+    net = s.eval("get_db pin:drv/Y .net.name")
+    made = s.split_list(s.eval(f"create_buffer_tree -from drv/Y {TREE}"))
+    text = out_of(s)
+    assert made and all(m.startswith("ct_") for m in made)
+    assert f"create_buffer_tree: pin drv/Y (net {net}) -> 3 sink(s)" in text
+    # drv/Y drives one cell, the first of the tree, on its own net still
+    assert s.eval("get_db pin:drv/Y .net.name") == net
+    assert set(s.split_list(s.eval(f"get_db net:{net} .pins"))) == {"pin:ct_1/A", "pin:drv/Y"}
+    for sink in ("s1/A", "s2/A", "s3/A"):
+        cells = cells_from(s, sink, "drv/Y")
+        assert cells and sum(1 for _, r in cells if r == "INV_RP") % 2 == 0, (sink, cells)
+    for p in s.split_list(s.eval("all_fanout -from drv/Y")):
+        assert int(s.split_list(p)[2]) % 2 == 0, p
+
+
+def test_default_name_from_a_pin(from_pin):
+    s = from_pin
+    made = s.split_list(s.eval("create_buffer_tree -from pin:drv/Y -inverter_ref INV_RP "
+                               "-buffer_ref BUF_RP -distance 30"))
+    assert made and all(m.startswith("drv_Y_tree_") for m in made)
+
+
+def test_from_a_pin_to_an_output_port(from_pin):
+    # drv/Y drives the output port q (on q's net) as well as the three pins
+    from core import netlist
+    s = from_pin
+    with s.db.conn:
+        for p in ("s1/A", "s2/A", "s3/A"):
+            netlist.disconnect_load(s.db, *p.split("/"))
+        netlist.connect_port(s.db, "drv", "Y", "q")
+        drv = netlist.End("pin", "drv", "Y", "out")
+        for p in ("s1/A", "s2/A", "s3/A"):
+            netlist.connect_load(s.db, *p.split("/"), "q_net", drv)
+    assert s.eval("get_db pin:drv/Y .net.name") == "q_net"
+    s.eval(f"create_buffer_tree -from drv/Y {TREE}")
+    text = out_of(s)
+    assert "pin drv/Y (net q_net) -> 4 sink(s)" in text
+    assert "port q" in text
+    # the port's net is driven by a cell of the tree now; drv/Y on a net of its own
+    driver = s.eval("get_db net:q_net .driver")
+    assert driver.startswith("pin:ct_"), driver
+    new = s.eval("get_db pin:drv/Y .net.name")
+    assert new not in ("q_net", "")
+    assert set(s.split_list(s.eval(f"get_db net:{new} .pins"))) == {"pin:ct_1/A", "pin:drv/Y"}
+    for sink in ("s1/A", "s2/A", "s3/A", f"port:{s.db.design_row()['name']}/q"):
+        cells = cells_from(s, sink, "drv/Y")
+        assert cells and sum(1 for _, r in cells if r == "INV_RP") % 2 == 0, (sink, cells)
+    paths = s.split_list(s.eval("all_fanout -from drv/Y"))
+    assert len(paths) == 4
+    for p in paths:
+        assert int(s.split_list(p)[2]) % 2 == 0, p
+
+
+def test_from_a_pin_errors(from_pin):
+    s = from_pin
+    assert "HT4-302" in err(s, f"create_buffer_tree -from s1/A {TREE}")     # an input pin
+    s.eval("create_inst -name lone -ref_cell INV_RP -location {0 40}")
+    assert "HT4-302" in err(s, f"create_buffer_tree -from lone/Y {TREE}")   # on no net
+
+
+# -- -location: the first cell there, the tree on from it (2026-12-11) -------------
+
+def test_location_puts_the_first_cell_there(from_pin):
+    s = from_pin
+    s.eval(f"create_buffer_tree -from drv/Y {TREE} -location {{20 40}}")
+    text = out_of(s)
+    row = s.db.inst_row("ct_1")
+    assert (row["x"], row["y"]) == pytest.approx((20, 40))
+    # drv/Y drives ct_1 directly: no cell on the 140 um from drv to the location
+    net = s.eval("get_db pin:drv/Y .net.name")
+    assert set(s.split_list(s.eval(f"get_db net:{net} .pins"))) == {"pin:ct_1/A", "pin:drv/Y"}
+    assert "ct_1 at {20 40} (-location)" in text
+    for sink in ("s1/A", "s2/A", "s3/A"):
+        cells = cells_from(s, sink, "drv/Y")
+        assert cells[-1][0] == "ct_1", (sink, cells)
+        assert sum(1 for _, r in cells if r == "INV_RP") % 2 == 0, (sink, cells)
+    # s3, 10 um from drv, goes the way through ct_1 too: more than one cell on it
+    assert len(cells_from(s, "s3/A", "drv/Y")) >= 2
+
+
+def test_location_from_a_port_and_comma_form(sinks):
+    s = sinks
+    s.eval(f"create_buffer_tree -from clk {TREE} -location 0,20")
+    row = s.db.inst_row("ct_1")
+    assert (row["x"], row["y"]) == pytest.approx((0, 20))
+    assert s.eval("get_db net:clk .pins") == "pin:ct_1/A"
+    for p in s.split_list(s.eval("all_fanout -from clk")):
+        assert int(s.split_list(p)[2]) % 2 == 0, p
+
+
+def test_location_errors(sinks):
+    s = sinks
+    assert "-location" in err(s, f"create_buffer_tree -from clk {TREE} -location {{1}}")
+    assert "-location" in err(s, f"create_buffer_tree -from clk {TREE} -location {{a b}}")
+
+
+# -- all_fanout -cell_list (2026-12-11) ---------------------------------------------
+
+def test_all_fanout_cell_list_in_order(from_pin):
+    s = from_pin
+    s.eval(f"create_buffer_tree -from drv/Y {TREE}")
+    out_of(s)
+    got = list(s.split_list(s.eval("all_fanout -from drv/Y -to s1/A -cell_list")))
+    want = [i for i, _ in cells_from(s, "s1/A", "drv/Y")][::-1]      # from drv on
+    assert got == want and got[0] == "ct_1"
+    assert "drv" not in got and "s1" not in got                     # the cells between
+    # -num_paths n: one list per path
+    two = s.split_list(s.eval("all_fanout -from drv/Y -num_paths 2 -cell_list"))
+    assert len(two) == 2 and all(s.split_list(p)[0] == "ct_1" for p in two)
+    # a direct connection: no cells between
+    s.eval("create_inst -name d2 -ref_cell INV_RP -location {0 40}")
+    s.eval("create_inst -name l2 -ref_cell INV_RP -location {10 40}")
+    s.eval("connect_pin -from d2/Y -to l2/A")
+    out_of(s)
+    assert s.eval("all_fanout -from d2/Y -to l2/A -cell_list") == ""

@@ -1,0 +1,156 @@
+# htree_builder 
+# started 2026-12-09 11:51:24 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+source run_final.tcl 
+gui_show 
+source completed_spines/soc_hor1.dump
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/20}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/22}
+move_obj -direction left -distance 96.7935 -legal -pin_routes {inst:soc_clk_hor1_fwd_clk_soc_clk_hor1}; move_obj -direction up -distance 0.08025 -legal -pin_routes {inst:soc_clk_hor1_fwd_clk_soc_clk_hor1}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/23}
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/19 -edge right -to 5546.34025
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/26 -edge right -to 5546.34025
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/25 -edge right -to 5546.233
+delete_inst -inst mid_buffer_2
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/35}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/24}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/21}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/30}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/33}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/31}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/34}
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/25 -edge left -to 4144.96025
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/19 -edge left -to 4144.98
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/26 -edge left -to 4145.07825
+merge_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/25 net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/40}
+merge_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/28 net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/19}
+merge_wire -wires {net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/39 net_wire:soc_clk_hor1_fwd_clk_soc_clk_hor1_Y/26}
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor1_fwd_clk_soc_clk_hor1 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_clk_soc_clk_hor1 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_clk_soc_clk_hor1 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor1_fwd_clk_soc_clk_hor1_Y -rule rule1 -shield
+stretch_wire -wire strap:soc_clk_hor1_fwd_clk_soc_clk_hor1/3 -edge left -to 5542.56
+#soc_clk_hor1_fwd_clk_soc_clk_hor1_Y
+#add_buffer_on_net -net soc_clk_hor1_fwd_clk_soc_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name horizontal_routing
+add_buffer_on_net -net soc_clk_hor1_fwd_clk_soc_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name soc_clk_hor1_fwd_mid_buffer -spec_name horizontal_routing
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/10}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/8}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/6}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/5}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/3}
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_1/Y -edge bottom -to 10060.968
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_1/Y -edge top -to 10062.746
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/1 -edge right -to 4601.683
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/13 -edge right -to 4601.6095
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/12 -edge right -to 4601.6235
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/7}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/9}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/4}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/2}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/11}
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_2/A -edge bottom -to 10060.968
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_2/A -edge top -to 10062.746
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_mid_buffer_1_Y/1 -edge left -to 3657.663
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/10}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/4}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/7}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/5}
+delete_wire -wires {net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/9}
+stretch_wire -wire net_wire:soc_clk_hor1_fwd_mid_buffer_2_Y/2 -edge right -to 3656.563
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_2/Y -edge bottom -to 10060.968
+stretch_wire -wire pin_wire:soc_clk_hor1_fwd_mid_buffer_2/Y -edge top -to 10062.746
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net soc_clk_hor1_fwd_mid_buffer_1_Y -rule rule1 -shield
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor1_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor1_fwd_mid_buffer_2_Y -rule rule1 -shield
+get_db spine
+dump_spine_info -output completed_spines/soc_hor1.dump -overwrite -spine soc_clk_hor1 -with_driver_path 
+load_full_dump -name soc_clk_hor4 -dump_file completed_spines/soc_hor1.dump -y_shift -6634
+move_wire -wires {net_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4_Y/45} -next_track left
+move_wire -wires {net_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4_Y/47} -next_track left
+move_wire -wires {net_wire:auto_via:strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3/1} -next_track left
+delete_wire -wires {net_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4_Y/48}
+move_obj -direction left -distance 11.5285 -legal -pin_routes {inst:soc_clk_hor4_fwd_clk_soc_clk_hor4}
+delete_wire -wires {net_wire:auto_via:strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3/1}
+stretch_wire -wire strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3 -edge left -to 5535.846
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor4_fwd_clk_soc_clk_hor4_Y -rule rule1 -shield
+stretch_wire -wire strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3 -edge right -to 5540.62375
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor4_fwd_clk_soc_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor4_fwd_clk_soc_clk_hor4_Y -rule rule1 -shield
+delete_wire -wires {net_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4_Y/45}
+delete_wire -wires {strap:soc_clk_hor4_fwd_clk_soc_clk_hor4/3}
+delete_wire -wires {net_wire:soc_clk_hor4_fwd_clk_soc_clk_hor4_Y/47}
+legalize_placement -inst [get_db selected.name]
+route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+hisotry
+history 
+#dump_spine_info -output completed_spines/soc_hor1.dump -overwrite -spine soc_clk_hor1 -with_driver_path
+get_db spine
+dump_spine_info -output completed_spines/soc_hor4.dump  -overwrite -spine soc_clk_hor4 -with_driver_path
+source completed_spines/soc_hor5.dump
+delete_route -nets soc_clk_hor5_fwd_clk_soc_clk_hor5_Y
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1
+route_net -eco -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+delete_route -nets soc_clk_hor5_fwd_clk_soc_clk_hor5_Y
+route_net  -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS} 
+move_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/1} -next_track up
+move_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/1} -next_track up
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/5}
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/3}
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/4}
+delete_wire -wires {net_wire:soc_clk_hor5_mid_buffer_2_Y/6}
+delete_wire -wires {net_wire:soc_clk_hor5_mid_buffer_2_Y/12}
+delete_wire -wires {net_wire:soc_clk_hor5_mid_buffer_2_Y/14}
+delete_wire -wires {net_wire:soc_clk_hor5_mid_buffer_2_Y/13}
+delete_wire -wires {net_wire:soc_clk_hor5_mid_buffer_2_Y/7}
+merge_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/1 net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/2}
+stretch_wire -wire net_wire:soc_clk_hor5_mid_buffer_2_Y/3 -edge right -to 4147.843
+delete_inst -inst soc_clk_hor5_mid_buffer_2
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/6}
+stretch_wire -wire pin_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5/Y -edge top -to 880.56
+stretch_wire -wire pin_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5/Y -edge bottom -to 875.566
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_hor5_fwd_clk_soc_clk_hor5 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/7}
+delete_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/19}
+stretch_wire -wire net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/1 -edge left -to 4147.33
+merge_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/1 net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/11}
+stretch_wire -wire net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/8 -edge left -to 4144.70825
+stretch_wire -wire net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/9 -edge left -to 4144.67675
+merge_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/9 net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/17}
+merge_wire -wires {net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/18 net_wire:soc_clk_hor5_fwd_clk_soc_clk_hor5_Y/8}
+#add_buffer_on_net -net soc_clk_hor1_fwd_clk_soc_clk_hor1_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 1 -spread -name mid_buffer -spec_name horizontal_routing
+#soc_clk_hor5_fwd_clk_soc_clk_hor5_Y
+add_buffer_on_net -net soc_clk_hor5_fwd_clk_soc_clk_hor5_Y -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -buffer_count 2 -spread -name soc_clk_fwd_mid_buffer -spec_name horizontal_routing
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/10}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/9}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/3}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/8}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/5}
+stretch_wire -wire net_wire:soc_clk_fwd_mid_buffer_1_Y/1 -edge right -to 4611.703
+stretch_wire -wire pin_wire:soc_clk_fwd_mid_buffer_1/Y -edge top -to 881.154
+stretch_wire -wire pin_wire:soc_clk_fwd_mid_buffer_1/Y -edge bottom -to 879.376
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/6}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/11}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/2}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/4}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_1_Y/7}
+stretch_wire -wire net_wire:soc_clk_fwd_mid_buffer_1_Y/1 -edge left -to 3662.643
+stretch_wire -wire pin_wire:soc_clk_fwd_mid_buffer_2/A -edge top -to 881.154
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_2_Y/10}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_2_Y/4}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_2_Y/6}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_2_Y/5}
+delete_wire -wires {net_wire:soc_clk_fwd_mid_buffer_2_Y/9}
+stretch_wire -wire net_wire:soc_clk_fwd_mid_buffer_2_Y/3 -edge right -to 3661.543
+stretch_wire -wire pin_wire:soc_clk_fwd_mid_buffer_2/Y -edge bottom -to 879.376
+stretch_wire -wire pin_wire:soc_clk_fwd_mid_buffer_2/Y -edge top -to 881.154
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net soc_clk_fwd_mid_buffer_1_Y -rule rule1 -shield
+select_obj [concat [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:soc_clk_fwd_mid_buffer_2 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net soc_clk_fwd_mid_buffer_2_Y -rule rule1 -shield
+history
+#dump_spine_info -output completed_spines/soc_hor5.dump -overwrite -spine soc_clk_hor1 -with_driver_path
+get_db spine
+dump_spine_info -output completed_spines/soc_hor5.dump -overwrite -spine soc_clk_hor5 -with_driver_path
+exit
+# ended 2026-12-09 12:33:45

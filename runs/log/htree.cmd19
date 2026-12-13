@@ -1,0 +1,59 @@
+# htree_builder 
+# started 2026-12-09 12:35:19 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+source run_final.tcl 
+gui_show 
+hisstory
+history
+source completed_spines/hor_full_with_driver.dump
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor1_fwd_clk_mgt_clk_hor1/A] .net.name]
+route_pin -inst mgt_clk_hor1_fwd_clk_mgt_clk_hor1 -spec_name horizontal_routing
+route_net -eco -net mgt_clk_spine_ver_main_L4_inv1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+load_full_dump -name mgt_clk_hor2 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -1313
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor2_fwd_clk_mgt_clk_hor2/A] .net.name]
+route_pin -inst mgt_clk_hor2_fwd_clk_mgt_clk_hor2 -spec_name horizontal_routing
+route_net -eco -net mgt_clk_spine_ver_main_L4_inv2_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+load_full_dump -name mgt_clk_hor3 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -3857
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor3_fwd_clk_mgt_clk_hor3/A] .net.name]
+route_pin -inst mgt_clk_hor3_fwd_clk_mgt_clk_hor3 -spec_name horizontal_routing
+route_net -eco -net mgt_clk_spine_ver_main_L4_inv4_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+load_full_dump -name mgt_clk_hor4 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -6634
+set full_route_net [get_db [connect_spine -from mgt_clk_spine_ver_main -to mgt_clk_hor4_fwd_clk_mgt_clk_hor4/A] .net.name]
+route_pin -inst mgt_clk_hor4_fwd_clk_mgt_clk_hor4 -spec_name horizontal_routing
+route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv3_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+return
+move_obj -direction left -distance 0.01725 -legal -pin_routes {inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4}; move_obj -direction up -distance 3.86 -legal -pin_routes {inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4}
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net mgt_clk_spine_ver_main_mirror_L4_inv3_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+delete_wire -wires {net_wire:mgt_clk_spine_ver_main_mirror_L4_inv3_Y/8}
+delete_wire -wires {net_wire:mgt_clk_spine_ver_main_mirror_L4_inv3_Y/3}
+delete_wire -wires {net_wire:mgt_clk_spine_ver_main_mirror_L4_inv3_Y/7}
+delete_wire -wires {net_wire:auto_via:net_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/37/1}
+delete_wire -wires {net_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/39}
+stretch_wire -wire net_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/37 -edge right -to 5536.21425
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield
+view_schematic -inst mgt_clk_hor4_fwd_clk_mgt_clk_hor4
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield
+legalize_placement -inst [get_db selected.name ]
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield
+stretch_wire -wire net_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/41 -edge right -to 5536.21425
+stretch_wire -wire net_wire:mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y/42 -edge right -to 5536.2205
+route_pin -inst mgt_clk_hor4_fwd_clk_mgt_clk_hor4 -spec_name horizontal_routing
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4_fwd_clk_mgt_clk_hor4 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 -shield
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1 
+route_pin -inst mgt_clk_hor4_mgt_clk_fwd_spine_connect_mid_buffer_1
+route_net -eco -net mgt_clk_hor4_fwd_clk_mgt_clk_hor4_Y -rule rule1
+merge_wire -wires {net_wire:mgt_clk_spine_ver_main_mirror_L4_inv3_Y/12 net_wire:mgt_clk_spine_ver_main_mirror_L4_inv3_Y/4}
+history
+dump_spine_info -help
+#dump_spine_info -
+get_Db spine
+get_db spine
+dump_spine_info -output completed_spines/mgt_clk_hor4.dump -spine mgt_clk_hor4 -overwrite -with_driver_path 
+history
+load_full_dump -name mgt_clk_hor5 -dump_file completed_spines/hor_full_with_driver.dump -y_shift -9179
+exit
+# ended 2026-12-09 12:56:38

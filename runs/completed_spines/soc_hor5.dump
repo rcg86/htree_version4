@@ -1,4 +1,4 @@
-# dump_spine_info: spine soc_clk_hor5 of design cf999, 2026-12-08 11:04
+# dump_spine_info: spine soc_clk_hor5 of design cf999, 2026-12-09 12:32
 # Source it after read_tech, read_lef and read_def of that design.
 load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "spine", "name": "soc_clk_hor5", "spec": "custom_spine_h5p2", "orientation": "horizontal", "build_direction": "-y", "x": 2730.0, "y": 875.56, "origin": 10.0, "mirror": 1, "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "level_pitch": 2.88, "deviation": 10.0, "max_drive": 1300.0, "stub_length": 1290.0, "path": null, "root_net": null}
@@ -10,11 +10,12 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "inst", "name": "soc_clk_hor5_mirror_L2_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 1418.46, "y": 871.756, "orient": "FN", "status": "placed"}
 {"table": "inst", "name": "soc_clk_hor5_mirror_L3_inv1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 768.42, "y": 868.708, "orient": "FN", "status": "placed"}
 {"table": "inst", "name": "soc_clk_hor5_mirror_L3_inv2", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 2068.44, "y": 868.708, "orient": "FN", "status": "placed"}
-{"table": "inst", "name": "soc_clk_hor5_mid_buffer_2", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 4146.42, "y": 879.376, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "soc_clk_fwd_mid_buffer_2", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 3660.12, "y": 879.376, "orient": "N", "status": "placed"}
+{"table": "inst", "name": "soc_clk_fwd_mid_buffer_1", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 4610.28, "y": 879.376, "orient": "N", "status": "placed"}
 {"table": "inst", "name": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "ref_cell": "INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04", "x": 5560.92, "y": 875.566, "orient": "FS", "status": "placed"}
 {"table": "pin_wire", "inst": "soc_clk_hor5_L1_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "2738.647 874.407 2739.057 876.088", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_L1_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2740.263 872.488 2740.673 875.914", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_L1_inv1", "pin": "A", "net": "soc_clk_hor5_mid_buffer_2_Y", "layer": "H2", "rect": "2740.983 873.928 2741.393 875.74", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_hor5_L1_inv1", "pin": "A", "net": "soc_clk_fwd_mid_buffer_2_Y", "layer": "H2", "rect": "2740.983 873.928 2741.393 875.74", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_L1_inv1", "pin": "Y", "net": "soc_clk_hor5_L1_inv1_Y", "layer": "H2", "rect": "2739.437 871.048 2739.883 875.82", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_L2_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "4038.607 869.608 4039.017 873.169", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_L2_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "4040.223 872.107 4040.633 873.374", "strap": null}
@@ -30,7 +31,7 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "pin_wire", "inst": "soc_clk_hor5_L3_inv2", "pin": "Y", "net": "soc_clk_hor5_L3_inv2_Y", "layer": "H2", "rect": "3389.417 865.288 3389.863 870.232", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "2720.943 874.407 2721.353 876.088", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2719.327 872.488 2719.737 875.914", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "A", "net": "soc_clk_hor5_mid_buffer_2_Y", "layer": "H2", "rect": "2718.607 873.928 2719.017 875.74", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "A", "net": "soc_clk_fwd_mid_buffer_2_Y", "layer": "H2", "rect": "2718.607 873.928 2719.017 875.74", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "Y", "net": "soc_clk_hor5_mirror_L1_inv1_Y", "layer": "H2", "rect": "2720.117 871.048 2720.563 875.82", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L2_inv1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "1420.983 869.608 1421.393 873.169", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L2_inv1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "1419.367 872.107 1419.777 873.374", "strap": null}
@@ -44,17 +45,22 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L3_inv2", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "2069.347 866.728 2069.757 870.326", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L3_inv2", "pin": "A", "net": "soc_clk_hor5_mirror_L2_inv1_Y", "layer": "H2", "rect": "2068.627 868.708 2069.037 874.648", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_mirror_L3_inv2", "pin": "Y", "net": "soc_clk_hor5_mirror_L3_inv2_Y", "layer": "H2", "rect": "2070.137 865.288 2070.583 870.232", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_mid_buffer_2", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "4146.607 879.487 4147.017 881.848", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_mid_buffer_2", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "4148.223 878.248 4148.633 880.994", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_mid_buffer_2", "pin": "A", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "layer": "H2", "rect": "4148.943 879.688 4149.353 880.82", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_mid_buffer_2", "pin": "Y", "net": "soc_clk_hor5_mid_buffer_2_Y", "layer": "H2", "rect": "4147.397 879.564 4147.843 883.288", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_2", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "3660.307 879.487 3660.717 882", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_2", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "3661.923 878.4 3662.333 880.994", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_2", "pin": "A", "net": "soc_clk_fwd_mid_buffer_1_Y", "layer": "H2", "rect": "3662.643 879.724 3663.053 881.154", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_2", "pin": "Y", "net": "soc_clk_fwd_mid_buffer_2_Y", "layer": "H2", "rect": "3661.097 879.376 3661.543 881.154", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_1", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "4610.467 879.487 4610.877 882", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_1", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "4612.083 878.4 4612.493 880.994", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_1", "pin": "A", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "layer": "H2", "rect": "4612.803 879.724 4613.213 880.82", "strap": null}
+{"table": "pin_wire", "inst": "soc_clk_fwd_mid_buffer_1", "pin": "Y", "net": "soc_clk_fwd_mid_buffer_1_Y", "layer": "H2", "rect": "4611.257 879.376 4611.703 881.154", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "pin": "VDD", "net": "VDD_SOC", "layer": "H2", "rect": "5561.107 875.52 5561.517 877.233", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "pin": "VSS", "net": "VSS", "layer": "H2", "rect": "5562.723 875.726 5563.133 879.12", "strap": null}
 {"table": "pin_wire", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "pin": "A", "net": "SIGNAL", "layer": "H2", "rect": "5563.443 875.9 5563.853 877.68", "strap": null}
-{"table": "pin_wire", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "pin": "Y", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "layer": "H2", "rect": "5561.897 874.08 5562.343 877.156", "strap": null}
-{"table": "connection", "inst": "soc_clk_hor5_L1_inv1", "pin": "A", "net": "soc_clk_hor5_mid_buffer_2_Y", "driver": "soc_clk_hor5_mid_buffer_2/Y"}
-{"table": "connection", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "A", "net": "soc_clk_hor5_mid_buffer_2_Y", "driver": "soc_clk_hor5_mid_buffer_2/Y"}
-{"table": "connection", "inst": "soc_clk_hor5_mid_buffer_2", "pin": "A", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "driver": "soc_clk_hor5_fwd_clk_soc_clk_hor5/Y"}
+{"table": "pin_wire", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "pin": "Y", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "layer": "H2", "rect": "5561.897 875.566 5562.343 880.56", "strap": null}
+{"table": "connection", "inst": "soc_clk_hor5_L1_inv1", "pin": "A", "net": "soc_clk_fwd_mid_buffer_2_Y", "driver": "soc_clk_fwd_mid_buffer_2/Y"}
+{"table": "connection", "inst": "soc_clk_hor5_mirror_L1_inv1", "pin": "A", "net": "soc_clk_fwd_mid_buffer_2_Y", "driver": "soc_clk_fwd_mid_buffer_2/Y"}
+{"table": "connection", "inst": "soc_clk_fwd_mid_buffer_2", "pin": "A", "net": "soc_clk_fwd_mid_buffer_1_Y", "driver": "soc_clk_fwd_mid_buffer_1/Y"}
+{"table": "connection", "inst": "soc_clk_fwd_mid_buffer_1", "pin": "A", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "driver": "soc_clk_hor5_fwd_clk_soc_clk_hor5/Y"}
 {"table": "spine_member", "inst": "soc_clk_hor5_L1_inv1", "level": "L1", "cell": "inv1", "driver": "", "along": 10.0, "across": 0.0}
 {"table": "spine_member", "inst": "soc_clk_hor5_L2_inv1", "level": "L2", "cell": "inv1", "driver": "soc_clk_hor5_L1_inv1", "along": 1310.0, "across": -2.88}
 {"table": "spine_member", "inst": "soc_clk_hor5_L3_inv1", "level": "L3", "cell": "inv1", "driver": "soc_clk_hor5_L2_inv1", "along": 1960.0, "across": -5.76}
@@ -83,11 +89,12 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "net_route_rule", "net": "soc_clk_hor5_mirror_L2_inv1_Y", "rule": "rule1"}
 {"table": "net_route_rule", "net": "soc_clk_hor5_mirror_L3_inv1_Y", "rule": "rule1"}
 {"table": "net_route_rule", "net": "soc_clk_hor5_mirror_L3_inv2_Y", "rule": "rule1"}
-{"table": "net_route_rule", "net": "soc_clk_hor5_mid_buffer_2_Y", "rule": "rule1"}
 {"table": "net_route_rule", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "soc_clk_fwd_mid_buffer_1_Y", "rule": "rule1"}
+{"table": "net_route_rule", "net": "soc_clk_fwd_mid_buffer_2_Y", "rule": "rule1"}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L1_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "2738.647 874.296 2739.057 876.074", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L1_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "2740.263 874.296 2740.673 876.074", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2740.983 874.296 2741.393 876.074", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_hor5_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2740.983 874.296 2741.393 876.074", "shield_net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L1_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "2739.437 874.296 2739.883 876.074", "shield_net": "soc_clk_hor5_L1_inv1_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L2_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "4038.607 871.756 4039.017 873.534", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L2_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "4040.223 871.756 4040.633 873.534", "shield_net": "VSS", "via_def": null, "status": null}
@@ -103,7 +110,7 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "net_wire", "net": "pg:soc_clk_hor5_L3_inv2", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "3389.417 868.708 3389.863 870.486", "shield_net": "soc_clk_hor5_L3_inv2_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L1_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "2720.943 874.296 2721.353 876.074", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L1_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "2719.327 874.296 2719.737 876.074", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2718.607 874.296 2719.017 876.074", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L1_inv1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "2718.607 874.296 2719.017 876.074", "shield_net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L1_inv1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "2720.117 874.296 2720.563 876.074", "shield_net": "soc_clk_hor5_mirror_L1_inv1_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L2_inv1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "1420.983 871.756 1421.393 873.534", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_mirror_L2_inv1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "1419.367 871.756 1419.777 873.534", "shield_net": "VSS", "via_def": null, "status": null}
@@ -187,8 +194,8 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_mirror_L3_inv1/VSS", "seq": 2, "kind": "insert_via", "layer": "D12/H2", "rect": "769.327 869.852 769.737 870.326", "shield_net": "VSS", "via_def": "DH_VIAGEN_3x3_18_18_0_26 N1_VIAGEN_4x3_26_0_26_0", "status": null}
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_mirror_L3_inv2/VSS", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2069.347 869.059 2069.757 869.533", "shield_net": "VSS", "via_def": "DH_VIAGEN_3x3_18_18_0_26 N1_VIAGEN_4x3_26_0_0_26", "status": null}
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_mirror_L3_inv2/VSS", "seq": 2, "kind": "insert_via", "layer": "D12/H2", "rect": "2069.347 869.852 2069.757 870.326", "shield_net": "VSS", "via_def": "DH_VIAGEN_3x3_18_18_0_26 N1_VIAGEN_4x3_26_0_26_0", "status": null}
-{"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_L1_inv1/A", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2740.983 874.644 2741.393 875.74", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "DH_VIAGEN_8x3_18_18_0_26 N1_VIAGEN_9x3_26_0_26_0", "status": null}
-{"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_mirror_L1_inv1/A", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2718.607 874.644 2719.017 875.74", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "DH_VIAGEN_8x3_18_18_0_26 N1_VIAGEN_9x3_26_0_26_0", "status": null}
+{"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_L1_inv1/A", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2740.983 874.644 2741.393 875.74", "shield_net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "DH_VIAGEN_8x3_18_18_0_26 N1_VIAGEN_9x3_26_0_26_0", "status": null}
+{"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_mirror_L1_inv1/A", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2718.607 874.644 2719.017 875.74", "shield_net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "DH_VIAGEN_8x3_18_18_0_26 N1_VIAGEN_9x3_26_0_26_0", "status": null}
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_L1_inv1/Y", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "2739.437 874.484 2739.883 875.041", "shield_net": "soc_clk_hor5_L1_inv1_Y", "via_def": "DH_VIAGEN_4x3_18_18_0_26 N1_VIAGEN_4x3_0_26_0_26", "status": null}
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_L1_inv1/Y", "seq": 2, "kind": "insert_via", "layer": "D12/H2", "rect": "2739.437 875.315 2739.883 875.82", "shield_net": "soc_clk_hor5_L1_inv1_Y", "via_def": "DH_VIAGEN_4x3_18_18_0_26 N1_VIAGEN_4x3_0_26_0_26", "status": null}
 {"table": "net_wire", "net": "auto_via:pin_wire:soc_clk_hor5_L2_inv1/A", "seq": 1, "kind": "insert_via", "layer": "D12/H2", "rect": "4040.943 872.104 4041.353 873.2", "shield_net": "soc_clk_hor5_L1_inv1_Y", "via_def": "DH_VIAGEN_8x3_18_18_0_26 N1_VIAGEN_9x3_26_0_26_0", "status": null}
@@ -224,53 +231,46 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "net_wire", "net": "soc_clk_hor5_mirror_L3_inv2_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "1425 866.88 2715 867.6", "shield_net": "VSS", "via_def": null, "status": null}
 {"table": "net_wire", "net": "soc_clk_hor5_mirror_L3_inv1_Y_stub", "seq": 2, "kind": "stub_shield", "layer": "IA", "rect": "125 864 1415 864.72", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "soc_clk_hor5_mirror_L3_inv1_Y_stub", "seq": 3, "kind": "stub_shield", "layer": "IA", "rect": "125 866.88 1415 867.6", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_mid_buffer_2", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "4146.607 879.376 4147.017 881.154", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_mid_buffer_2", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "4148.223 879.376 4148.633 881.154", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_mid_buffer_2", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "4148.943 879.376 4149.353 881.154", "shield_net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": null, "status": null}
-{"table": "net_wire", "net": "pg:soc_clk_hor5_mid_buffer_2", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "4147.397 879.376 4147.843 881.154", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "2717.28 874.08 2741.393 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 3, "kind": "wire", "layer": "IA", "rect": "2728.8 879.84 4145.34 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 5, "kind": "wire", "layer": "IB", "rect": "2728.8 874.079 2729.52 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 6, "kind": "wire", "layer": "IA", "rect": "4142.88 882.72 4147.843 883.44", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 7, "kind": "wire", "layer": "IB", "rect": "4142.88 879.84 4143.6 883.44", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 11, "kind": "cross", "layer": "IA/IB", "rect": "2728.8 874.08 2729.52 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 12, "kind": "cross", "layer": "IA/IB", "rect": "4142.88 882.72 4143.6 883.44", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 13, "kind": "cross", "layer": "IA/IB", "rect": "4142.88 879.84 4143.6 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 14, "kind": "cross", "layer": "H2/IA", "rect": "4147.397 882.72 4147.843 883.44", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 15, "kind": "cross", "layer": "H2/IA", "rect": "2740.983 874.08 2741.393 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 16, "kind": "cross", "layer": "H2/IA", "rect": "2718.607 874.08 2719.017 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 18, "kind": "shield", "layer": "IA", "rect": "2717.28 872.64 2741.393 873.36", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 19, "kind": "shield", "layer": "IA", "rect": "2728.8 878.4 4145.34 879.12", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_mid_buffer_2_Y", "seq": 20, "kind": "shield", "layer": "IA", "rect": "2728.67775 881.28 4145.34 882", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "auto_via:net_wire:soc_clk_hor5_mid_buffer_2_Y/5", "seq": 1, "kind": "via", "layer": "IA/IB", "rect": "2728.8 879.84 2729.52 880.56", "shield_net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_fwd_clk_soc_clk_hor5", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "5561.107 875.566 5561.517 877.344", "shield_net": "VDD_SOC", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_fwd_clk_soc_clk_hor5", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "5562.723 875.566 5563.133 877.344", "shield_net": "VSS", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_fwd_clk_soc_clk_hor5", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "5563.443 875.566 5563.853 877.344", "shield_net": "SIGNAL", "via_def": null, "status": null}
 {"table": "net_wire", "net": "pg:soc_clk_hor5_fwd_clk_soc_clk_hor5", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "5561.897 875.566 5562.343 877.344", "shield_net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "5531.04 853.92 5580.72 854.64", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 2, "kind": "wire", "layer": "IA", "rect": "5559.84 874.08 5580.72 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 3, "kind": "wire", "layer": "IA", "rect": "4148.943 879.84 5531.76 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 4, "kind": "wire", "layer": "IB", "rect": "5531.04 853.92 5531.76 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 5, "kind": "wire", "layer": "IB", "rect": "5580 853.92 5580.72 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 6, "kind": "cross", "layer": "IA/IB", "rect": "5580 853.92 5580.72 854.64", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 7, "kind": "cross", "layer": "IA/IB", "rect": "5531.04 853.92 5531.76 854.64", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 8, "kind": "cross", "layer": "IA/IB", "rect": "5580 874.08 5580.72 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 9, "kind": "cross", "layer": "IA/IB", "rect": "5531.04 879.84 5531.76 880.56", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 10, "kind": "cross", "layer": "H2/IA", "rect": "5561.897 874.08 5562.343 874.8", "shield_net": null, "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 11, "kind": "cross", "layer": "H2/IA", "rect": "4148.943 879.84 4149.353 880.56", "shield_net": null, "via_def": "GI_VV_72_18_72_18_GI", "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 12, "kind": "shield", "layer": "IA", "rect": "5531.04 855.36 5580.72 856.08", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 13, "kind": "shield", "layer": "IA", "rect": "5531.04 852.48 5580.72 853.2", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 14, "kind": "shield", "layer": "IA", "rect": "5559.84 875.52 5580.72 876.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 15, "kind": "shield", "layer": "IA", "rect": "5559.84 872.64 5580.72 873.36", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 16, "kind": "shield", "layer": "IA", "rect": "4148.943 881.28 5531.76 882", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 17, "kind": "shield", "layer": "IA", "rect": "4148.943 878.4 5531.76 879.12", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 18, "kind": "shield", "layer": "IB", "rect": "5529.6 853.92 5530.32 880.56", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 19, "kind": "shield", "layer": "IB", "rect": "5532.48 853.92 5533.2 880.56", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 20, "kind": "shield", "layer": "IB", "rect": "5578.56 853.92 5579.28 874.8", "shield_net": "VSS", "via_def": null, "status": null}
-{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 21, "kind": "shield", "layer": "IB", "rect": "5581.44 853.92 5582.16 874.8", "shield_net": "VDD_SOC", "via_def": null, "status": null}
-{"table": "pin_spec", "inst": "soc_clk_hor5_mid_buffer_2", "spec": {"cell_pattern": ["*"], "routing_direction": "horizontal", "width": 0.36, "spacing": 0.36, "max_strap_extension": 3.0, "nets": ["VSS", "VDD_SOC", "SIGNAL", "VSS", "SIGNAL", "VDD_SOC"], "pins": {"layer": "D12", "horizontal_layer": null, "vertical_layer": "H2", "nets": {"VDD": "VDD_SOC", "VSS": "VSS", "A": "SIGNAL", "Y": "SIGNAL"}}}, "file": "horizontal_routing"}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_1", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "4610.467 879.376 4610.877 881.154", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_1", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "4612.083 879.376 4612.493 881.154", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_1", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "4612.803 879.376 4613.213 881.154", "shield_net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_1", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "4611.257 879.376 4611.703 881.154", "shield_net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_2", "seq": 1, "kind": "pin_layer", "layer": "H1", "rect": "3660.307 879.376 3660.717 881.154", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_2", "seq": 2, "kind": "pin_layer", "layer": "H1", "rect": "3661.923 879.376 3662.333 881.154", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_2", "seq": 3, "kind": "pin_layer", "layer": "H1", "rect": "3662.643 879.376 3663.053 881.154", "shield_net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "pg:soc_clk_fwd_mid_buffer_2", "seq": 4, "kind": "pin_layer", "layer": "H1", "rect": "3661.097 879.376 3661.543 881.154", "shield_net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "2717.28 874.08 2741.393 874.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 2, "kind": "wire", "layer": "IB", "rect": "2728.8 874.079 2729.52 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 3, "kind": "wire", "layer": "IA", "rect": "2728.8 879.84 3661.543 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_1_Y", "seq": 1, "kind": "wire", "layer": "IA", "rect": "3662.643 879.84 4611.703 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 22, "kind": "wire", "layer": "IA", "rect": "4614.48 879.84 5562.343 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 23, "kind": "wire", "layer": "IA", "rect": "4612.803 879.84 4615.92 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 24, "kind": "cross", "layer": "H2/IA", "rect": "5561.897 879.84 5562.343 880.56", "shield_net": null, "via_def": "GI_VV_72_18_72_18_GI", "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 25, "kind": "cross", "layer": "H2/IA", "rect": "4612.803 879.84 4613.213 880.56", "shield_net": null, "via_def": "GI_VV_72_18_72_18_GI", "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 26, "kind": "shield", "layer": "IA", "rect": "4614.48 881.28 5562.343 882", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "seq": 27, "kind": "shield", "layer": "IA", "rect": "4614.48 878.4 5562.343 879.12", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_1_Y", "seq": 12, "kind": "shield", "layer": "IA", "rect": "3664.32 881.28 4609.2 882", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_1_Y", "seq": 13, "kind": "shield", "layer": "IA", "rect": "3664.32 878.4 4609.2 879.12", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 7, "kind": "cross", "layer": "IA/IB", "rect": "2728.8 874.08 2729.52 874.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 8, "kind": "cross", "layer": "IA/IB", "rect": "2728.8 879.84 2729.52 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 11, "kind": "cross", "layer": "H2/IA", "rect": "2740.983 874.08 2741.393 874.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 12, "kind": "cross", "layer": "H2/IA", "rect": "2718.607 874.08 2719.017 874.8", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 13, "kind": "shield", "layer": "IA", "rect": "2717.28 875.52 2741.393 876.24", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 14, "kind": "shield", "layer": "IA", "rect": "2717.28 872.64 2741.393 873.36", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 15, "kind": "shield", "layer": "IA", "rect": "2728.8 881.28 3659.04 882", "shield_net": "VDD_SOC", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 16, "kind": "shield", "layer": "IA", "rect": "2728.8 878.4 3659.04 879.12", "shield_net": "VSS", "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_1_Y", "seq": 14, "kind": "cross", "layer": "H2/IA", "rect": "4611.257 879.84 4611.703 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_1_Y", "seq": 15, "kind": "cross", "layer": "H2/IA", "rect": "3662.643 879.84 3663.053 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "net_wire", "net": "soc_clk_fwd_mid_buffer_2_Y", "seq": 17, "kind": "cross", "layer": "H2/IA", "rect": "3661.097 879.84 3661.543 880.56", "shield_net": null, "via_def": null, "status": null}
+{"table": "pin_spec", "inst": "soc_clk_fwd_mid_buffer_2", "spec": {"cell_pattern": ["*"], "routing_direction": "horizontal", "width": 0.36, "spacing": 0.36, "max_strap_extension": 3.0, "nets": ["VSS", "VDD_SOC", "SIGNAL", "VSS", "SIGNAL", "VDD_SOC"], "pins": {"layer": "D12", "horizontal_layer": null, "vertical_layer": "H2", "nets": {"VDD": "VDD_SOC", "VSS": "VSS", "A": "SIGNAL", "Y": "SIGNAL"}}}, "file": "horizontal_routing"}
+{"table": "pin_spec", "inst": "soc_clk_fwd_mid_buffer_1", "spec": {"cell_pattern": ["*"], "routing_direction": "horizontal", "width": 0.36, "spacing": 0.36, "max_strap_extension": 3.0, "nets": ["VSS", "VDD_SOC", "SIGNAL", "VSS", "SIGNAL", "VDD_SOC"], "pins": {"layer": "D12", "horizontal_layer": null, "vertical_layer": "H2", "nets": {"VDD": "VDD_SOC", "VSS": "VSS", "A": "SIGNAL", "Y": "SIGNAL"}}}, "file": "horizontal_routing"}
 {"table": "pin_spec", "inst": "soc_clk_hor5_fwd_clk_soc_clk_hor5", "spec": {"cell_pattern": ["*"], "routing_direction": "horizontal", "width": 0.36, "spacing": 0.36, "max_strap_extension": 3.0, "nets": ["VSS", "VDD_SOC", "SIGNAL", "VSS", "SIGNAL", "VDD_SOC"], "pins": {"layer": "D12", "horizontal_layer": null, "vertical_layer": "H2", "nets": {"VDD": "VDD_SOC", "VSS": "VSS", "A": "SIGNAL", "Y": "SIGNAL"}}}, "file": "horizontal_routing"}
-{"table": "driver_path_net", "name": "soc_clk_hor5_mid_buffer_2_Y"}
+{"table": "driver_path_net", "name": "soc_clk_fwd_mid_buffer_2_Y"}
+{"table": "driver_path_net", "name": "soc_clk_fwd_mid_buffer_1_Y"}
 {"table": "driver_path_net", "name": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y"}
 {"table": "spine_spec", "name": "custom_spine_h5p2", "file": "/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/custom_spine.yaml", "yaml_text": "spine_spec:\n  name: custom_spine_h5p2\n  type: spine\n  units: um\n  point: center\n  root_net: net\n\n  constraints:\n    max_drive_length: 1300       # um of wire per driver\n    count_stub_in_drive: true    # an L7 cell's drive includes its full stub length\n\n  placement:\n    level_pitch: 2.88            # Y step between levels, and from L7 to the stubs\n    deviation: 10                # a net may exceed max_drive_length by up to 10 um\n    origin: 10                   # root (L1) this far from -location along the spine;\n                                 # with -mirror, the mirrored root as far the other way\n\n  spine:\n    orientation: horizontal\n    span: 2600                   # total X covered by the stubs (6 x 991.667 + 5 x 10)\n\n  stubs:\n    gap: 10\n    tap: center                  # driven at the midpoint\n\n  levels:\n    L1:\n      cells:\n        inv1: {input: net,track: {input : 1, output : 2}}\n    L2:\n      cells:\n              inv1: {input: L1/inv1/Y,location: 1300,track: {input : 2, output : 3} }\n    L3:\n      cells:\n              inv1: {input: L2/inv1/Y,location: 650, output: stub1,track: {input : 4, output : 5}}\n              inv2: {input: L2/inv1/Y,location: -650, output: stub2,track: {input : 4, output : 5}}"}
 {"table": "pin_spec_def", "name": "horizontal_routing", "spec": {"cell_pattern": ["*"], "routing_direction": "horizontal", "width": 0.36, "spacing": 0.36, "max_strap_extension": 3.0, "nets": ["VSS", "VDD_SOC", "SIGNAL", "VSS", "SIGNAL", "VDD_SOC"], "pins": {"layer": "D12", "horizontal_layer": null, "vertical_layer": "H2", "nets": {"VDD": "VDD_SOC", "VSS": "VSS", "A": "SIGNAL", "Y": "SIGNAL"}}}, "file": "/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/pin_routing_spec.yaml"}
@@ -336,12 +336,18 @@ load_spine_info -version 1 -spine soc_clk_hor5 -data {
 {"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": "T1_HV_0_45_45_0_T1"}
 {"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": "GI_VH_72_18_18_72_GI"}
 {"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "soc_clk_hor5_fwd_clk_soc_clk_hor5_Y", "via_def": "II_HH_18_72_18_72_II"}
-{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
-{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
-{"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "II_HV_18_72_72_18_II"}
-{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "HG_VH_45_18_18_45_HG"}
-{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "T1_HV_0_45_45_0_T1"}
-{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "soc_clk_hor5_mid_buffer_2_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "D12", "cut": "DH", "top": "H1", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "DH_XH_14_14_0_26_X2E_DH"}
+{"table": "via_assignment", "bottom": "H1", "cut": "N1", "top": "H2", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "N1_HV_0_26_26_0_X2H_Nx"}
+{"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "II_HV_18_72_72_18_II"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "soc_clk_fwd_mid_buffer_1_Y", "via_def": "GI_VV_72_18_72_18_GI"}
+{"table": "via_assignment", "bottom": "IA", "cut": "II", "top": "IB", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "II_HV_18_72_72_18_II"}
+{"table": "via_assignment", "bottom": "H2", "cut": "HG", "top": "G1", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "HG_VH_45_18_18_45_HG"}
+{"table": "via_assignment", "bottom": "G1", "cut": "T1", "top": "G2", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "T1_HV_0_45_45_0_T1"}
+{"table": "via_assignment", "bottom": "G2", "cut": "GI", "top": "IA", "net": "soc_clk_fwd_mid_buffer_2_Y", "via_def": "GI_VV_72_18_72_18_GI"}
 {"table": "via_def", "name": "DH_VIAGEN_3x3_18_18_0_26", "source": "gen", "is_default": "false", "via_rule": "DH_VIAGEN", "line": null, "extra": "CUTSIZE 0.064 0.064\nLAYERS D12 DH H1\nCUTSPACING 0.064 0.064\nENCLOSURE 0.018 0.018 0 0.026\nROWCOL 3 3", "text": null}
 {"table": "via_def", "name": "DH_VIAGEN_4x3_18_18_0_26", "source": "gen", "is_default": "false", "via_rule": "DH_VIAGEN", "line": null, "extra": "CUTSIZE 0.064 0.064\nLAYERS D12 DH H1\nCUTSPACING 0.064 0.064\nENCLOSURE 0.018 0.018 0 0.026\nROWCOL 4 3", "text": null}
 {"table": "via_def", "name": "DH_VIAGEN_8x3_18_18_0_26", "source": "gen", "is_default": "false", "via_rule": "DH_VIAGEN", "line": null, "extra": "CUTSIZE 0.064 0.064\nLAYERS D12 DH H1\nCUTSPACING 0.064 0.064\nENCLOSURE 0.018 0.018 0 0.026\nROWCOL 8 3", "text": null}

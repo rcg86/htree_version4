@@ -1,0 +1,163 @@
+# htree_builder 
+# started 2026-12-11 21:47:57 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+connect_pin -help
+read_db dbs/dec_13_drc_fixed_to_innovus_final.db
+connect_pin -from ref_clk_ione_ctm3_clk_out_31_3_clock -to {ref_clk_ctm3_gpp_local_clk_31 ref_clk_ctm3_iose_local_clk_29} -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_ver_buffer
+get_db insts ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31
+select_obj [get_db insts ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31]
+gui_show 
+move_obj -direction left -distance 10.0805 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction down -distance 0.444 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31}
+move_obj -direction left -distance 3.809 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31}; move_obj -direction up -distance 6.6655 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31}
+get_db selected
+get_db [get_db selected] .*
+legalize_placement -inst ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31
+get_db insts ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31
+select_obj [get_db insts ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31]
+move_obj -location {5686.98 10226.576} ref_clk_ver_buffer_ref_clk_ctm3_gpp_local_clk_31
+get_db ports ref_clk_ctm3_iose_local_clk_29
+select_obj [get_db ports ref_clk_ctm3_iose_local_clk_29]
+deselect_obj -all 
+select_obj [get_db ports ref_clk_ctm3_iose_local_clk_29]
+get_db selected
+get_db selected .name
+move_obj -direction top -distance 10 -legal ref_clk_ver_buffer_ref_clk_ctm3_iose_local_clk_29
+move_obj -direction +y -distance 10 -legal ref_clk_ver_buffer_ref_clk_ctm3_iose_local_clk_29
+get_db selected.location
+move_obj -location {5561.28 19.332} -legal ref_clk_ver_buffer_ref_clk_ctm3_iose_local_clk_29
+create_buffer_tree -from ref_clk_ione_ctm3_clk_out_31_3_clock -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_vertical_ref_clk -distance 1000 -topology fishbone 
+all_fanout -from ref_clk_ione_ctm3_clk_out_31_3_clock -to buffer_tree_vertical_ref_clk_16
+all_fanout -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_gpp_local_clk_31
+all_fanout -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_iose_local_clk_29
+get_db insts buffer_tree_vertical_ref_clk_1
+select_obj [get_db insts buffer_tree_vertical_ref_clk_1]
+move_obj -direction left -distance 22.695 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_1}; move_obj -direction down -distance 32.219 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_1}
+move_obj -direction up -distance 18.9665 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_16}
+move_obj -direction right -distance 0.6625 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_10}; move_obj -direction down -distance 7.1425 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_10}
+move_obj -direction left -distance 3.617 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_12}; move_obj -direction down -distance 0.1325 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_12}
+move_obj -direction up -distance 11.19475 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_15}
+move_obj -direction left -distance 0.09925 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_15}; move_obj -direction up -distance 14.3745 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_15}
+select_obj [get_db insts buffer_tree_vertical_ref_clk_1]
+move_obj -direction left -distance 21.59475 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_2}; move_obj -direction up -distance 0.72875 -legal -pin_routes {inst:buffer_tree_vertical_ref_clk_2}
+ref_clk_ver_buffer*
+#buffer_tree_vertical_ref_clk
+get_db insts ref_clk_ver_buffer*
+get_db [get_db insts ref_clk_ver_buffer*] .pins
+get_db [get_db insts ref_clk_ver_buffer*] .pins.net
+#buffer_tree_vertical_ref_clk
+route_pin -inst buffer_tree_vertical_ref_clk* -spec_name vertical_routing
+route_pin -inst ref_clk_ver_buffer* -spec_name vertical_routing
+route_net  -net buffer_tree_vertical_ref_clk* -rule rule1 -shield -shield_nets {VDD_SOC, VSS} 
+route_net -net ref_clk_ctm3_gpp_local_clk_31 -rule rule1
+route_net -net ref_clk_ctm3_iose_local_clk_29 -rule rule1
+get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock
+select_obj [get_db ports ref_clk_ione_ctm3_clk_out_31_3_clock]
+get_db ports ref_clk_ctm3_ione_local_clk_30
+select_obj [get_db ports ref_clk_ctm3_ione_local_clk_30]
+history
+#dbs/dec_13_drc_fixed_to_innovus_final.db
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_on_final.db
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_on_final.db
+connect_pin -from ref_clk_ctm3_ione_local_clk_30 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+connect_pin -to ref_clk_ctm3_ione_local_clk_30 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04
+get_db selected
+connect_pin -from buffer_tree_vertical_ref_clk_1/Y -to ref_clk_ctm3_ione_local_clk_30 -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_ver_buffer
+get_db insts ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30
+select_obj [get_db insts ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30]
+move_obj -direction left -distance 14.7665 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30}; move_obj -direction up -distance 3.91475 -legal -pin_routes {inst:ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30}
+legalize_placement -inst [get_db selected.name]
+get_db selected
+route_pin -inst ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30 -spec_name vertical_routing
+#buffer_tree_vertical_ref_clk_1_Y
+route_net -net buffer_tree_vertical_ref_clk_1_Y -rule rule1
+route_net -net buffer_tree_vertical_ref_clk_1_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_net -net ref_clk_ctm3_ione_local_clk_30  -rule rule1
+view_schematic -inst ref_clk_ver_buffer_ref_clk_ctm3_ione_local_clk_30
+view_schematic -inst buffer_tree_vertical_ref_clk_5
+get_db pins buffer_tree_vertical_ref_clk_4/*
+get_db insts buffer_tree_vertical_ref_clk_4
+get_db [get_db insts buffer_tree_vertical_ref_clk_4] .pins.net
+#buffer_tree_vertical_ref_clk_4_Y
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y
+#connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_ctm3_tlp_clk_out_31_clock
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_ctm3_tlp_clk_out_31_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_hor_buffer
+get_db insts ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock
+deselect_obj -all; select_obj [get_db insts ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock]
+history
+add_buffer_on_net -help
+create_inst -help
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5579 10066} -name ref_clk_branch1_hor1_start
+connect_pin -from ref_clk_branch1_hor1_start/Y -to buffer_tree_vertical_ref_clk_4/A
+connect_pin -from ref_clk_branch1_hor1_start/Y -to buffer_tree_vertical_ref_clk_4/A -disconnect 
+read_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_on_final.db
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_ctm3_tlp_clk_out_31_clock -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name ref_clk_hor_buffer
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5579 10066} -name ref_clk_branch1_hor1_start
+connect_pin -from ref_clk_branch1_hor1_start/Y -to ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock/A
+connect_pin -from ref_clk_branch1_hor1_start/Y -to ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock/A -disconnect
+connect_pin -from buffer_tree_vertical_ref_clk_4/Y -to ref_clk_branch1_hor1_start/A
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_vertical_ref_clk_4_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+get_db selected
+get_db selected.name
+get_db insts ref_clk_branch1_hor1_start
+get_db [get_db insts ref_clk_branch1_hor1_start] .pins
+get_db [get_db insts ref_clk_branch1_hor1_start] .pins.net
+create_buffer_tree -from ref_clk_branch1_hor1_start/Y -inverter_ref INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name buffer_tree_horizontal_ref_clk -distance 1000 -topology fishbone 
+move_obj -direction left -distance 26.50425 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}; move_obj -direction down -distance 18.7995 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}
+move_obj -direction left -distance 368.3095 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_4}; move_obj -direction down -distance 0.536 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_4}
+move_obj -direction left -distance 241.2885 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}; move_obj -direction down -distance 0.70475 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}
+move_obj -direction left -distance 122.31675 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_2}; move_obj -direction down -distance 0.17275 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_2}
+move_obj -direction left -distance 153.3945 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_3}; move_obj -direction up -distance 0.40525 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_3}
+move_obj -direction left -distance 143.61275 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_3}; move_obj -direction up -distance 0.30825 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_3}
+move_obj -direction left -distance 163.6045 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_2}; move_obj -direction up -distance 0.268 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_2}
+move_obj -direction left -distance 101.92525 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}; move_obj -direction up -distance 0.70925 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}
+move_obj -direction right -distance 85.72725 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}; move_obj -direction down -distance 0.0765 -legal -pin_routes {inst:buffer_tree_horizontal_ref_clk_1}
+get_db insts buffer_tree_horizontal_ref_clk_*
+legalize_placement -inst get_db insts buffer_tree_horizontal_ref_clk_*
+legalize_placement -inst [get_db insts buffer_tree_horizontal_ref_clk_*]
+route_pin -inst buffer_tree_horizontal_ref_clk_* -spec_name horzontal_routing
+route_pin -inst buffer_tree_horizontal_ref_clk_* -spec_name horizontal_routing
+route_net  -net buffer_tree_horizontal_ref_clk* -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+get_db inst ref_clk_branch1_hor1_start
+get_db [get_db inst ref_clk_branch1_hor1_start] .pins
+get_db [get_db inst ref_clk_branch1_hor1_start] .pins.net
+route_net  -net ref_clk_branch1_hor1* -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_pin -inst ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock -spec_name horizontal_routing
+route_net -net buffer_tree_horizontal_ref_clk_7_Y -rule rule1
+route_net -net ref_clk_ctm3_tlp_clk_out_31_clock -rule rule1
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_hor1_on_final.db
+all_fanout  -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_tlp_clk_out_31_clock
+delete_inst -inst buffer_tree_horizontal_ref_clk_7
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_hor_buffer_ref_clk_ctm3_tlp_clk_out_31_clock .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_horizontal_ref_clk_6_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/10}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/15}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/7}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/1}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/5}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/3}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/4}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/12}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/13}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/14}
+delete_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/11}
+merge_wire -wires {net_wire:buffer_tree_horizontal_ref_clk_6_Y/2 net_wire:buffer_tree_horizontal_ref_clk_6_Y/17}
+all_fanout  -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_tlp_clk_out_31_clock
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_vertical_ref_clk_4_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+route_pin -inst ref_clk_branch1_hor1_start -spec_name horizontal_routing
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net buffer_tree_vertical_ref_clk_4_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+select_obj [concat [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:ref_clk_branch1_hor1_start .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net ref_clk_branch1_hor1_start_Y -rule rule1 -shield -shield_nets {VDD_SOC, VSS}
+all_fanout  -from ref_clk_ione_ctm3_clk_out_31_3_clock -to ref_clk_ctm3_tlp_clk_out_31_clock
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_hor1_on_final.db
+write_db dbs/dec_13_drc_fixed_ref_clk_routed_vertical_hor1_on_final.db -overwrite 
+check_drc -signal 
+get_db insts buffer_tree_vertical_ref_clk_4
+select_obj [get_db insts buffer_tree_vertical_ref_clk_4]
+view_schematic -inst buffer_tree_vertical_ref_clk_4
+history
+exit
+# ended 2026-12-12 00:03:15

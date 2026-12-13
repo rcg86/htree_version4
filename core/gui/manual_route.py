@@ -191,6 +191,8 @@ class ManualRoute(QDockWidget):
                 self.note(why, error=True)
                 return
             self.win.act_ruler.setChecked(False)          # one click tool at a time
+            if hasattr(self.win, "eco_form"):
+                self.win.eco_form.pick_button.setChecked(False)
             self.win.act_tool_select.setChecked(True)
             self.canvas.click_tool = self
             self.canvas.viewport().setCursor(Qt.CrossCursor)

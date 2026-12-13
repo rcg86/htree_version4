@@ -3,7 +3,7 @@ NAME
     design boundary to the boundary
 
 SYNOPSIS
-    insert_pg_grid -layer <layer> [-pull_back_distance <um>]
+    insert_pg_grid -layer <layer> [-pull_back_distance <um>] [-inst_spacing <um>]
 
 DESCRIPTION
     Completes the VDD_SOC and VSS routing of a layer over the whole block:
@@ -38,10 +38,13 @@ DESCRIPTION
     replaces them. check_drc and write_def count and write them under
     their power net (DEF SPECIALNETS).
 
-    Keep-out. Instances pg_keepout_margin gave margins get no grid wire
-    over them: each one's box, grown by its margins past its left, top,
-    right and bottom edges, is left free on the layer (each instance its
-    own margins). A track crossing the box
+    Keep-out. No grid wire goes over an instance or within -inst_spacing
+    um (default 1.5) of it on any side: every instance's box, grown by
+    that much past its left, top, right and bottom edges, is left free on
+    the layer, so the grid cannot short to the cells' power pins and pin
+    routes. -inst_spacing 0 turns it off. An instance pg_keepout_margin
+    gave margins keeps its own margins instead of -inst_spacing (larger
+    or smaller). A track crossing the box
     stops at its edge exactly (no spacing added: the distances are the
     clearance), so {2 0 2 0} stops a horizontal wire 2 um before the cell's
     left edge and 2 um after its right edge, and a vertical wire right at
@@ -61,6 +64,10 @@ OPTIONS
     -pull_back_distance <um>
         How far short of the design boundary each wire stops, at each end.
         Default 1; 0 runs it to the boundary.
+    -inst_spacing <um>
+        How far every instance is kept clear of the grid, on each side.
+        Default 1.5; 0 keeps out only the instances pg_keepout_margin gave
+        margins. pg_keepout_margin margins win over it.
     -help
         Print the definition, usage, options and an example of the command.
 
@@ -73,6 +80,7 @@ EXAMPLES
     insert_pg_grid: IA horizontal power tracks, 0.72 wide, 0.72 (at least the tech spacing) from other nets, 1 um short of the boundary: 5223 wire(s), 924179.72 um
       VDD_SOC: 2456 track(s), 2614 piece(s), 453633.48 um
       VSS: 2455 track(s), 2609 piece(s), 470546.24 um
+      kept out of 250 instance(s) by 1.5 um
       2011.24 um left out where shapes of other nets are on IA (the spine cells' straps and routes): no short
       no via is made: assign_via_for_route or insert_vias to join it to the crossing power wires
     htree> insert_vias -bottom_layer IA -top_layer IB
@@ -81,7 +89,7 @@ EXAMPLES
 
 ERRORS
     HT4-001  -layer missing, a layer not in tech, a -pull_back_distance
-             below 0, no design boundary, or no width for the layer
+             or -inst_spacing below 0, no design boundary, or no width for the layer
     HT4-309  the layer has no track assignment, or it gives no track a
              power net
     HT4-310  WARN: a power track got no wire: blocked all the way, or too

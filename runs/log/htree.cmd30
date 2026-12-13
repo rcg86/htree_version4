@@ -1,0 +1,27 @@
+# htree_builder 
+# started 2026-12-13 00:47:46 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+gui_show 
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5665.2 13693.1265} -name soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1 -orient N
+connect_pin -from soc_clk_ione_ctm4_clk_out_31_4_clock -to soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1/A
+connect_pin -from soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1/Y -to {soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1/A} -disconnect
+legalize_placement -inst soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1
+route_pin -inst soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1 -spec_name vertical_routing
+route_net -net soc_clk_ione_ctm4_clk_out_31_4_clock -rule rule1 -shield
+route_net -net soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1_Y -rule rule1 -shield
+create_inst -ref_cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -location {5696.88 13665.8945} -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1 -orient N
+connect_pin -from mgt_clk_ione_ctm2_clk_out_31_2_clock -to mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1/A
+connect_pin -from mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1/Y -to {mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1/A} -disconnect
+legalize_placement -inst mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1
+route_pin -inst mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1 -spec_name vertical_routing
+route_net -net mgt_clk_ione_ctm2_clk_out_31_2_clock -rule rule1 -shield
+route_net -net mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1_Y -rule rule1 -shield
+get_Db nets soc_clk_hor1_fwd_mid_buffer_2_Y
+get_db nets soc_clk_hor1_fwd_mid_buffer_2_Y
+select_obj [get_db nets soc_clk_hor1_fwd_mid_buffer_2_Y]
+select_obj [get_db nets soc_clk_hor1_fwd_mid_buffer_2_Y]
+get_db insts soc_clk_hor1_mirror_L1_inv1
+select_obj [get_db insts soc_clk_hor1_mirror_L1_inv1]
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer D12 -top_layer H2
+assign_via_for_route

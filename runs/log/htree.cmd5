@@ -2,3 +2,6 @@
 # started 2026-12-09 08:54:32 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
 source run_final.tcl 
 gui_show 
+disconnect_
+exit
+# ended 2026-12-09 09:38:44

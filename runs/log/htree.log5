@@ -2532,3 +2532,8 @@ delete_route        delete_route_guide  delete_wire
 
 delete_route        delete_route_guide  delete_wire
 htree> 
+htree> disconnect_
+**ERROR: invalid command name "disconnect_"
+htree> 
+htree> exit
+# ended 2026-12-09 09:38:44

@@ -1,0 +1,14 @@
+# htree_builder 
+# started 2026-12-12 20:18:35 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_Db dbs/
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+get_db ports mgt_clk_ione_ctm2_clk_out_31_2_clock
+all_fanout - from [get_db ports mgt_clk_ione_ctm2_clk_out_31_2_clock]
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock -to soc_clk_ctm4_iose_local_clk_25
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock -to mgt_clk_ctm2_iose_local_clk_25
+all_fanout -from mgt_clk_ione_ctm2_clk_out_31_2_clock -to mgt_clk_ctm2_txp1_local_clk_16
+gui_show 
+history
+exit
+# ended 2026-12-13 00:47:34

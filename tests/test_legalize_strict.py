@@ -96,3 +96,28 @@ def test_no_clear_site_near_is_said_and_the_cell_still_placed(stubbed, monkeypat
     text = out_of(s)
     assert "HT4-352" in text and "b1" in text
     assert s.db.inst_row("b1")["x"] is not None
+
+
+def test_pin_routes_past_the_cell_keep_clear_too(stubbed):
+    """A port-connection wire of another net clear of the cell box by the
+    margin, but not of its straps (which reach past the cell): not clear; a
+    cell with no pin routes yet takes the reach of another of its ref cell."""
+    s, stub = stubbed
+    s.db.set_net_wires("leaf_net", [], stub=True)
+    s.eval("route_pin -inst b1")
+    keep = lp.Routing(s.db)
+    dx, dy, _, _ = keep.reach("b1")
+    assert dy > 0.5                       # the straps reach past the cell in y
+    b = box_of(s, "b1")
+    y = b[3] + 2.88 + dy / 2              # clear of the box by the margin, inside the reach
+    s.db.set_net_wires("port_net", [("wire", "IA", f"{b[0] - 20:g} {y:g} {b[2] + 20:g} {y + 0.72:g}")])
+    clear = lp.Routing(s.db).clear_for("b1")
+    assert not clear(b)
+    assert clear((b[0], b[1] - 10, b[2], b[3] - 10))      # further off: clear
+    # a new cell of the same ref, not routed: the reach of b1
+    s.eval("create_inst -name b2 -ref_cell INV_RP -location {60 60}")
+    assert lp.Routing(s.db).reach("b2") == pytest.approx(keep.reach("b1"))
+    s.eval("legalize_placement -inst b1 -strict")
+    w = (b[0] - 20, y, b[2] + 20, y + 0.72)
+    for r in s.db.strap_rows("b1"):
+        assert gap(tuple(float(v) for v in r["rect"].split()), w) > 0, r["rect"]

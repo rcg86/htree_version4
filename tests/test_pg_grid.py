@@ -121,7 +121,7 @@ def test_keep_out_margins_per_instance(grid):
     assert s.eval("get_db inst:k2 .pg_keepout") == "5 0 1 0"
     out_of(s)
     s.eval("insert_pg_grid -layer IA")
-    assert "kept out of 2 instance(s)" in out_of(s)
+    assert "and 2 by their pg_keepout_margin margins" in out_of(s)
     for name, left, right in (("k1", 2, 2), ("k2", 5, 1)):
         x1, y1, x2, y2 = (float(c) for c in s.eval(f"get_db inst:{name} .bbox").split())
         over = [r for r in rects(s) if r[1] < y2 and r[3] > y1]          # tracks over it
@@ -133,10 +133,11 @@ def test_keep_out_margins_per_instance(grid):
     # a track just above k1 (0 there): through, 1 um from both die edges
     y2 = float(s.eval("get_db inst:k1 .bbox").split()[3])
     assert any(y2 <= r[1] < y2 + 3 and r[0] == 1 and r[2] == 99 for r in rects(s))
-    # kept in the database; -remove drops it: the track over k2 runs through again
+    # kept in the database; -remove drops it: with no -inst_spacing the track over k2
+    # runs through again
     s.eval("pg_keepout_margin -keepout_instance k2 -remove")
     assert s.eval("get_db inst:k2 .pg_keepout") == ""
-    s.eval("insert_pg_grid -layer IA")
+    s.eval("insert_pg_grid -layer IA -inst_spacing 0")
     x1, y1, x2, y2 = (float(c) for c in s.eval("get_db inst:k2 .bbox").split())
     assert any(r[1] < y2 and r[3] > y1 and r[0] == 1 and r[2] == 99 for r in rects(s))
     for options in ("-keep_out_distance {2 0 2 0}", "-keepout_instance k1",
@@ -145,3 +146,29 @@ def test_keep_out_margins_per_instance(grid):
                     "-keepout_instance k1 -keep_out_distance {2 0 2 0} -remove"):
         assert "HT4-001" in err(s, f"pg_keepout_margin {options}"), options
     assert "nosuch" in err(s, "pg_keepout_margin -keepout_instance nosuch -remove")
+
+
+def test_inst_spacing_around_every_instance(grid):
+    # no pg_keepout_margin: every instance is kept 1.5 um clear on all four sides by
+    # default, -inst_spacing sets another distance, 0 none
+    s = grid
+    ref = s.db.inst_rows()[0]["ref_cell"]
+    s.eval(f"create_inst -name k1 -ref_cell {ref} -location {{20 11}}")
+    out_of(s)
+    for option, gap in (("", 1.5), ("-inst_spacing 3", 3.0)):
+        s.eval(f"insert_pg_grid -layer IA {option}")
+        assert f"instance(s) by {gap:g} um" in out_of(s)
+        x1, y1, x2, y2 = (float(c) for c in s.eval("get_db inst:k1 .bbox").split())
+        near = [r for r in rects(s) if r[1] < y2 + gap - 1e-6 and r[3] > y1 - gap + 1e-6]
+        assert near, option                   # tracks over it and within gap above / below
+        for r in near:
+            assert r[2] <= x1 - gap + 1e-6 or r[0] >= x2 + gap - 1e-6, (option, r)
+        for g in rects(s):                    # no grid wire nearer than gap on any side
+            dx = max(x1 - g[2], g[0] - x2, 0)
+            dy = max(y1 - g[3], g[1] - y2, 0)
+            assert max(dx, dy) >= gap - 1e-6, (option, g)
+    s.eval("insert_pg_grid -layer IA -inst_spacing 0")
+    assert "kept out of" not in out_of(s)
+    x1, y1, x2, y2 = (float(c) for c in s.eval("get_db inst:k1 .bbox").split())
+    assert any(r[1] < y2 and r[3] > y1 and r[0] == 1 and r[2] == 99 for r in rects(s))
+    assert "-inst_spacing must be" in err(s, "insert_pg_grid -layer IA -inst_spacing -1")

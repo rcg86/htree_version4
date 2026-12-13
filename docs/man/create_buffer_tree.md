@@ -1,17 +1,31 @@
 NAME
-    create_buffer_tree - drive the sinks of an input port through a tree of
-    inverters, keeping their polarity
+    create_buffer_tree - drive the sinks of an input port or an output pin
+    through a tree of inverters, keeping their polarity
 
 SYNOPSIS
-    create_buffer_tree -from <input port> -inverter_ref <lib_cell>
+    create_buffer_tree -from <input port | output pin> -inverter_ref <lib_cell>
                        [-buffer_ref <lib_cell>] -distance <um> [-name <prefix>]
-                       [-topology fishbone | shortest]
+                       [-topology fishbone | shortest] [-location {x y}]
 
 DESCRIPTION
-    Builds a tree of inverters from an input port of the design to the
-    sinks on its net (the input pins on it), so that every end of the
-    port's fanout sees an even number of inversions from the port: the
-    same polarity as at the port, at every end alike.
+    Builds a tree of inverters from an input port of the design, or from
+    an output pin of a cell (a buffer's, say), to the sinks on its net, so
+    that every end of its fanout sees an even number of inversions from
+    it: the same polarity as at the source, at every end alike. Below,
+    "the port" is the source, port or pin.
+
+    The sinks: the input pins on the net, and, from an output pin, the
+    output port of the design whose net it is (a pin that drives a port
+    directly). A sink with no place (an unplaced instance, a port without
+    shapes or location) is left where it is.
+
+    An output port as a sink. A port's net keeps its name, so the cell of
+    the tree before the port drives the port's net (its other sinks go on
+    that net too), and the output pin is taken off it onto a net of its
+    own, <inst>_<pin> (_<n> added when the name is taken), with the first
+    cell of the tree and any unplaced loads. The report says so. A spine
+    net with a port on it is an error (HT4-303). From an input port, an
+    output port on the same net (a feedthrough) is not a sink.
 
     The tree, -topology fishbone (the default): the least total way, so
     the fewest inverters. A trunk the sinks share and a rib off it to
@@ -61,7 +75,7 @@ DESCRIPTION
     cannot have them all even: HT4-304 warns, and its way is made even.
 
     Each cell is a plain instance <prefix>_<n> (-name, default
-    <port>_tree), placed N with its input pin on the tree, then put on a
+    <port>_tree, <inst>_<pin>_tree from a pin), placed N with its input pin on the tree, then put on a
     free site (legalize_placement). Its input goes on the net of the cell
     before it (the port's net for the first); its output drives a net of
     its own, <prefix>_<n>_<output pin>; each sink goes on the net of the
@@ -75,10 +89,21 @@ DESCRIPTION
     (fewest .. most when its ends differ) and its last cell. all_fanout
     lists the paths afterwards.
 
+    -location {x y}: the first cell goes there (its lower-left corner, as
+    create_inst -location) instead of at the source, and the source drives
+    it directly: no cells on the way from the source to it, whatever its
+    length (-distance does not count there). The tree grows from that
+    cell's input pin to the sinks, a cell every -distance um as usual;
+    every sink, even one next to the source, goes through it. The Way
+    column of the report is then from the first cell. legalize_placement
+    still puts the cell on the nearest free site when there are rows.
+
 OPTIONS
-    -from <input port>
-        The input port the tree is driven from (a port: handle or name).
-        It must have a place (shapes or a DEF location).
+    -from <input port | output pin>
+        What the tree is driven from: an input port of the design (port:
+        handle or name), or an output pin of a cell (pin:<inst>/<pin> or
+        <inst>/<pin>), on a net. It must have a place (a port's shapes or
+        DEF location; a pin's placed instance).
     -inverter_ref <lib_cell>
         The library cell of the stages: an inverter.
     -buffer_ref <lib_cell>
@@ -92,8 +117,13 @@ OPTIONS
         The tree: fishbone, the least total way (the fewest inverters), or
         shortest, every sink the shortest way from the port. Default
         fishbone.
+    -location {x y}
+        The lower-left corner, in um, of the first cell of the tree ("x y"
+        or "x,y"). The tree starts there; no cells between the source and
+        it. Default: the first cell at the source.
     -name <prefix>
-        The prefix of the cell names. Default <port>_tree.
+        The prefix of the cell names. Default <port>_tree, or
+        <inst>_<pin>_tree from a pin.
     -help
         Print the definition, usage, options and an example of the command.
 
@@ -109,14 +139,28 @@ EXAMPLES
       s3/A  21.832   0          0        0                - (on the port's net)
     ct_1 ct_2 ct_3 ct_4 ct_5 ct_6 ct_7
 
+    From a buffer's output pin that drives three pins and the output port q:
+    htree> create_buffer_tree -from drv/Y -inverter_ref INV_RP -buffer_ref BUF_RP -distance 30 -name ct
+    create_buffer_tree: pin drv/Y (net q_net) -> 4 sink(s): 10 cell(s), 9 inverter(s) (INV_RP), 1 buffer(s) (BUF_RP), one every 30 um of the tree
+      ...
+      port q on net q_net: driven by ct_7; pin drv/Y drives net drv_Y now
+      Sink    Way      Inverters  Buffers  Inverters after  Last cell
+      s1/A    211.524  8          0        0                ct_9
+      s2/A    223.524  8          0        0                ct_9
+      s3/A    21.532   2          0        0                ct_10
+      port q  189.7    6          1        0                ct_7
+
 ERRORS
-    HT4-001  a required option missing, -from not one port, a -distance
-             that is not a number above 0, or a bad -name
+    HT4-001  a required option missing, -from not one port or pin, a
+             -distance that is not a number above 0, a bad -name, or a
+             -location that is not two numbers
     HT4-022  -from names no port
     HT4-257  a cell is not in the library, or has no SIZE, signal input
              or signal output pin
-    HT4-302  -from is not an input port, or has no place
-    HT4-303  no input pin is on the port's net, or no way inside the
+    HT4-302  -from is not an input port or an output pin, has no place,
+             or (a pin) is on no net
+    HT4-303  no input pin or output port is on the net, the net is a
+             spine net with an output port on it, or no way inside the
              design boundary reaches a sink
     HT4-304  WARN: no placement rows (the cells are not on sites), a cell
              outside the design boundary, a sink whose ends differ in

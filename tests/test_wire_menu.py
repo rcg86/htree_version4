@@ -89,7 +89,8 @@ def test_menu_show_all(shown):
     acts = texts("net_wire:sp_L2_inv1_Y/1")
     assert list(acts)[1:] == ["Select net", "Show only this net",
                               "Check DRC connectivity on this net",
-                              "Route ECO this net (route_net -eco)", "Highlight net", "Show all",
+                              "Route ECO this net (route_net -eco)", "ECO...", "Highlight net",
+                              "Show all",
                               "Deselect all"]
     assert acts["Show all"].isEnabled()
     lines = []

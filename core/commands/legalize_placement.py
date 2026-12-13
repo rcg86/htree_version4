@@ -30,7 +30,8 @@ on it.
 
 -strict: a cell not of a spine also keeps clear of the routing there (stub
 wires and shields, other nets' routes, other cells' straps and pin wires)
-by two pitches of the widest route rule layer (class Routing); a clear site
+by two pitches of the widest route rule layer, counted from the cell's pin
+routes where they reach past it (class Routing); a clear site
 comes before a nearer one, and one with none is listed (HT4-352).
 
 Then the spacing of set_place_constraint: two instances closer than their
@@ -365,6 +366,7 @@ class Routing:
 
     def __init__(self, db, active=True):
         self.db, self.active, self.left = db, active, []
+        self._by_cell = {}               # ref cell -> (dx, dy) pin route reach, see reach
         self.margin, self.grid, self.spine, self.pins, self.boundary = 0.0, {}, set(), {}, []
         if not active:
             return
@@ -392,6 +394,7 @@ class Routing:
         if not self.active or name in self.spine:
             return None
         own = set(self.pins.get(name, {}).values())
+        left, bottom, right, top = self.reach(name)
         cells = {}                       # the other instances' straps and pin wires, as now
         for table in ("strap", "pin_wire"):
             for r in self.db.conn.execute(f"SELECT rect FROM {table} WHERE inst != ? AND "
@@ -399,8 +402,8 @@ class Routing:
                 _put(cells, _rect(r["rect"]), None)
         m = self.margin
 
-        def clear(box):
-            g = (box[0] - m, box[1] - m, box[2] + m, box[3] + m)
+        def clear(box):              # the cell with its pin routes, grown by the margin
+            g = (box[0] - left - m, box[1] - bottom - m, box[2] + right + m, box[3] + top + m)
             if self.boundary and not rect_in_polygon(g, self.boundary):
                 return False             # its pins reach no track inside the die
             for rect, what in _near(self.grid, g):
@@ -410,6 +413,38 @@ class Routing:
                     return False
             return not any(_touch(g, rect) for rect, _ in _near(cells, g))
         return clear
+
+    def reach(self, name):
+        """(left, bottom, right, top): how far the straps and pin wires of
+        instance name go past its cell box, the same both ways in x and in
+        y (a turned cell's are made again mirrored). Those of the instance
+        itself; with none yet (route_pin not run), the most of any instance
+        of the same cell; else nothing."""
+        row = self.db.inst_row(name)
+        if row is None:
+            return (0.0,) * 4
+        own = self._reach_of(row)
+        if own is None:
+            if row["ref_cell"] not in self._by_cell:
+                found = [self._reach_of(r) for r in self.db.conn.execute(
+                    "SELECT * FROM inst WHERE ref_cell = ?", (row["ref_cell"],))]
+                found = [f for f in found if f is not None]
+                self._by_cell[row["ref_cell"]] = (max(f[0] for f in found),
+                                                  max(f[1] for f in found)) if found else (0, 0)
+            own = self._by_cell[row["ref_cell"]]
+        dx, dy = own
+        return (dx, dy, dx, dy)
+
+    def _reach_of(self, row):
+        """(dx, dy) the pin routes of inst row go past its box, or None
+        without any (or unplaced)."""
+        box = None if row["x"] is None else objects.inst_bbox(self.db, row)
+        rects = [_rect(r[0]) for table in ("strap", "pin_wire") for r in self.db.conn.execute(
+            f"SELECT rect FROM {table} WHERE inst = ? AND rect IS NOT NULL", (row["name"],))]
+        if box is None or not rects:
+            return None
+        return (max(0.0, *(max(box[0] - r[0], r[2] - box[2]) for r in rects)),
+                max(0.0, *(max(box[1] - r[1], r[3] - box[3]) for r in rects)))
 
     def report(self, out):
         if not self.active:
