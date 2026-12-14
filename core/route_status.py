@@ -58,9 +58,29 @@ def _stubs_of_leaves(db):
     return found
 
 
-def shape_key(db, table, row, leaves=None):
+def owner_lookup(db):
+    """find(kind, owner, part) -> the row of the wire an auto via sits on
+    (auto_via:<kind>:<owner>/<part>), or None: what shape_key reads with one
+    query per via, read once per table (insert_vias asks for thousands).
+    Good while the wires do not change; the first row of a key is kept, as
+    the query's fetchone gives."""
+    tables = {}
+    keys = {"net_wire": ("net", "seq"), "strap": ("inst", "seq"), "pin_wire": ("inst", "pin")}
+
+    def find(kind, owner, part):
+        if kind not in tables:
+            a, b = keys[kind]
+            found = tables[kind] = {}
+            for r in db.conn.execute(f"SELECT * FROM {kind} ORDER BY id"):
+                found.setdefault((r[a], str(r[b])), r)
+        return tables[kind].get((owner, part))
+    return find
+
+
+def shape_key(db, table, row, leaves=None, find=None):
     """The key of the net or stub a route shape belongs to (see the module
-    docstring), or None for a shape of no net (power, SIGNAL, pg:)."""
+    docstring), or None for a shape of no net (power, SIGNAL, pg:). find
+    (owner_lookup): the rows of the wires auto vias sit on, read once."""
     if table in ("strap", "pin_wire"):
         return row["net"] if row["net"] in netlist.signal_nets(db) else None
     net = row["net"]
@@ -69,7 +89,9 @@ def shape_key(db, table, row, leaves=None):
     if net.startswith("auto_via:"):                 # the shape it sits on
         kind, _, rest = net[len("auto_via:"):].partition(":")
         owner, _, part = rest.rpartition("/")
-        if kind == "net_wire":
+        if find is not None and kind in ("net_wire", "strap", "pin_wire"):
+            r = find(kind, owner, part)
+        elif kind == "net_wire":
             r = db.conn.execute("SELECT * FROM net_wire WHERE net = ? AND seq = ?",
                                 (owner, part)).fetchone()
         else:

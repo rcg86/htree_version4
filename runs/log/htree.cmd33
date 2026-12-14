@@ -1,0 +1,30 @@
+# htree_builder 
+# started 2026-12-13 08:47:04 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+gui_show 
+delete_wire -wires {net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/2}
+delete_wire -wires {net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/3}
+delete_wire -wires {net_wire:ref_clk_ctm3_scp_clk_out_29_clock/2}
+delete_wire -wires {net_wire:ref_clk_ctm3_scp_clk_out_29_clock/3}
+delete_wire -wires {net_wire:ref_clk_ctm3_scp_local_clk_28/2}
+delete_wire -wires {net_wire:ref_clk_ctm3_scp_local_clk_28/3}
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -ver
+write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -overwrite 
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer H1 -top_layer H2
+insert_vias -bottom_layer D12 -top_layer H2
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+optimize_pg_connection -extend 5 -inst [get_db insts]
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer H1 -top_layer H2
+insert_vias -bottom_layer D12 -top_layer H2
+delete_wire -wires {net_wire:pg_grid:IB/4}
+delete_wire -wires {net_wire:pg_grid:IB/37}
+delete_wire -wires {net_wire:pg_grid:IB/3}
+delete_wire -wires {net_wire:pg_grid:IA/2416}
+delete_wire -wires {net_wire:pg_grid:IB/2}
+delete_wire -wires {net_wire:pg_grid:IB/1}
+insert_vias -bottom_layer IA -top_layer IB -nets {VDD_SOC VSS} 
+exit
+# ended 2026-12-13 10:07:32

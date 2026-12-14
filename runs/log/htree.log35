@@ -1,0 +1,389 @@
+# htree_builder 
+# started 2026-12-13 22:27:52 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+Log: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.log35
+Commands: /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/log/htree.cmd35
+htree> 
+htree> read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+Database read from '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db'
+  Tech              : ln04lpp_tech_18M_3Mx_2Fx_7Dx_2Hx_2Gx_2Iz_LB_3MIM.big.die.lef (21 layers: D12 DH H1 N1 H2 HG G1 T1 G2 GI IA II II_PM II_QM_BOT PM HM_PM QM II_QM_TOP HM II_HM IB)
+  Library           : 1 LEF file(s), 6 cells
+  Spine specs       : custom_spine_4000 custom_spine_h5p2 custom_spine_v5p2
+  Design            : cf999 (110728 ports, 56 track patterns)
+  Track assignments : IA IB
+  Route rules       : rule1
+  Spines            : mgt_clk_spine_ver_main mgt_clk_spine_bot mgt_clk_spine_top soc_clk_spine_ver_main soc_clk_bot soc_clk_top mgt_clk_hor1 mgt_clk_hor2 mgt_clk_hor3 mgt_clk_hor4 mgt_clk_hor5 soc_clk_hor1 soc_clk_hor2 soc_clk_hor3 soc_clk_hor4 soc_clk_hor5
+  Via definitions   : 206
+  Instances         : 296
+  Connections       : 224 pin(s) set by connect_pin or disconnect_pin, not in the loads of a spine net
+htree> gui_show 
+GUI opened. Commands typed here update the layout.
+[KSelection cleared
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {9.84 10080.272} FN  bbox {9.84 10080.272 12.96 10082.05}
+[KSelection cleared
+[KSelected pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y  net mgt_clk_ctm2_tlp_clk_out_31_clock  layer H2  rect {11.537 10080.46 11.983 10081.796}  width 0.446  to strap:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/None
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {9.84 10080.272} FN  bbox {9.84 10080.272 12.96 10082.05}
+htree> legalize_placement -inst [get_db selected.name]
+legalize_placement: 0 instance(s) moved onto sites (up to 0 um), 1 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+[KSelection cleared
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {9.84 10080.272} FN  bbox {9.84 10080.272 12.96 10082.05}
+
+-dump       -help       -inst       -layer      -nets       -overwrite  -spacing    -spec       -spec_name  -width
+
+-spec       -spec_name
+htree> route_pin -inst [get_db selected] -spec_name horizontal_routing
+Pin wires of inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VDD  VDD_SOC  x 12.363 .. 12.773, y 10080 .. 10081.685
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VSS  VSS      x 10.747 .. 11.157, y 10080.623 .. 10083.6
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A    SIGNAL   x 10.027 .. 10.437, y 10080.62 .. 10082.16
+    pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y    SIGNAL   x 11.537 .. 11.983, y 10078.56 .. 10081.796
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 10080.36 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 10083.24 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's route wire on IA at y 10081.8 (joined there, no route); Y (from the left): pin wire on to IA y 10078.92
+  on their nets (netlist): A mgt_clk_hor1_mirror_L3_inv1_Y, Y mgt_clk_ctm2_tlp_clk_out_31_clock
+  H1 under each of the 4 pin wire(s), the cell's height (y 10080.272 .. 10082.05): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 3 via(s) inserted, 0 crossing(s) with their via already
+pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VDD pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/VSS pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/A pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+[KSelection cleared
+[KSelected inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {9.84 10080.272} FN  bbox {9.84 10080.272 12.96 10082.05}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .straps]]
+htree> get_db selected
+inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+
+-eco                   -force                 -guide_weight          -help                  -max_routing_distance  -min_routing_distance  -net                   -rule
+-shield                -shield_nets           -via_weight
+
+-eco                   -force                 -guide_weight          -help                  -max_routing_distance  -min_routing_distance  -rule                  -shield
+-shield_nets           -via_weight
+htree> route_net -net mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1
+**ERROR: (HT4-170): route_net: no net 'mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock' (get_db nets lists the nets of the spines; the net of a pin: get_db pin:<inst>/<pin> .net)
+htree> get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock_Y
+htree> 
+htree> get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> get_db ports mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> 
+[KSelection cleared
+[KSelected pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y  net mgt_clk_ctm2_tlp_clk_out_31_clock  layer H2  rect {11.537 10078.56 11.983 10081.796}  width 0.446  to strap:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/None
+htree> get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock
+net:mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> 
+
+-eco                   -force                 -guide_weight          -help                  -max_routing_distance  -min_routing_distance  -shield                -shield_nets
+-via_weight
+htree> route_net -net mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1 
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-176): mgt_clk_ctm2_tlp_clk_out_31_clock: port mgt_clk_ctm2_tlp_clk_out_31_clock is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_tlp_clk_out_31_clock: the route ends at the track crossing nearest port mgt_clk_ctm2_tlp_clk_out_31_clock at least 1 um from it, {1.8 10067.4} on IA and IB, 2.492 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_tlp_clk_out_31_clock: 2 wires, track length 20.16 um + 0 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y (pin wire, from the side): connected on its pin wire, along the track at {10.44 10078.92}
+    load port mgt_clk_ctm2_tlp_clk_out_31_clock: ends near the port, not connected at {1.8 10067.4}
+    now net mgt_clk_ctm2_tlp_clk_out_31_clock: pin_wire:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 1 via(s)
+net:mgt_clk_ctm2_tlp_clk_out_31_clock
+htree> 
+htree> 
+htree> 
+[KSelected net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/2  wire  layer IB  rect {1.44 10067.04 2.16 10079.28}  0.72 x 12.24
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/2}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/3  cross  layer IA/IB  rect {1.44 10078.56 2.16 10079.28}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/3}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelection cleared
+htree> promote_port_to_layer -help
+NAME
+    promote_port_to_layer - put ports of the design on a routing layer,
+    a given width wide
+
+SYNOPSIS
+    promote_port_to_layer -port <ports> -layer <layer> -width <um>
+                          [-snap_to_track]
+    promote_port_to_layer -extend_direction <left|right|top|down>
+                          [-wire <wire>] [-port <port>] [-layer <layer>]
+                          [-width <um>] [-pull_back <um>]
+
+DESCRIPTION
+    Replaces the shapes of each port given (DEF PINS) with one rectangle
+    on -layer, so a route on that layer can reach it. A port on a layer
+    below the route rule's is left to the top level by route_net: the
+    route stops at least 1 um from it, not connected (HT4-266). Promoted
+    to one of the rule's layers, the route ends on it, connected.
+
+OPTIONS
+    -port <ports>
+        The ports, as a Tcl list of names or port:<design>/<name>
+        handles (get_db ports). Required.
+    -layer <layer>
+        A routing layer of the tech. Required.
+    -width <um>
+        The width of the new shape across the layer's direction, in
+        microns, above 0. Required.
+    -snap_to_track
+        Put the port's centre line on the nearest signal track of the
+        layer. Default: centred where the old shapes were.
+    -extend_direction <left|right|top|down>
+        Stretch the wire to the design boundary that way and put the
+        port at its end (see above). -port, -layer and -width are then
+        optional.
+    -wire <wire>
+        With -extend_direction: the wire (net_wire: handle). Default:
+        the one wire selected.
+    -layer <layer>
+        With -extend_direction: the port's layer. Default: the wire's.
+        Another layer: the wire stops -pull_back short of the boundary
+        and the port reaches it by vias (see above).
+    -pull_back <um>
+        With -extend_direction and a -layer other than the wire's: how
+        far short of the boundary the wire stops, 0 or more. Default 1.
+        0: the wire runs to the boundary, the port is the overlap only.
+    -help
+        Print the definition, usage, options and an example of the command.
+
+EXAMPLE
+    htree> promote_port_to_layer -port mgt_clk_ctm2_iose_local_clk_25 -layer IB -width 0.72
+    promote_port_to_layer: port mgt_clk_ctm2_iose_local_clk_25: on IB at {5559.838 0 5560.558 0.72}, 0.72 x 0.72 (was D12 {5560.138 0 5560.258 0.09175})
+    port:cf999/mgt_clk_ctm2_iose_local_clk_25
+
+Run 'man promote_port_to_layer' for the full manual page.
+[KSelected net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/1  wire  layer IA  rect {1.44 10078.56 11.983 10079.28}  0.72 x 10.543
+htree> #promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire 
+htree> get_db selected
+net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/1
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire mgt_clk_ctm2_tlp_clk_out_31_clock/1 -pull_back 1
+**ERROR: (HT4-220): promote_port_to_layer: 'mgt_clk_ctm2_tlp_clk_out_31_clock/1' is not a route wire (net_wire:, strap:, pin_wire: or via: handles; get_db selected)
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/1 left edge 1.44 -> 1 (longer by 0.44), 1 um short of the design boundary (0), for the vias to the port on G1
+insert_vias: G1 to IA in {1 10078.56 1.72 10079.28}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : mgt_clk_ctm2_tlp_clk_out_31_clock(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port mgt_clk_ctm2_tlp_clk_out_31_clock: on G1 at {0 10078.56 1.72 10079.28}, 1.72 x 0.72 (was D11 {0 10068.078 0.09175 10068.198}), at the left end of net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/1
+  net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/5 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/1: via:mgt_clk_ctm2_tlp_clk_out_31_clock/8 via:mgt_clk_ctm2_tlp_clk_out_31_clock/9
+port:cf999/mgt_clk_ctm2_tlp_clk_out_31_clock
+[KSelection cleared
+[KSelected net_wire:soc_clk_ctm4_tlp_clk_out_31_clock/2  wire  layer IA  rect {1.44 10069.92 5.04 10070.64}  0.72 x 3.6
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:soc_clk_ctm4_tlp_clk_out_31_clock/2 left edge 1.44 -> 1 (longer by 0.44), 1 um short of the design boundary (0), for the vias to the port on G1
+insert_vias: G1 to IA in {1 10069.92 1.72 10070.64}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : soc_clk_ctm4_tlp_clk_out_31_clock(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port soc_clk_ctm4_tlp_clk_out_31_clock: on G1 at {0 10069.92 1.72 10070.64}, 1.72 x 0.72 (was D11 {0 10069.902 0.09175 10070.022}), at the left end of net_wire:soc_clk_ctm4_tlp_clk_out_31_clock/2
+  net_wire:soc_clk_ctm4_tlp_clk_out_31_clock/7 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:soc_clk_ctm4_tlp_clk_out_31_clock/2: via:soc_clk_ctm4_tlp_clk_out_31_clock/10 via:soc_clk_ctm4_tlp_clk_out_31_clock/11
+port:cf999/soc_clk_ctm4_tlp_clk_out_31_clock
+[KSelection cleared
+[KSelected net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/1  wire  layer IA  rect {1.44 10067.04 10.243 10067.76}  0.72 x 8.803
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/1 left edge 1.44 -> 1 (longer by 0.44), 1 um short of the design boundary (0), for the vias to the port on G1
+insert_vias: G1 to IA in {1 10067.04 1.72 10067.76}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : ref_clk_ctm3_tlp_clk_out_31_clock(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port ref_clk_ctm3_tlp_clk_out_31_clock: on G1 at {0 10067.04 1.72 10067.76}, 1.72 x 0.72 (was D11 {0 10068.838 0.09175 10068.958}), at the left end of net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/1
+  net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/5 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:ref_clk_ctm3_tlp_clk_out_31_clock/1: via:ref_clk_ctm3_tlp_clk_out_31_clock/8 via:ref_clk_ctm3_tlp_clk_out_31_clock/9
+port:cf999/ref_clk_ctm3_tlp_clk_out_31_clock
+[KSelection cleared
+[KSelected net_wire:mgt_clk_ctm2_eyp1_local_clk_28/1  wire  layer IA  rect {15.84 8765.28 32.143 8766}  0.72 x 16.303
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:mgt_clk_ctm2_eyp1_local_clk_28/1 left edge 15.84 -> 14.68 (longer by 1.16), 1 um short of the design boundary (13.68), for the vias to the port on G1
+insert_vias: G1 to IA in {14.68 8765.28 15.4 8766}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : mgt_clk_ctm2_eyp1_local_clk_28(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port mgt_clk_ctm2_eyp1_local_clk_28: on G1 at {13.68 8765.28 15.4 8766}, 1.72 x 0.72 (was D11 {13.68 8752.138 13.77175 8752.258}), at the left end of net_wire:mgt_clk_ctm2_eyp1_local_clk_28/1
+  net_wire:mgt_clk_ctm2_eyp1_local_clk_28/5 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:mgt_clk_ctm2_eyp1_local_clk_28/1: via:mgt_clk_ctm2_eyp1_local_clk_28/8 via:mgt_clk_ctm2_eyp1_local_clk_28/9
+Selection cleared
+port:cf999/mgt_clk_ctm2_eyp1_local_clk_28
+[KSelected net_wire:soc_clk_ctm4_eyp1_local_clk_28/2  wire  layer IA  rect {15.84 8750.88 19.44 8751.6}  0.72 x 3.6
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:soc_clk_ctm4_eyp1_local_clk_28/2 left edge 15.84 -> 14.68 (longer by 1.16), 1 um short of the design boundary (13.68), for the vias to the port on G1
+insert_vias: G1 to IA in {14.68 8750.88 15.4 8751.6}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : soc_clk_ctm4_eyp1_local_clk_28(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port soc_clk_ctm4_eyp1_local_clk_28: on G1 at {13.68 8750.88 15.4 8751.6}, 1.72 x 0.72 (was D11 {13.68 8751.378 13.77175 8751.498}), at the left end of net_wire:soc_clk_ctm4_eyp1_local_clk_28/2
+  net_wire:soc_clk_ctm4_eyp1_local_clk_28/7 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:soc_clk_ctm4_eyp1_local_clk_28/2: via:soc_clk_ctm4_eyp1_local_clk_28/10 via:soc_clk_ctm4_eyp1_local_clk_28/11
+port:cf999/soc_clk_ctm4_eyp1_local_clk_28
+[KSelected inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {12.72 3446.808} FN  bbox {12.72 3446.808 15.84 3448.586}
+htree> legalize_placement -inst [get_db selected.name]
+legalize_placement: 0 instance(s) moved onto sites (up to 0 um), 1 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+
+-dump       -help       -inst       -layer      -nets       -overwrite  -spacing    -spec       -spec_name  -width
+htree> route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+Pin wires of inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VDD  VDD_SOC  x 15.243 .. 15.653, y 3444.48 .. 3448.221
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VSS  VSS      x 13.627 .. 14.037, y 3447.159 .. 3448.426
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A    SIGNAL   x 12.907 .. 13.317, y 3445.92 .. 3448.252
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y    SIGNAL   x 14.417 .. 14.863, y 3446.996 .. 3449.52
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 3444.84 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 3447.72 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's route wire on IA at y 3446.28 (joined there, no route); Y (from the left): pin wire on to IA y 3449.16
+  on their nets (netlist): A mgt_clk_hor4_mirror_L3_inv1_Y, Y mgt_clk_ctm2_scp_local_clk_20
+  H1 under each of the 4 pin wire(s), the cell's height (y 3446.808 .. 3448.586): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 3 via(s) inserted, 0 crossing(s) with their via already
+pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VDD pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VSS pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/A pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y
+[KSelection cleared
+[KSelected pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/VDD  net VDD_SOC  layer H2  rect {15.243 3444.48 15.653 3448.221}  width 0.41  to strap:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/None
+[Kdeselect_obj -all
+[KSelection cleared
+[KSelected inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {12.72 3446.808} FN  bbox {12.72 3446.808 15.84 3448.586}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+  nothing to route: no net open or shorted
+[K##cmd (route_net -eco -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1)
+[KSelection cleared
+htree> route_net -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-176): mgt_clk_ctm2_scp_local_clk_20: port mgt_clk_ctm2_scp_local_clk_20 is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_scp_local_clk_20: the route ends at the track crossing nearest port mgt_clk_ctm2_scp_local_clk_20 at least 1 um from it, {1.8 3431.88} on IA and IB, 2.756 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_scp_local_clk_20: 2 wires, track length 28.8 um + 0 um from the tracks to the strap centres, 1 layer change(s), 2 crossing box(es)
+    driver mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y (pin wire, from the side): connected on its pin wire, along the track at {13.32 3449.16}
+    load port mgt_clk_ctm2_scp_local_clk_20: ends near the port, not connected at {1.8 3431.88}
+    now net mgt_clk_ctm2_scp_local_clk_20: pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 1 via(s)
+net:mgt_clk_ctm2_scp_local_clk_20
+[KSelected net_wire:mgt_clk_ctm2_scp_local_clk_20/2  wire  layer IB  rect {1.44 3431.52 2.16 3449.52}  0.72 x 18.0
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/2}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelection cleared
+[KSelected net_wire:mgt_clk_ctm2_scp_local_clk_20/3  cross  layer IA/IB  rect {1.44 3448.8 2.16 3449.52}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/3}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelection cleared
+[KSelected inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {23.1 3446.808} FN  bbox {23.1 3446.808 26.22 3448.586}
+htree> legalize_placement -inst [get_db selected.name ]
+legalize_placement: 0 instance(s) moved onto sites (up to 0 um), 1 already legal, 0 fixed (not moved)
+legalize_placement: placement constraints met (1 cell(s))
+legalize_placement: pin access: every signal pin of the 1 instance(s) has a track to be reached on
+
+-dump       -help       -layer      -nets       -overwrite  -spacing    -spec       -spec_name  -width
+htree> route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+Pin wires of inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock (INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04) on H2, no straps (pins.horizontal_layer none) (spec horizontal_routing)
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/VDD  VDD_SOC  x 25.623 .. 26.033, y 3444.48 .. 3448.221
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/VSS  VSS      x 24.007 .. 24.417, y 3447.159 .. 3448.426
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/A    SIGNAL   x 23.287 .. 23.697, y 3447.156 .. 3449.52
+    pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/Y    SIGNAL   x 24.797 .. 25.243, y 3445.92 .. 3448.332
+  pins on to IA tracks: VDD: pin wire on to the VDD_SOC track IA y 3444.84 (insert_pg_grid, insert_vias join it); VSS: pin wire on to the VSS track IA y 3447.72 (insert_pg_grid, insert_vias join it); A: pin wire on to its net's route wire on IA at y 3449.16 (joined there, no route); Y (from the left): pin wire on to IA y 3446.28
+  on their nets (netlist): A mgt_clk_hor4_mirror_L3_inv1_Y, Y mgt_clk_ctm2_scp_clk_out_29_clock
+  H1 under each of the 4 pin wire(s), the cell's height (y 3446.808 .. 3448.586): H1 between D12 and H2
+route_pin: insert_vias -bottom_layer H2 -top_layer IA over the instance(s): 3 via(s) inserted, 0 crossing(s) with their via already
+pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/VDD pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/VSS pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/A pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/Y
+[KSelection cleared
+[KSelected inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock  INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04  at {23.1 3446.808} FN  bbox {23.1 3446.808 26.22 3448.586}
+[Kselect_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .straps]]
+[Kroute_net -eco -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+route_net: -eco: 1 net(s) checked (check_drc: signal opens and shorts): 0 open; each is completed from what it has, its shapes kept
+  nothing to route: no net open or shorted
+[K##cmd (route_net -eco -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1)
+htree> route_net -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+route_net: rule rule1: IA horizontal (width 0.72, spacing 0.72), IB vertical (width 0.72, spacing 0.72); a layer change costs 5 um
+**WARN: (HT4-176): mgt_clk_ctm2_scp_clk_out_29_clock: port mgt_clk_ctm2_scp_clk_out_29_clock is beyond the signal tracks (IB x 1.8 .. 5704.2); its end is taken from the last track
+**WARN: (HT4-266): mgt_clk_ctm2_scp_clk_out_29_clock: the route ends at the track crossing nearest port mgt_clk_ctm2_scp_clk_out_29_clock at least 1 um from it, {1.8 3429} on IA and IB, 2.052 um from the centre of the port (shapes on D11); it is not connected to the port: left to the top level (route_net makes no wire or via down to a port; promote_port_to_layer puts the port on a routing layer)
+  mgt_clk_ctm2_scp_clk_out_29_clock: 4 wires, track length 37.44 um + 0 um from the tracks to the strap centres, 3 layer change(s), 4 crossing box(es)
+    driver mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/Y (pin wire, from the side): connected on its pin wire, along the track at {21.96 3446.28}
+    load port mgt_clk_ctm2_scp_clk_out_29_clock: ends near the port, not connected at {1.8 3429}
+    now net mgt_clk_ctm2_scp_clk_out_29_clock: pin_wire:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock/Y
+route_net: via definitions given to 1 net(s) (assign_via_for_route lists them, and changes them):
+  G1/G2  T1_HV_0_45_45_0_T1  1 net(s), 1 via(s)
+  G2/IA  GI_VV_72_18_72_18_GI  1 net(s), 1 via(s)
+  H2/G1  HG_VH_45_18_18_45_HG  1 net(s), 1 via(s)
+  IA/IB  II_HV_18_72_72_18_II  1 net(s), 3 via(s)
+net:mgt_clk_ctm2_scp_clk_out_29_clock
+[KSelected net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/3  wire  layer IB  rect {1.44 3428.64 2.16 3440.88}  0.72 x 12.24
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/3}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelected net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/5  cross  layer IA/IB  rect {1.44 3440.16 2.16 3440.88}  0.72 x 0.72
+[Kdelete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/5}
+delete_wire: deleted 1 wire(s)
+  delete_wire -undo puts them back
+[KSelection cleared
+htree> history
+ 1  read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+ 2  gui_show 
+ 3  legalize_placement -inst [get_db selected.name]
+ 4  route_pin -inst [get_db selected] -spec_name horizontal_routing
+ 5  select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .straps]]
+ 6  get_db selected
+ 7  route_net -net mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1
+ 8  get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+ 9  get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock_Y
+10  get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+11  get_db ports mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+12  get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock
+13  route_net -net mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1 
+14  delete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/2}
+15  delete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/3}
+16  promote_port_to_layer -help
+17  #promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire 
+18  get_db selected
+19  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire mgt_clk_ctm2_tlp_clk_out_31_clock/1 -pull_back 1
+20  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+21  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+22  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+23  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+24  promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+25  legalize_placement -inst [get_db selected.name]
+26  route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+27  deselect_obj -all
+28  select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .straps]]
+29  route_net -eco -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+30  route_net -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+31  delete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/2}
+32  delete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/3}
+33  legalize_placement -inst [get_db selected.name ]
+34  route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+35  select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .straps]]
+36  route_net -eco -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+37  route_net -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+38  delete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/3}
+39  delete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/5}
+htree> #promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+[KSelected net_wire:mgt_clk_ctm2_scp_local_clk_20/1  wire  layer IA  rect {1.44 3448.8 14.863 3449.52}  0.72 x 13.423
+htree> promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer: net_wire:mgt_clk_ctm2_scp_local_clk_20/1 left edge 1.44 -> 1 (longer by 0.44), 1 um short of the design boundary (0), for the vias to the port on G1
+insert_vias: G1 to IA in {1 3448.8 1.72 3449.52}: 1 crossing(s) of wires of one net
+  Inserted      : 2 via(s) at 1 crossing(s) (cut layers T1 GI)
+  Nets          : mgt_clk_ctm2_scp_local_clk_20(1)
+  Definitions   : T1_VIAGEN_2x2_45_0_45_45(1) GI_VIAGEN_1x1_72_18_72_18(1)
+promote_port_to_layer: port mgt_clk_ctm2_scp_local_clk_20: on G1 at {0 3448.8 1.72 3449.52}, 1.72 x 0.72 (was D11 {0 3432.822 0.09175 3432.942}), at the left end of net_wire:mgt_clk_ctm2_scp_local_clk_20/1
+  net_wire:mgt_clk_ctm2_scp_local_clk_20/5 on G1 under the port; 2 via(s) from G1 to IA where it overlaps net_wire:mgt_clk_ctm2_scp_local_clk_20/1: via:mgt_clk_ctm2_scp_local_clk_20/8 via:mgt_clk_ctm2_scp_local_clk_20/9
+port:cf999/mgt_clk_ctm2_scp_local_clk_20
+[KSelection cleared
+[KSelection cleared
+
+dbs/completed_base.db                                          dbs/dec_10_refix_spine_connection.db                           dbs/dec_12.db
+dbs/dec13_done_1.db                                            dbs/dec13_done_2.db                                            dbs/dec13_done_3.db
+dbs/dec13_done_4.db                                            dbs/dec13_done_5.db                                            dbs/dec13_done_6_final.db
+dbs/dec_13_drc_fixed_ref_clk_built_12_clk_ot_done.db           dbs/dec_13_drc_fixed_ref_clk_built_2_clk_ot_done.db            dbs/dec_13_drc_fixed_ref_clk_built_4_clk_ot_done.db
+dbs/dec_13_drc_fixed_ref_clk_built_7_clk_ot_done.db            dbs/dec_13_drc_fixed_ref_clk_built_9_clk_ot_done.db            dbs/dec_13_drc_fixed_ref_clk_built.db
+dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_done.db          dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_3_done.db    dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_9_done.db
+dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db  dbs/dec_13_drc_fixed_ref_clk_routed_on_final.db                dbs/dec_13_drc_fixed_ref_clk_routed_vertical_hor1_on_final.db
+dbs/dec_13_drc_fixed_ref_clk_routed_vertical_on_final.db       dbs/dec_13_drc_fixed_to_innovus.db                             dbs/dec_13_drc_fixed_to_innovus_final.db
+dbs/fix_completed.db                                           dbs/opens.db                                                   dbs/spine_completed.db
+dbs/spine_completed_no_connect.db                              dbs/spine_connection_to_port.enc                               dbs/spine_dec13_beofre_port_conn.enc
+htree> write_db dbs/dec14_port_extended_route_completed.db
+Database written to '/proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs/dbs/dec14_port_extended_route_completed.db'
+[KSelection cleared
+[KSelected net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/1  wire  layer IA  rect {1.44 3440.16 16.56 3440.88}  0.72 x 15.12
+[KSelection cleared
+[KSelection cleared
+[KSelected net_wire:mgt_clk_ctm2_scp_local_clk_20/5  wire  layer G1  rect {0 3448.8 1.72 3449.52}  0.72 x 1.72
+[KSelected net_wire:mgt_clk_ctm2_scp_local_clk_20/1  wire  layer IA  rect {1 3448.8 14.863 3449.52}  0.72 x 13.863
+[KSelection cleared
+[KSelection cleared
+[KSelection cleared
+[KSelection cleared

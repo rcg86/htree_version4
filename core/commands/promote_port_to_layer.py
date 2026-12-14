@@ -21,6 +21,17 @@ rule's layers the route ends on it, connected, where it ended near the port,
 not connected (HT4-266), before. write_def writes the promoted ports in
 PINS, with their new shape and layer in place of the old. read_def of the
 design gives the port its old shapes again (and write_def leaves it out).
+
+-extend_direction <left|right|top|down>: a route wire of the port's net
+(-wire, else the one wire selected) is stretched along itself to the design
+boundary in that direction, as stretch_wire does (auto vias, fixed nets
+left as they are), and the port is put at that end: on the wire's layer, a
+square as wide as the wire (or -width), on the wire's centre line, its
+outer edge on the boundary. The port defaults to the port of the wire's
+net. Shapes of other nets the stretch runs over are warned (HT4-360).
+
+    promote_port_to_layer -wire net_wire:clk_in/3 -extend_direction top
+    promote_port_to_layer -extend_direction left            (the selected wire)
 """
 
 from core import objects, vias
@@ -32,18 +43,36 @@ from core.placement import rect_in_polygon
 NAME = "promote_port_to_layer"
 SUMMARY = "Put ports of the design on a routing layer, a given width wide"
 # Options and their kind (value | flag), also used by <tab> completion.
-OPTIONS = {"-port": "value", "-layer": "value", "-width": "value", "-snap_to_track": "flag"}
-USAGE = "promote_port_to_layer -port <ports> -layer <layer> -width <um> [-snap_to_track]"
+OPTIONS = {"-port": "value", "-layer": "value", "-width": "value", "-snap_to_track": "flag",
+           "-wire": "value", "-extend_direction": "value", "-pull_back": "value"}
+USAGE = ("promote_port_to_layer -port <ports> -layer <layer> -width <um> [-snap_to_track]"
+         "  |  promote_port_to_layer -extend_direction <left|right|top|down> [-wire <wire>] "
+         "[-port <port>] [-layer <layer>] [-width <um>] [-pull_back <um>]")
+# -extend_direction: the edge of the wire that moves (stretch_wire's names)
+DIRECTIONS = {"left": "left", "right": "right", "top": "top", "up": "top",
+              "down": "bottom", "bottom": "bottom"}
 
 NO_PORT = 315
 BAD_LAYER = 316
 OUTSIDE = 317                # WARN: the new shape is not inside the design boundary
 FAR_TRACK = 318              # WARN: -snap_to_track moved a port more than a track pitch
+NOT_EXTENDED = 359           # -extend_direction: the wire / port / direction do not fit
+OVER_OTHERS = 360            # WARN: the stretched wire runs over shapes of other nets
+NO_VIA = 361                 # WARN: no via fits between the wire and the port's layer
+PULL_BACK = 1.0              # -pull_back default: -layer not the wire's, the wire stops
+                             # this short of the boundary
+OVERLAP_TRIES = 4            # the overlap for the vias: up to this many wire widths
+TOL = 1e-6
 
 
 def run(session, argv):
     opts, _ = parse_options(NAME, argv, OPTIONS)
     db, out = session.db, session.out
+    if "-extend_direction" in opts:
+        return _extend(session, opts)
+    for option in ("-wire", "-pull_back"):
+        if option in opts:
+            raise HtreeError(1, f"{NAME}: {option} goes with -extend_direction. Usage: {USAGE}")
     missing = [o for o in ("-port", "-layer", "-width") if o not in opts]
     if missing:
         raise HtreeError(1, f"{NAME}: {' '.join(missing)} required. Usage: {USAGE}")
@@ -152,3 +181,252 @@ def _ports(session, text):
                              f"lists them)")
         names += [name] if name not in names else []
     return names
+
+
+def _extend(session, opts):
+    """-extend_direction: the wire stretched to the boundary, the port at its end."""
+    from core import auto_via, route_status
+    from core.commands import stretch_wire
+    from core.commands.move_wire import check_tracks, rect_of, rect_text, wire_rows
+    db, out = session.db, session.out
+    word = opts["-extend_direction"].lower()
+    if word not in DIRECTIONS:
+        raise HtreeError(1, f"{NAME}: -extend_direction must be left, right, top or down, got "
+                         f"'{opts['-extend_direction']}'")
+    if opts["-snap_to_track"]:
+        raise HtreeError(1, f"{NAME}: -snap_to_track does not go with -extend_direction (the "
+                         f"port goes on the wire's centre line)")
+    edge = DIRECTIONS[word]
+    objects.require_tech(db)
+    if "-wire" in opts:
+        text = opts["-wire"]
+    else:
+        picked = [h for h in objects.selected(db) if objects.is_handle(h)
+                  and objects.obj_type(h) in objects.WIRE_TABLES]
+        if len(picked) != 1:
+            raise HtreeError(1, f"{NAME}: -extend_direction: give -wire, or select one wire "
+                             f"({len(picked)} selected)")
+        text = picked[0]
+    rows = wire_rows(session, text, NAME)
+    if len(rows) != 1:
+        raise HtreeError(1, f"{NAME}: -extend_direction: one wire at a time, got {len(rows)}")
+    handle, table, row = rows[0]
+    layer = row["layer"]
+    if table != "net_wire" or "/" in layer or row["kind"] in ("via", "insert_via", "pin_layer"):
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: {handle} is not a route wire of a net (a "
+                         f"net_wire: on one layer; not a strap, pin wire, crossing box or via)")
+    net = auto_via.electrical(table, row)
+    if net != row["net"]:
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: {handle} is a shield or power extension "
+                         f"({net}), not a wire of the net {row['net']}")
+    port_layer = opts["-layer"].removeprefix("layer:") if "-layer" in opts else layer
+    if vias.tech_layers(db).get(port_layer, (0, ""))[1] != "routing":
+        raise HtreeError(BAD_LAYER, f"{NAME}: -layer '{port_layer}' is not a routing layer of "
+                         f"the tech (get_db layers .name)")
+    pull_back = PULL_BACK
+    if "-pull_back" in opts:
+        if port_layer == layer:
+            raise HtreeError(1, f"{NAME}: -pull_back goes with a -layer other than the wire's "
+                             f"({layer}): on its own layer the wire runs to the boundary")
+        try:
+            pull_back = float(opts["-pull_back"])
+        except ValueError:
+            pull_back = -1.0
+        if not pull_back >= 0:
+            raise HtreeError(1, f"{NAME}: -pull_back must be a length in um, 0 or more, got "
+                             f"'{opts['-pull_back']}'")
+    rect = rect_of(row)
+    horizontal = edge in ("left", "right")
+    direction = (db.layer_row(layer)["direction"] or "").lower() if db.layer_row(layer) else ""
+    along = direction if direction in ("horizontal", "vertical") else \
+        ("horizontal" if rect[2] - rect[0] >= rect[3] - rect[1] else "vertical")
+    if (along == "horizontal") != horizontal:
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: {handle} is a {along} wire ({layer}): it is "
+                         f"stretched {'left or right' if along == 'horizontal' else 'top or down'}"
+                         f", not {word}")
+    # the port: given (on the wire's net), else the wire's net's
+    if "-port" in opts:
+        names = _ports(session, opts["-port"])
+        if len(names) != 1:
+            raise HtreeError(1, f"{NAME}: -extend_direction: one port, at the end of the wire")
+        name = names[0]
+        from core import netlist
+        if netlist.port_net(db, name) != row["net"]:
+            raise HtreeError(NOT_EXTENDED, f"{NAME}: port {name} is on net "
+                             f"{netlist.port_net(db, name)}, not on the wire's net {row['net']}")
+    else:
+        port = db.port_of_net(row["net"]) if db.has_design() else None
+        if port is None:
+            raise HtreeError(NO_PORT, f"{NAME}: net {row['net']} of {handle} has no port "
+                             f"(give -port)")
+        name = port["name"]
+    across = (rect[3] - rect[1]) if horizontal else (rect[2] - rect[0])
+    width = across
+    if "-width" in opts:
+        try:
+            width = float(opts["-width"])
+        except ValueError:
+            width = -1.0
+        if not width > 0:
+            raise HtreeError(1, f"{NAME}: -width must be a width in um above 0, got "
+                             f"'{opts['-width']}'")
+    boundary = [float(v) for v in (db.design_row()["boundary"] or "").split()] \
+        if db.has_design() else []
+    if len(boundary) < 8:
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: no design boundary (DIEAREA) to extend to")
+    to = boundary_hit(boundary, word, rect)
+    if to is None:
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: {handle} {{{row['rect']}}}: no boundary edge "
+                         f"{word} of it (is it inside the design?)")
+    if route_status.fixed_shapes(db, rows):
+        route_status.skip(NAME, "wire(s) of fixed nets", [handle], out)
+        return ""
+    k = stretch_wire.EDGES[edge]
+    inward = 1 if k < 2 else -1          # from the boundary into the design
+    other_layer = port_layer != layer
+    end = to + inward * pull_back if other_layer else to
+    old = rect[k]
+    new = list(rect)
+    new[k] = end
+    if new[2] - new[0] < TOL or new[3] - new[1] < TOL:
+        raise HtreeError(NOT_EXTENDED, f"{NAME}: {handle} {{{row['rect']}}} lies within "
+                         f"{_num(pull_back)} um of the boundary: nothing is left of it once "
+                         f"pulled back")
+    if abs(end - old) > TOL:
+        longer = (end - old) * -inward > 0
+        db.set_wire_rect(table, row["id"], rect_text(new))
+        added, dropped = auto_via.after_stretch(db, handle, rect, tuple(new))
+        where = (f"{_num(pull_back)} um short of the design boundary ({_num(round(to, 6))}), "
+                 f"for the vias to the port on {port_layer}") if other_layer \
+            else "to the design boundary"
+        info(f"{NAME}: {handle} {edge} edge {_num(round(old, 6))} -> {_num(round(end, 6))} "
+             f"({'longer' if longer else 'shorter'} by {_num(round(abs(end - old), 6))}), "
+             f"{where}", out)
+        for text in added:
+            info(f"  auto via {text}", out)
+        if dropped:
+            info(f"  auto via(s) no longer on the wire removed: {'; '.join(dropped)}", out)
+        if longer:
+            gained = (min(old, end), rect[1], max(old, end), rect[3]) if horizontal \
+                else (rect[0], min(old, end), rect[2], max(old, end))
+            _warn_over(db, handle, net, layer, gained, out)
+        check_tracks(db, [handle], out, NAME)
+    grid = (db.tech_row()["manufacturing_grid"] or 0) if db.has_tech() else 0
+    snap = (lambda v: round(round(v / grid) * grid, 6)) if grid else (lambda v: round(v, 6))
+    c = (rect[1] + rect[3]) / 2 if horizontal else (rect[0] + rect[2]) / 2
+
+    def port_box(length):
+        """The port: width across, length along from the boundary in."""
+        lo, hi = sorted((to, to + inward * length))
+        box = [lo, c - width / 2, hi, c + width / 2] if horizontal else \
+            [c - width / 2, lo, c + width / 2, hi]
+        return [snap(v) for v in box]
+
+    made_vias, g2 = (), None
+    if not other_layer:                  # a width x width square at the end
+        box = port_box(width)
+    else:
+        # on port_layer from the boundary in: the pull back, then an overlap with the
+        # wire for the vias: the wire's width, more when no via fits on that
+        box, made_vias, g2 = _port_on_other_layer(session, handle, row["net"], layer,
+                                                  port_layer, across, port_box, pull_back)
+    prow = db.port_row(name)
+    old_shapes = db.port_shape_rows(prow["id"])
+    v = [float(q) for s in old_shapes for q in s["points"].split()]
+    was_box = (min(v[0::2]), min(v[1::2]), max(v[0::2]), max(v[1::2])) if v else None
+    db.set_port_shapes(prow["id"], [(port_layer, "rect", " ".join(_num(q) for q in box))],
+                       promoted=port_layer)
+    was = ", ".join(dict.fromkeys(s["layer"] for s in old_shapes)) or "no shapes"
+    was_text = f" {{{' '.join(_num(round(q, 6)) for q in was_box)}}}" if was_box else ""
+    info(f"{NAME}: port {name}: on {port_layer} at {{{' '.join(_num(q) for q in box)}}}, "
+         f"{_num(round(box[2] - box[0], 6))} x {_num(round(box[3] - box[1], 6))} "
+         f"(was {was}{was_text}), at the {edge} end of {handle}", out)
+    if other_layer:
+        info(f"  {g2} on {port_layer} under the port; {len(made_vias)} via(s) from "
+             f"{min((layer, port_layer), key=lambda n: vias.tech_layers(db)[n][0])} to "
+             f"{max((layer, port_layer), key=lambda n: vias.tech_layers(db)[n][0])} where it "
+             f"overlaps {handle}: {' '.join(made_vias)}", out)
+        _warn_over(db, g2, net, port_layer, tuple(box), out)
+    if not rect_in_polygon(tuple(box), boundary):
+        warn(OUTSIDE, f"{NAME}: port {name}: its shape on {port_layer} is not inside the "
+             f"design boundary", out)
+    return (f"port:{db.design_row()['name']}/{name}",)
+
+
+def _port_on_other_layer(session, handle, net, layer, port_layer, across, port_box,
+                         pull_back):
+    """A wire of net on port_layer under the port, from the boundary in by
+    pull_back and an overlap with the wire (handle, on layer), and the vias
+    between the two layers there (insert_vias on that wire). The overlap is
+    the wire's width (across), grown by that much up to OVERLAP_TRIES times
+    while no via fits on it. Returns (the port box, the via handles, the
+    handle of the wire on port_layer)."""
+    from core import auto_via
+    from core.commands import insert_vias
+    db = session.db
+    tech = vias.tech_layers(db)
+    bottom, top = sorted((layer, port_layer), key=lambda n: tech[n][0])
+    seq = None
+    for tries in range(1, OVERLAP_TRIES + 1):
+        box = port_box(pull_back + across * tries)
+        text = " ".join(_num(q) for q in box)
+        if seq is None:
+            ((_, seq),) = db.add_net_wires([(net, "wire", port_layer, text, None, None)])
+            g2 = f"net_wire:{net}/{seq}"
+        else:
+            db.set_wire_rect("net_wire", objects.wire_row(db, g2)["id"], text)
+        # the vias only where the port's wire overlaps the wire given (no other
+        # wire of the net there gets one)
+        overlap = auto_via._box(box, vias._rect(objects.wire_row(db, handle)["rect"]))
+        if overlap is None:
+            continue
+        made = insert_vias.run(session, ["-top_layer", top, "-bottom_layer", bottom,
+                                         "-nets", net, "-area",
+                                         " ".join(_num(q) for q in overlap)], wire=g2)
+        if made:
+            return box, made, g2
+    warn(NO_VIA, f"{NAME}: no via from {bottom} to {top} fits where {g2} on {port_layer} "
+         f"overlaps {handle} (overlap up to {_num(round(across * OVERLAP_TRIES, 6))} um tried); "
+         f"the port is not connected to the wire", session.out)
+    return box, (), g2
+
+
+def _warn_over(db, handle, net, layer, area, out):
+    """Warn about shapes of other nets on layer that area runs over."""
+    from core import auto_via
+    others = sorted({f"{h} ({n})" for h, n, lay, r in auto_via._shapes(db)
+                     if lay == layer and n not in (None, net) and h != handle
+                     and r[0] < area[2] - TOL and area[0] < r[2] - TOL
+                     and r[1] < area[3] - TOL and area[1] < r[3] - TOL})
+    if others:
+        warn(OVER_OTHERS, f"{NAME}: {handle} now runs over {len(others)} shape(s) of other "
+             f"nets on {layer} (shorts; check_drc): {' '.join(others[:10])}"
+             f"{' ...' if len(others) > 10 else ''}", out)
+
+
+def boundary_hit(boundary, word, rect):
+    """Where a ray from the wire rect, along its centre line, first meets the
+    boundary polygon (flat x y list) going word (left, right, top|up,
+    down|bottom): an x for left / right, a y for top / down; None if no edge
+    is that way. The edge the wire is on (or past) counts: a wire on the
+    boundary stays there."""
+    pts = list(zip(boundary[0::2], boundary[1::2]))
+    edges = list(zip(pts, pts[1:] + pts[:1]))
+    word = DIRECTIONS[word]
+    if word in ("left", "right"):
+        y = (rect[1] + rect[3]) / 2
+        xs = [a[0] for a, b in edges if abs(a[0] - b[0]) < TOL
+              and min(a[1], b[1]) - TOL <= y <= max(a[1], b[1]) + TOL]
+        if word == "right":
+            xs = [x for x in xs if x >= rect[0] - TOL]
+            return min(xs) if xs else None
+        xs = [x for x in xs if x <= rect[2] + TOL]
+        return max(xs) if xs else None
+    x = (rect[0] + rect[2]) / 2
+    ys = [a[1] for a, b in edges if abs(a[1] - b[1]) < TOL
+          and min(a[0], b[0]) - TOL <= x <= max(a[0], b[0]) + TOL]
+    if word == "top":
+        ys = [y for y in ys if y >= rect[1] - TOL]
+        return min(ys) if ys else None
+    ys = [y for y in ys if y <= rect[3] + TOL]
+    return max(ys) if ys else None

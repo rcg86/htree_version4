@@ -1,0 +1,36 @@
+# htree_builder 
+# started 2026-12-13 10:07:39 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+optimize_pg_connection -extend 5 -inst [get_db insts]
+insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer H1 -top_layer H2
+insert_vias -bottom_layer D12 -top_layer H2
+assign_via_for_route
+set_db [get_db insts] .status fixed
+set_db [get_db nets] .route_status fixed
+check_drc
+write_def -output spine1.def -overwrite
+write_logical -overwrite -output spine1.tcl 
+gui_show 
+history 
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+move_obj -direction left -distance 2.70775 -legal -pin_routes {inst:mgt_clk_spine_ver_main_mirror_L1_inv3}
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net mgt_clk_spine_ver_main_mirror_L1_inv2_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .straps]]
+get_db selected
+get_db nets mgt_clk_spine_ver_main_mirror_L1_inv2_Y
+get_db nets mgt_clk_spine_ver_main_mirror_L1_inv2_Y
+get_db nets mgt_clk_spine_ver_main_mirror_L1_inv2_Y.name
+get_db nets mgt_clk_spine_ver_main_mirror_L1_inv2_Y
+get_db [get_db nets mgt_clk_spine_ver_main_mirror_L1_inv2_Y] .name 
+check_drc -net mgt_clk_spine_ver_main_mirror_L1_inv2_Y
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/3 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/5 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/1 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/6 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/4 -edge left -to 5601.6
+exit
+# ended 2026-12-13 22:27:46

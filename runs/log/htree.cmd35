@@ -1,0 +1,45 @@
+# htree_builder 
+# started 2026-12-13 22:27:52 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db
+gui_show 
+legalize_placement -inst [get_db selected.name]
+route_pin -inst [get_db selected] -spec_name horizontal_routing
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock .pins -if {.direction == out}] .net] .straps]]
+get_db selected
+route_net -net mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1
+get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock_Y
+get_db nets mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+get_db ports mgt_clk_hor1__mgt_clk_ctm2_tlp_clk_out_31_clock
+get_db nets mgt_clk_ctm2_tlp_clk_out_31_clock
+route_net -net mgt_clk_ctm2_tlp_clk_out_31_clock -rule rule1 
+delete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/2}
+delete_wire -wires {net_wire:mgt_clk_ctm2_tlp_clk_out_31_clock/3}
+promote_port_to_layer -help
+#promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire 
+get_db selected
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire mgt_clk_ctm2_tlp_clk_out_31_clock/1 -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+legalize_placement -inst [get_db selected.name]
+route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+deselect_obj -all
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_local_clk_20 .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+route_net -net mgt_clk_ctm2_scp_local_clk_20 -rule rule1
+delete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/2}
+delete_wire -wires {net_wire:mgt_clk_ctm2_scp_local_clk_20/3}
+legalize_placement -inst [get_db selected.name ]
+route_pin -inst [get_db selected.name] -spec_name horizontal_routing
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_hor4__mgt_clk_ctm2_scp_clk_out_29_clock .pins -if {.direction == out}] .net] .straps]]
+route_net -eco -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+route_net -net mgt_clk_ctm2_scp_clk_out_29_clock -rule rule1
+delete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/3}
+delete_wire -wires {net_wire:mgt_clk_ctm2_scp_clk_out_29_clock/5}
+history
+#promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+promote_port_to_layer -layer G1 -width 0.72 -extend_direction left -wire [get_db selected] -pull_back 1
+write_db dbs/dec14_port_extended_route_completed.db

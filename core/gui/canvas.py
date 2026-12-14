@@ -249,6 +249,15 @@ class LayoutCanvas(QGraphicsView):
 
     # -- content ----------------------------------------------------------------
     def set_layout(self, layout, visible_layers):
+        """Draw layout. The view (zoom and centre) stays where it was when the
+        design and its boundary are the ones drawn before (a command changed
+        the database); a new design or boundary is fitted in the view."""
+        old = self.layout
+        keep = (old is not None and not self.content.isEmpty()
+                and old.design == layout.design
+                and list(old.boundary or []) == list(layout.boundary or []))
+        if keep:
+            view = (self.transform(), self.mapToScene(self.viewport().rect().center()))
         self._edit_drag = None
         self.stop_blink()                     # before clear(), which deletes its marker
         sc = self.scene()
@@ -303,7 +312,11 @@ class LayoutCanvas(QGraphicsView):
             pad = PAN_MARGIN * max(self.content.width(), self.content.height())
             sc.setSceneRect(self.content.adjusted(-pad, -pad, pad, pad))
         self.apply_visibility()
-        self.fit()
+        if keep:
+            self.setTransform(view[0])
+            self.centerOn(view[1])
+        else:
+            self.fit()
 
     def _add_insts(self, layout, colors):
         """Instances: a cell outline owned by the inst, and the cell's pin

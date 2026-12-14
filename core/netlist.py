@@ -325,8 +325,17 @@ def plain_nets(db):
 def signal_nets(db):
     """The names of the nets that carry a signal: those of the built spines
     and the nets of no spine. A strap or pin wire named after one of them is
-    part of its route (route_net); any other name is a power net."""
-    return set(spine_nets(db)) | set(by_net(db))
+    part of its route (route_net); any other name is a power net. Kept
+    until the database changes, as pins() is (insert_vias asks once per
+    crossing): a frozenset."""
+    stamp = (id(db.conn), db.conn.total_changes)
+    cache = getattr(db, "signal_cache", None)
+    if cache is not None and cache[0] == stamp:
+        return cache[1]
+    found = frozenset(spine_nets(db)) | frozenset(by_net(db))
+    # by_net may have worked the netlist out just now: no change to the data
+    db.signal_cache = ((id(db.conn), db.conn.total_changes), found)
+    return found
 
 
 # -- changes: no commit here, the command's transaction (with db.conn) ------------

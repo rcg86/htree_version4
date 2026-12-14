@@ -537,17 +537,25 @@ write_db dbs/dec_13_drc_fixed_ref_clk_built_mgt_clk_ot_soc_clk_done.db -overwrit
 #route_final_stub -stub [get_db stub .name] -rule rule1 -shield
 #route_track -compact -net [get_db nets ] -rule rule1 -shield -shield_nets {VDD_SOC VSS}
 
+
+insert_pg_grid -layer IA -pull_back_distance 1
+insert_pg_grid -layer IB -pull_back_distance 1
+
+optimize_pg_connection -extend 5 -inst [get_db insts]
 insert_vias -bottom_layer H2 -top_layer IA
+insert_vias -bottom_layer H1 -top_layer H2
 insert_vias -bottom_layer D12 -top_layer H2
+#insert_vias -bottom_layer IA -top_layer IB -nets {VDD_SOC VSS} 
+#insert_vias -bottom_layer H2 -top_layer IA -nets {VDD_SOC VSS}
+
+
 assign_via_for_route
 
 set_db [get_db insts] .status fixed
 set_db [get_db nets] .route_status fixed
 
-insert_pg_grid -layer IA -pull_back_distance 1
-insert_pg_grid -layer IB -pull_back_distance 1
-optimize_pg_connection -extend 5 -inst [get_db insts]
 
+check_drc
 write_def -output spine1.def -overwrite
 write_logical -overwrite -output spine1.tcl 
 

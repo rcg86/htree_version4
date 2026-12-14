@@ -173,6 +173,8 @@ create_net -name soc_clk_hor5_mirror_L2_inv1_Y
 create_net -name soc_clk_hor5_mirror_L3_inv1_Y
 create_net -name soc_clk_hor5_mirror_L3_inv2_Y
 
+# connect_pin: net mgt_clk_ione_ctm2_clk_out_31_2_clock of port mgt_clk_ione_ctm2_clk_out_31_2_clock must exist in the design
+# connect_pin: net soc_clk_ione_ctm4_clk_out_31_4_clock of port soc_clk_ione_ctm4_clk_out_31_4_clock must exist in the design
 # connect_pin: net ref_clk_ctm3_gpp_local_clk_31 of port ref_clk_ctm3_gpp_local_clk_31 must exist in the design
 # connect_pin: net ref_clk_ctm3_iose_local_clk_29 of port ref_clk_ctm3_iose_local_clk_29 must exist in the design
 # connect_pin: net ref_clk_ione_ctm3_clk_out_31_3_clock of port ref_clk_ione_ctm3_clk_out_31_3_clock must exist in the design
@@ -222,8 +224,6 @@ create_net -name soc_clk_hor5_mirror_L3_inv2_Y
 # connect_pin: net soc_clk_ctm4_dmu_local_clk_30 of port soc_clk_ctm4_dmu_local_clk_30 must exist in the design
 # connect_pin: net soc_clk_ctm4_app_local_clk_31 of port soc_clk_ctm4_app_local_clk_31 must exist in the design
 # connect_pin: net soc_clk_ctm4_iose_local_clk_25 of port soc_clk_ctm4_iose_local_clk_25 must exist in the design
-# connect_pin: net soc_clk_ione_ctm4_clk_out_31_4_clock of port soc_clk_ione_ctm4_clk_out_31_4_clock must exist in the design
-# connect_pin: net mgt_clk_ione_ctm2_clk_out_31_2_clock of port mgt_clk_ione_ctm2_clk_out_31_2_clock must exist in the design
 create_net -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_Y
 create_net -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_2_Y
 create_net -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_3_Y
@@ -320,8 +320,6 @@ create_net -name buffer_tree_horizontal_hor5_ref_clk_4_Y
 create_net -name buffer_tree_horizontal_hor5_ref_clk_5_Y
 create_net -name buffer_tree_horizontal_hor5_ref_clk_6_Y
 create_net -name buffer_tree_horizontal_hor5_ref_clk_7_Y
-create_net -name soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1_Y
-create_net -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1_Y
 
 # ============================================================
 # Step 2: Place and connect spine mgt_clk_spine_ver_main level L1
@@ -1595,7 +1593,7 @@ connect soc_clk_hor5_mirror_L3_inv2/Y -net soc_clk_hor5_mirror_L3_inv2_Y
 create_inst -cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1
 place_inst mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1 5696.88 13612.396 R0
 set_db inst:mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1 .place_status fixed
-connect mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1/A -net mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1_Y
+connect mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1/A -net mgt_clk_ione_ctm2_clk_out_31_2_clock
 connect mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1/Y -net mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_Y
 
 # mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_2  lower-left (5696.88, 12412.5) um, N
@@ -1686,7 +1684,7 @@ connect mgt_spine_connect_top_mid_buffer_2/Y -net mgt_spine_connect_top_mid_buff
 create_inst -cell INV12M3Mx2Fx7Dx_D96_N_S7P94TSL_C60L04 -name soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1
 place_inst soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 5665.2 13646.94 R0
 set_db inst:soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1 .place_status fixed
-connect soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1/A -net soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1_Y
+connect soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1/A -net soc_clk_ione_ctm4_clk_out_31_4_clock
 connect soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1/Y -net soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_Y
 
 # soc_clk_ione_ctm4_clk_out_31_4_clock_buf_2  lower-left (5665.2, 12447.044) um, N
@@ -2598,19 +2596,5 @@ place_inst soc_clk_bot__soc_clk_ctm4_iose_local_clk_25 5541.96 382.552 R0
 set_db inst:soc_clk_bot__soc_clk_ctm4_iose_local_clk_25 .place_status fixed
 connect soc_clk_bot__soc_clk_ctm4_iose_local_clk_25/A -net soc_clk_bot_mirror_L3_inv1_Y
 connect soc_clk_bot__soc_clk_ctm4_iose_local_clk_25/Y -net soc_clk_ctm4_iose_local_clk_25
-
-# soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1  lower-left (5665.2, 13687.58) um, N
-create_inst -cell INV12M3Mx2Fx7Dx_D48_N_S7P94TSL_C60L04 -name soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1
-place_inst soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1 5665.2 13687.58 R0
-set_db inst:soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1 .place_status fixed
-connect soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1/A -net soc_clk_ione_ctm4_clk_out_31_4_clock
-connect soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1/Y -net soc_clk_ione_ctm4_clk_out_31_4_clock_buf_1_eco_1_Y
-
-# mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1  lower-left (5696.88, 13664.212) um, N
-create_inst -cell INV12M3Mx2Fx7Dx_D48_N_S7P94TSL_C60L04 -name mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1
-place_inst mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1 5696.88 13664.212 R0
-set_db inst:mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1 .place_status fixed
-connect mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1/A -net mgt_clk_ione_ctm2_clk_out_31_2_clock
-connect mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1/Y -net mgt_clk_ione_ctm2_clk_out_31_2_clock_buf_1_eco_1_Y
 
 set_db timing_enable_simultaneous_setup_hold_mode true

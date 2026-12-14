@@ -37,12 +37,12 @@ kind insert).
 """
 
 import fnmatch
-from bisect import bisect_left
 from collections import Counter
 
 from core import auto_via, netlist, objects, route_status, vias
 from core.commands.get_obj_in_area import _area, _inside
 from core.db import _num
+from core.grid_index import GridIndex
 from core.messages import HtreeError, info, warn
 from core.options import parse_options
 
@@ -64,6 +64,7 @@ NO_FIT = 311             # WARN: no via definition fits on the two wires of a cr
 KIND = "insert_via"      # the net_wire kind of an inserted via
 LISTED = 10              # nets and blocked crossings printed
 TOL = 1e-6
+CELL = 10.0              # microns: the grid cell of the box searches (core/grid_index.py)
 
 
 def run(session, argv, areas=None, wire=None):
@@ -105,20 +106,39 @@ def run(session, argv, areas=None, wire=None):
     else:
         inner = [l for l, (k, kind) in tech.items()
                  if kind == "routing" and tech[bottom][0] < k < tech[top][0]]
-    wires, others = {}, []               # net -> (its wires on bottom, on top)
+    # net -> (its wires on bottom, on top); others: the shapes on the layers between
+    wires, others = {}, GridIndex(CELL)
     for handle, net, layer, rect in shapes:
         if net is not None and layer in (bottom, top) and (nets is None or net in nets):
             wires.setdefault(net, ([], []))[layer == top].append((handle, rect))
         if layer in inner:
-            others.append((handle, net, layer, rect))
+            others.add(rect, (handle, net, layer, rect))
     for handle, net, rect in _pin_shapes(db, bottom):
         if nets is None or net in nets:     # a pin rectangle: a shape of the pin's net
             wires.setdefault(net, ([], []))[0].append((handle, rect))
     fixed, held = db.fixed_nets(), {}    # a via on a wire of a fixed net is not added
     leaves = route_status._stubs_of_leaves(db) if fixed else {}
+    holds = {}                           # auto_via:<wire> -> held: the key is its wire's
+    find = route_status.owner_lookup(db)  # the wires vias sit on: insert_vias removes none
 
     def is_held(row):
-        return bool(fixed) and route_status.shape_key(db, "net_wire", row, leaves) in fixed
+        if not fixed:
+            return False
+        if row["kind"] != KIND:
+            return route_status.shape_key(db, "net_wire", row, leaves) in fixed
+        if row["net"] not in holds:
+            holds[row["net"]] = route_status.shape_key(db, "net_wire", row, leaves,
+                                                       find) in fixed
+        return holds[row["net"]]
+
+    area_grid = None
+    if boxes is not None:
+        area_grid = GridIndex(CELL)
+        for a in boxes:
+            area_grid.add(a, a)
+
+    def near(box):                       # the areas that may hold or touch box
+        return [a for _, a in area_grid.items(box)]
 
     # The vias insert_vias made before, of the nets given, between the two layers and
     # in the area: removed, to be made again (those on wires of fixed nets stay).
@@ -137,38 +157,48 @@ def run(session, argv, areas=None, wire=None):
             continue
         if nets is not None and (r["shield_net"] or r["net"]) not in nets:
             continue
-        if boxes is not None and not any(_inside(vias._rect(r["rect"]), a) for a in boxes):
-            continue
+        if boxes is not None:
+            box = vias._rect(r["rect"])
+            if not any(_inside(box, a) for a in near(box)):
+                continue
         if not is_held(r):
             gone.append(("net_wire", r["id"]))
     db.delete_wires(gone)
+    kept = {net: _grid(found) for net, found in kept.items()}
 
+    # Every test below is the exact one; the grids only leave out the boxes too far
+    # off to pass it, and give the others in the order a scan of all of them would.
     choose = _chooser(db, stacks, hops, given)
     rows, blocked, done, small = [], [], {}, []
     count = Counter()                    # found, pins, partly; and vias per net
     for net, (lower, upper) in wires.items():
         lower.sort(key=lambda w: w[1][0])
-        starts = [rect[0] for _, rect in lower]
+        under_grid = _grid(rect for _, rect in lower)
+        mine, seen = kept.get(net), done.setdefault(net, GridIndex(CELL))
         for handle, rect in upper:
-            for under, below in lower[:bisect_left(starts, rect[2])]:
+            for k in under_grid.query(rect):
+                under, below = lower[k]
                 if wire is not None and wire not in (handle, under):
                     continue             # route_wire: the crossings of its wire only
                 box = auto_via._box(rect, below)
                 if box is None:
                     continue
-                if any(vias._overlap(box, b) for b in kept.get(net, [])):
+                if mine is not None and any(vias._overlap(box, b) for b, _ in mine.items(box)):
                     continue             # a via of these layers is there already
-                if boxes is not None and not any(_inside(box, a) for a in boxes):
-                    count["partly"] += any(auto_via._box(box, a) is not None for a in boxes)
-                    continue
+                if boxes is not None:
+                    areas_near = near(box)
+                    if not any(_inside(box, a) for a in areas_near):
+                        count["partly"] += any(auto_via._box(box, a) is not None
+                                               for a in areas_near)
+                        continue
                 text = " ".join(_num(round(c, 6)) for c in box)
                 # two wires, one on the other: one crossing, one via
-                if any(vias._overlap(box, b) for b in done.get(net, [])):
+                if any(vias._overlap(box, b) for b, _ in seen.items(box)):
                     continue
-                done.setdefault(net, []).append(box)
+                seen.add(box)
                 count["found"] += 1
                 count["pins"] += under.startswith("pin:")
-                stop = next((o for o in others if o[2] in inner and o[1] != net
+                stop = next((o for _, o in others.items(box) if o[2] in inner and o[1] != net
                              and auto_via._box(box, o[3])), None)
                 if stop is not None:
                     blocked.append((net, text, stop))
@@ -197,6 +227,14 @@ def run(session, argv, areas=None, wire=None):
              f"towards other nets): " + ", ".join(f"{n} {{{t}}}" for n, t in small[:LISTED])
              + (" ..." if len(small) > LISTED else ""), out)
     return tuple(vias.handle(r) for r in new)
+
+
+def _grid(rects):
+    """A GridIndex of rects, at positions 0, 1, ... in their order."""
+    grid = GridIndex(CELL)
+    for rect in rects:
+        grid.add(rect)
+    return grid
 
 
 def _chooser(db, stacks, hops, given):

@@ -66,5 +66,6 @@ def test_show_only_and_clicks_through(shown):
     assert all(i.isVisible() for i in rects(w))
     # the guide is over the wires but a click still finds the wire under it
     from core.gui.canvas import scene
+    w.canvas.fit()                       # a command keeps the view: zoom in to click
     view = w.canvas.mapFromScene(scene(1.44, 4.0))
     assert w.canvas.handle_at(view).startswith("net_wire:")

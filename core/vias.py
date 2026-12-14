@@ -29,8 +29,10 @@ for (auto_assign). A via without one keeps the box as its shape.
 from collections import Counter, deque
 
 from core.db import _num
+from core.grid_index import GridIndex
 
 TOL = 1e-6
+GRID_CELL = 10.0         # microns: compute's grid of the inserted vias (core/grid_index.py)
 UNKNOWN = (None, None, None)
 # net_wire kinds of the vias added to the routing after it was made -> their via kind.
 ADDED = {"via": "auto", "insert_via": "insert"}
@@ -253,16 +255,16 @@ def compute(db):
         if r["kind"] == "insert_via" and "/" in r["layer"]:
             a, b = r["layer"].split("/", 1)
             for h in chain(up, tech, a, b):
-                inserted.setdefault((r["shield_net"] or r["net"], h[0], h[2]), []).append(
-                    _rect(r["rect"]))
+                inserted.setdefault((r["shield_net"] or r["net"], h[0], h[2]),
+                                    GridIndex(GRID_CELL)).add(_rect(r["rect"]))
 
     def add(net, kind, a, b, box, source, given=""):
         x, y = round((box[0] + box[2]) / 2, 6), round((box[1] + box[3]) / 2, 6)
         text = " ".join(_num(round(c, 6)) for c in box)
         hops = chain(up, tech, a, b)
         if kind != "insert":
-            hops = [h for h in hops if not any(
-                _overlap(box, o) for o in inserted.get((net, h[0], h[2]), []))]
+            hops = [h for h in hops if (net, h[0], h[2]) not in inserted or not any(
+                _overlap(box, o) for o, _ in inserted[net, h[0], h[2]].items(box))]
             if not hops:
                 return
         if (net, hops[0][0], hops[-1][2], text) in seen:

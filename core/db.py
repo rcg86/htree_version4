@@ -513,6 +513,7 @@ CREATE TABLE global_route_net (
 """
 SCHEMA += GLOBAL_SCHEMA
 STRETCH_KINDS = ("extension", "shield_ext", "pg_ext")
+BULK_NETS = 50       # add_net_wires: above this many nets, their last seq read in one pass
 
 LAYER_COLUMNS = ["name", "type", "direction", "pitch_x", "pitch_y", "offset_x", "offset_y",
                  "width", "min_width", "max_width", "area", "min_enclosed_area",
@@ -568,6 +569,7 @@ class Database:
         # ((connection, its change count), {inst: {pin: net}}): the net of every
         # pin as last worked out (core/netlist.py), good until the data changes.
         self.netlist = None
+        self.signal_cache = None
         self.conn = self._new_memory()
         with self.conn:
             self.conn.executescript(SCHEMA)
@@ -1853,6 +1855,7 @@ class Database:
             ex("DELETE FROM via")
         self.via_stamp = None                 # derived again from the wires
         self.netlist = None
+        self.signal_cache = None
         return n
 
     def rename_inst(self, old: str, new: str):
@@ -1896,6 +1899,7 @@ class Database:
             ex("DELETE FROM via")
         self.via_stamp = None
         self.netlist = None
+        self.signal_cache = None
 
     def drop_inst(self, name: str):
         """delete_inst: instance name and the shapes that are its alone: its
@@ -1925,6 +1929,7 @@ class Database:
         ex("DELETE FROM via")
         self.via_stamp = None
         self.netlist = None
+        self.signal_cache = None
         return straps, wires
 
     def merge_net_routes(self, old: str, new: str):
@@ -1962,6 +1967,7 @@ class Database:
         ex("DELETE FROM via")
         self.via_stamp = None
         self.netlist = None
+        self.signal_cache = None
         return seqs
 
     def set_spine_shape(self, name: str, location, path: str, insts, stubs, nets):
@@ -2230,13 +2236,21 @@ class Database:
         """Add wires (net, kind, layer, rect text, shield net, via definitions)
         after the ones their nets have (insert_vias: the vias of a wire, under
         its auto_via: net). Returns their (net, seq)."""
-        last, made = {}, []
+        wires = list(wires)
+        last, made, known = {}, [], None
+        if len({w[0] for w in wires}) > BULK_NETS:
+            # many nets (insert_vias: one per wire a via sits on): the last seq of every
+            # net in one pass, not one pass over the table per net (_stretch adds no
+            # net_wire row, so these hold until the rows below are added)
+            known = dict(self.conn.execute("SELECT net, MAX(seq) FROM net_wire GROUP BY net"))
         with self.conn:
             for net, *rest in wires:
                 if rest[0] in STRETCH_KINDS and _stretch(self.conn, net, rest[0], rest[1],
                                                          rest[2], rest[3] or net):
                     continue             # a strap lengthened, not a piece
-                if net not in last:
+                if net not in last and known is not None:
+                    last[net] = known.get(net) or 0
+                elif net not in last:
                     last[net] = self.conn.execute("SELECT COALESCE(MAX(seq), 0) FROM net_wire "
                                                   "WHERE net = ?", (net,)).fetchone()[0]
                 last[net] += 1
@@ -2276,6 +2290,7 @@ class Database:
                 "p WHERE p.inst = strap.inst AND p.strap = strap.seq AND p.net = ?)",
                 (to, net, net)).rowcount
         self.netlist = None
+        self.signal_cache = None
         return n
 
     def set_pin_net(self, inst: str, pin: str, strap: int, net: str):
@@ -2533,6 +2548,7 @@ class Database:
         self.drc = None                       # ... and its check_drc run
         self.via_stamp = None
         self.netlist = None
+        self.signal_cache = None
         return found
 
 

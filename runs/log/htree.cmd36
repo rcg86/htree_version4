@@ -1,0 +1,16 @@
+# htree_builder 
+# started 2026-12-14 07:36:12 in /proj/work/ramapriya/scripts/repo/tsi_rcg_scripts/python/htree_version4/runs
+read_db dbs/dec14_port_extended_route_completed.db
+gui_show 
+move_obj -direction left -distance 2.05925 -legal -pin_routes {inst:mgt_clk_spine_ver_main_mirror_L1_inv3}; move_obj -direction up -distance 0.0085 -legal -pin_routes {inst:mgt_clk_spine_ver_main_mirror_L1_inv3}
+select_obj [concat [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .net_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .pin_wires] [get_db [get_db [get_db inst:mgt_clk_spine_ver_main_mirror_L1_inv3 .pins -if {.direction == in}] .net] .straps]]
+route_net -eco -net mgt_clk_spine_ver_main_mirror_L1_inv2_Y -rule rule1 -shield -shield_nets {VDD_SOC VSS}
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/1 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/4 -edge left -to 5601.6
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/5 -edge left -to 5603.04
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/3 -edge left -to 5603.04
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/6 -edge left -to 5603.04
+stretch_wire -wire strap:mgt_clk_spine_ver_main_mirror_L1_inv3/2 -edge left -to 5603.04
+insert_vias -bottom_layer H2 -top_layer IA
+write_db remove/incorrect_route_pin.db -overwrite 
+legalize_placement -inst [get_db selected.name ]
